@@ -3,8 +3,20 @@
 @import './sidebar.scss';
 @import './tailwind.scss';
 
-html,body,#app{
+html,
+body,
+#app {
   height: 100%;
+}
+
+* {
+  /* 隐藏FireFox滚动条 */
+  scrollbar-width: none !important;
+}
+
+/* 所有元素默认隐藏滚动条 */
+*::-webkit-scrollbar {
+  display: none;
 }
 
 // main-container global css
@@ -12,14 +24,14 @@ html,body,#app{
   padding: 20px;
 }
 
-.search{
+.search {
   padding: 18px 0 0 10px;
   margin-bottom: 10px;
   border-radius: 5px;
   border: 1px solid #ddd;
-  box-shadow: 6px 2px 6px #CCC;
+  box-shadow: 6px 2px 6px #ccc;
 }
 
-svg{
+svg {
   display: inline-block;
 }
