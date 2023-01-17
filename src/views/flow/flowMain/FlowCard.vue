@@ -4,6 +4,7 @@
       <!-- 技术工作节点，矩形 -->
       <div
         class="larkflow-steps-rectangle-card"
+        :class="data.status"
         v-if="data.subType === NodeTypeEnum.TECH"
       >
         <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
@@ -42,6 +43,7 @@
       <!-- 质量工作节点，椭圆 -->
       <div
         class="larkflow-steps-ellipse-card"
+        :class="data.status"
         v-else-if="data.subType === NodeTypeEnum.QUALITY"
       >
         <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
@@ -59,7 +61,10 @@
           </div>
         </div>
         <div class="larkflow-card-content" v-else>
-          {{ data.processName }}
+          <div class="larkflow-card-content-ellipse">
+            <span>{{ data.processName }}</span>
+            <div class="circle"></div>
+          </div>
         </div>
       </div>
       <!-- 里程碑 -->
@@ -185,7 +190,7 @@ function addBranchOrCard(type: NodeTypeEnum) {
   display: flex;
   flex-direction: column;
   justify-content: space-around;
-  color: #555;
+  color: #fff;
   width: 100%;
   height: 100%;
   border-radius: 5px;
@@ -233,10 +238,18 @@ function addBranchOrCard(type: NodeTypeEnum) {
     bottom: 4px;
     width: 0;
     height: 0;
-    border: 10px solid transparent;
-    border-bottom: 17px solid #000;
+    border: 8px solid transparent;
+    border-bottom: 14px solid #000;
   }
   .title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    span {
+      margin-right: 4px;
+    }
+  }
+  &-ellipse {
     display: flex;
     align-items: center;
     span {
@@ -311,5 +324,23 @@ function addBranchOrCard(type: NodeTypeEnum) {
     display: flex !important;
     justify-content: space-between;
   }
+}
+.not-started {
+  background-color: #808080 !important;
+}
+.started {
+  background-color: #68a7ff !important;
+}
+.in-review {
+  background-color: #6b823b !important;
+}
+.completed {
+  background-color: #63ba86 !important;
+}
+.delayed {
+  background-color:#ff8d1a !important;
+}
+.rejected {
+  background-color: #d43030 !important;
 }
 </style>

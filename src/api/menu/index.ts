@@ -41,20 +41,20 @@ export function listConstantRoutes() {
               roles: ['ADMIN'],
               keepAlive: true
             }
-          },
-          {
-            path: 'cmenu',
-            component: 'system/menu/index',
-            name: 'cmenu',
-            meta: {
-              title: '菜单管理',
-              icon: 'menu',
-              hidden: false,
-              alwaysShow: false,
-              roles: ['ADMIN'],
-              keepAlive: true
-            }
           }
+          // {
+          //   path: 'cmenu',
+          //   component: 'system/menu/index',
+          //   name: 'cmenu',
+          //   meta: {
+          //     title: '菜单管理',
+          //     icon: 'menu',
+          //     hidden: false,
+          //     alwaysShow: false,
+          //     roles: ['ADMIN'],
+          //     keepAlive: true
+          //   }
+          // }
         ]
       }
     ];

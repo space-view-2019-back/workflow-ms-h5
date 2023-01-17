@@ -1,9 +1,12 @@
 <template>
-  <div class="steps-container">
+  <div
+    class="steps-container"
+    v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+  >
     <div v-for="(item, index) in steps" :key="index" class="step-item">
-      <div>
+      <div :class="{ active: index + 1 === currentStep }">
         <span class="step-index">{{ index + 1 }}</span>
-        <span>{{ item }}</span>
+        <span class="title">{{ item }}</span>
       </div>
       <img :src="imgs[index]" alt="" v-show="index + 1 === currentStep" />
     </div>
@@ -15,6 +18,7 @@ import { onMounted, ref, onUnmounted, computed } from 'vue';
 import step_start from '@/assets/background/step_start.png';
 import step from '@/assets/background/step.png';
 import step_end from '@/assets/background/step_end.png';
+import { NodeTypeEnum } from '../types';
 
 const props = defineProps({
   nodeDetails: { required: true, type: Object }
@@ -24,7 +28,9 @@ const statusIndexMaps = {
   'not-started': 1,
   started: 2,
   'in-review': 3,
-  completed: 4
+  completed: 4,
+  delayed: 2,
+  rejected: 2
 };
 const currentStep = computed(() => {
   let status = props.nodeDetails.status;
@@ -32,7 +38,7 @@ const currentStep = computed(() => {
 });
 const imgs = [step_start, step, step, step_end];
 
-const steps = ['第一步', '第二步', '第三步', '第四步'];
+const steps = ['未启动', '已启动', '审核中', '已完成'];
 
 // const jumpStep = (index: number) => {
 //   currentStep.value = index + 1;
@@ -41,7 +47,7 @@ const steps = ['第一步', '第二步', '第三步', '第四步'];
 <style lang="scss" scoped>
 .steps-container {
   display: flex;
-  background-color: #949497;
+  background-color: #ced9eb;
   .step-item {
     position: relative;
     width: 100%;
@@ -51,7 +57,7 @@ const steps = ['第一步', '第二步', '第三步', '第四步'];
       align-items: center;
       flex: 1;
       height: 32px;
-      color: #fff;
+      color: #2f5ca8;
       cursor: pointer;
       font-size: 14px;
       span {
@@ -64,9 +70,15 @@ const steps = ['第一步', '第二步', '第三步', '第四步'];
         height: 20px;
         line-height: 20px;
         text-align: center;
-        border: 1px solid #fff;
+        border: 1px solid #2f5ca8;
         border-radius: 50%;
         margin-right: 8px;
+      }
+    }
+    .active {
+      color: #fff;
+      .step-index {
+        border-color: #fff;
       }
     }
     img {

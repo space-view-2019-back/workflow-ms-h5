@@ -4,9 +4,11 @@ export const createDefaultConfig = () => {
     proGroup: 'dianqi',
     processName: '机械组分系统产品研制技术流程图',
     startTime: '2023-01-15 10:35:35',
-    starDesc: '星号代表xxx',
-    squareDesc: '方形代表yyy',
-    triangleDesc: '三角代表zzz',
+    starDesc:
+      '表示由本专业组设计师负责的工作项目，项目办产保助理参与并给予标准规范上的指导，对输出结果进行审查，形成产保审查记录。',
+    squareDesc: '表示由项目办产保助理直接负责的产保工作项目。',
+    triangleDesc:
+      '表示跨专业组、跨部门的工作项目，原则上总体专业设计部内部的工作项目自行闭环，跨部门的工作项目由室 (中心) 专项调度，必要时由项目办计划助理协助。',
     defaultPerson: 'ljc'
   };
 };

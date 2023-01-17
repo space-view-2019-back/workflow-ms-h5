@@ -24,7 +24,10 @@
     <el-table-column prop="defaultPerson" label="默认审核人" min-width="180" />
     <el-table-column label="操作" min-width="180">
       <template #default="scope">
-        <el-button size="small" @click="handleEdit(scope.$index, scope.row)"
+        <el-button
+          type="primary"
+          size="small"
+          @click="handleEdit(scope.$index, scope.row)"
           >编辑</el-button
         >
         <el-button

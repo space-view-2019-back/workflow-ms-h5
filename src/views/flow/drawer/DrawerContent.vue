@@ -8,12 +8,18 @@
           <el-option label="里程碑" value="milepost" />
         </el-select>
       </el-form-item>
-      <el-form-item label="流程专业组：">
+      <el-form-item
+        label="流程专业组："
+        v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+      >
         <span>{{ proGroupName }}</span>
       </el-form-item>
       <el-form-item label="名称：">
         <el-input v-model="form.processName" @change="changeProcessName">
-          <template #append>
+          <template
+            #append
+            v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+          >
             <el-icon class="star" v-if="processNameType === 'star'"
               ><StarFilled
             /></el-icon>
@@ -28,10 +34,13 @@
       >
         <div class="node-attribute-content">
           <div>
-            预计最早开始时间: {{ times.estimatedEarliestStartTime || '-' }}
+            <div>预计最早开始时间</div>
+            <div>
+              {{ times.estimatedEarliestStartTime || '-' }}
+            </div>
           </div>
           <div class="duty-User">
-            <div>责任人：</div>
+            <div>责任人</div>
             <el-select
               :model-value="currentDutyUser.id"
               placeholder="请选择责任人"
@@ -45,9 +54,12 @@
                 :value="item.id"
               />
             </el-select>
-            <div>责任人专业组：{{ currentDutyUser.proGroupName || '-' }}</div>
+            <div>
+              <div>责任人专业组</div>
+              <div>{{ currentDutyUser.proGroupName || '-' }}</div>
+            </div>
             <div class="approver">
-              <div style="text-align: left">审核人：</div>
+              <div>审核人</div>
               <el-select
                 :model-value="approver.id"
                 placeholder="请选审核人"
@@ -64,13 +76,19 @@
             </div>
           </div>
           <div>
-            预计最早结束时间: {{ times.estimatedEarliestEndTime || '-' }}
+            <div>预计最早结束时间</div>
+            <div>
+              {{ times.estimatedEarliestEndTime || '-' }}
+            </div>
           </div>
           <div>
-            预计最晚开始时间: {{ times.estimatedLatestStartTime || '-' }}
+            <div>预计最晚开始时间</div>
+            <div>
+              {{ times.estimatedLatestStartTime || '-' }}
+            </div>
           </div>
           <div class="estimated-duration">
-            <div>预计工期:</div>
+            <div>预计工期</div>
             <div class="estimated-duration-days">
               <el-input-number
                 :model-value="estimatedDuration.days"
@@ -100,10 +118,26 @@
               <template #append>hours</template>
             </el-input> -->
           </div>
-          <div>预计最晚结束时间 {{ times.estimatedLatestEndTime || '-' }}</div>
-          <div>实际开始时间 -</div>
-          <div>实际工期 -</div>
-          <div>实际结束时间 -</div>
+          <div>
+            <div>预计最晚结束时间</div>
+            <div>
+              {{ times.estimatedLatestEndTime || '-' }}
+            </div>
+          </div>
+          <div>
+            <div>实际开始时间</div>
+            <div>
+              {{ nodeDetails.times.actualStartTime || '-' }}
+            </div>
+          </div>
+          <div>
+            <div>实际工期</div>
+            <div>{{ actualDuration || '-' }}</div>
+          </div>
+          <div>
+            <div>实际结束时间</div>
+            <div>{{ nodeDetails.times.actualEndTime || '-' }}</div>
+          </div>
         </div>
       </el-form-item>
       <el-form-item
@@ -127,7 +161,16 @@
         <span class="other-node">关联其他节点</span>
       </el-form-item>
     </el-form>
-    <div style="text-align: right">
+    <div
+      style="text-align: right"
+      v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+    >
+      <el-button
+        type="warning"
+        @click="handleWarningStatus"
+        v-if="getWarningButtonText"
+        >{{ getWarningButtonText }}</el-button
+      >
       <el-button
         type="primary"
         @click="handleNodeStatus"
@@ -167,11 +210,23 @@ const statusButtonMaps = {
   'not-started': '启动节点',
   started: '完成节点',
   'in-review': '确认节点',
+  completed: '',
+  delayed: '完成节点',
+  rejected: '完成节点'
+};
+const statusWarningButtonMaps = {
+  'not-started': '',
+  started: '延迟节点',
+  'in-review': '驳回节点',
   completed: ''
 };
 const getNodeText = computed(() => {
   let status = props.nodeDetails.status;
   return statusLabelMaps[status];
+});
+const getWarningButtonText = computed(() => {
+  let status = props.nodeDetails.status;
+  return statusWarningButtonMaps[status];
 });
 const getButtonText = computed(() => {
   let status = props.nodeDetails.status;
@@ -181,10 +236,26 @@ const handleNodeStatus = () => {
   let status = props.nodeDetails.status;
   if (status === 'not-started') {
     props.nodeDetails.status = 'started';
-  } else if (status === 'started') {
+    props.nodeDetails.times.actualStartTime = dateUtil.getCurrentTime();
+    // times.value.actualStartTime = dateUtil.getCurrentTime();
+  } else if (
+    status === 'started' ||
+    status === 'delayed' ||
+    status === 'rejected'
+  ) {
     props.nodeDetails.status = 'in-review';
   } else if (status === 'in-review') {
     props.nodeDetails.status = 'completed';
+    props.nodeDetails.times.actualEndTime = dateUtil.getCurrentTime();
+    // times.value.actualEndTime = dateUtil.getCurrentTime();
+  }
+};
+
+const handleWarningStatus = () => {
+  if (getWarningButtonText.value === '延迟节点') {
+    props.nodeDetails.status = 'delayed';
+  } else if (getWarningButtonText.value === '驳回节点') {
+    props.nodeDetails.status = 'rejected';
   }
 };
 
@@ -300,8 +371,21 @@ const times = ref({
   estimatedEarliestStartTime: '',
   estimatedEarliestEndTime: '',
   estimatedLatestStartTime: '',
-  estimatedLatestEndTime: ''
+  estimatedLatestEndTime: '',
+  actualStartTime: '',
+  actualEndTime: ''
 });
+const actualDuration = computed(() => {
+  let duration = dateUtil.duration(
+    props.nodeDetails.times.actualStartTime,
+    props.nodeDetails.times.actualEndTime,
+    'hours'
+  );
+  const days = Math.floor(duration / 24) || 0;
+  const hours = duration % 24 || 0;
+  return `${days}天${hours}小时`;
+});
+
 const estimatedDuration = ref({
   days: 0,
   hours: 0
@@ -323,6 +407,11 @@ function computedTime(duration: { days: number; hours: number }) {
   const date = times.value.estimatedEarliestStartTime;
   const seconds = duration.days * 3600 * 24 + duration.hours * 3600;
   times.value.estimatedEarliestEndTime = dateUtil.plusSecond(
+    date,
+    seconds,
+    'string'
+  );
+  times.value.estimatedLatestEndTime = dateUtil.plusSecond(
     date,
     seconds,
     'string'
@@ -387,7 +476,7 @@ onMounted(() => {
           display: flex;
           flex-direction: column;
           justify-content: center;
-          align-items: flex-start;
+          align-items: center;
           padding: 4px;
           width: 149px;
           height: 149px;
@@ -424,6 +513,12 @@ onMounted(() => {
     }
     .completed {
       color: #63ba86;
+    }
+    .delayed {
+      color: #ff8d1a;
+    }
+    .rejected {
+      color: #d43030;
     }
 
     .associated-subprocess,

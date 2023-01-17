@@ -16,6 +16,11 @@
       inactive-text="普通模式"
       @change="changeMode"
     />
+    <div class="icon-desc" v-if="!isFlowHome">
+      <div>★ 说明：{{ defaultConfig?.starDesc }}</div>
+      <div>■ 说明：{{ defaultConfig?.squareDesc }}</div>
+      <div>▲ 说明：{{ defaultConfig?.triangleDesc }}</div>
+    </div>
   </div>
 </template>
 
@@ -29,6 +34,8 @@ import { useWorkFlowStore } from '@/store/modules/workFlow';
 
 const workFlowStore = useWorkFlowStore();
 const isFlowHome = ref<boolean>(true);
+
+let defaultConfig = computed(() => workFlowStore.defaultConfig);
 
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
 const changeMode = (mode: any) => {
@@ -58,6 +65,17 @@ onUnmounted(() => {
     position: absolute;
     top: 20px;
     left: 20px;
+  }
+  .icon-desc {
+    position: absolute;
+    bottom: 30px;
+    right: 100px;
+    z-index: 9;
+    & > div {
+      font-size: 13px;
+      color: rgba(0, 0, 0, 0.5);
+      max-width: 300px;
+    }
   }
   .flow-main {
     padding: 12px;

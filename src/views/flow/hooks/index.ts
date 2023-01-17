@@ -22,15 +22,15 @@ export const createProGroupOptions = () => {
   return [
     {
       value: 'dongli',
-      label: '动力组'
+      label: '星务软件和控制软件组'
     },
     {
       value: 'dianqi',
-      label: '电气组'
+      label: '控制组'
     },
     {
       value: 'qianxing',
-      label: '千星'
+      label: '星务组'
     }
   ];
 };
@@ -39,12 +39,12 @@ export const createProGroupOptions = () => {
 export const createModelOptions = () => {
   return [
     {
-      value: 'xh1',
-      label: '型号1'
+      value: 'tianmu0101',
+      label: '天目0101'
     },
     {
-      value: 'xh2',
-      label: '型号2'
+      value: 'tianmu0102',
+      label: '天目0102'
     }
   ];
 };
@@ -80,7 +80,9 @@ export const createCard = (subType?: NodeTypeEnum) => {
       estimatedEarliestStartTime: '',
       estimatedEarliestEndTime: '',
       estimatedLatestStartTime: '',
-      estimatedLatestEndTime: ''
+      estimatedLatestEndTime: '',
+      actualStartTime: '',
+      actualEndTime: ''
     },
     children: []
   };
