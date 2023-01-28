@@ -55,8 +55,8 @@
       </el-form-item>
       <el-form-item label="默认审核人：" prop="defaultPerson">
         <el-select v-model="form.defaultPerson" placeholder="请选择默认审核人">
-          <el-option label="姚荣臻" value="yrz" />
-          <el-option label="庄春阳" value="zcy" />
+          <el-option label="王森" value="yrz" />
+          <el-option label="王欢" value="zcy" />
           <el-option label="赖嘉诚" value="ljc" />
         </el-select>
       </el-form-item>
@@ -130,11 +130,11 @@ const rules = reactive<FormRules>({
 const modelOptions = [
   {
     value: 'xh1',
-    label: '型号1'
+    label: '天目'
   },
   {
     value: 'xh2',
-    label: '型号2'
+    label: '海南'
   }
 ];
 const proGroupOptions = [

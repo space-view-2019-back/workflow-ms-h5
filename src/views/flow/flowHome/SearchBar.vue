@@ -32,7 +32,7 @@
       <el-form-item label="流程名称">
         <el-input
           v-model="queryParams.processName"
-          placeholder="菜单名称"
+          placeholder="流程名称"
           clearable
         />
       </el-form-item>

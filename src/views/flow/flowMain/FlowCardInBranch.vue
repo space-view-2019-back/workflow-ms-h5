@@ -48,7 +48,14 @@
       >
         <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
-          <div>{{ data.processName }}</div>
+          <div class="title">
+            <span>{{ data.processName }}</span>
+            <el-icon class="star" v-if="processNameType === 'star'">
+              <StarFilled/>
+            </el-icon>
+            <div class="square" v-else-if="processNameType === 'square'"></div>
+            <div class="circle" v-else></div>
+          </div>
           <div class="larkflow-card-content-row1">
             <span>{{ formatTime(data.times.estimatedEarliestStartTime) }}</span>
             <span>{{ formatTime(data.times.estimatedEarliestEndTime) }}</span>
@@ -101,6 +108,7 @@ import { ref, computed, watchEffect } from 'vue';
 import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
+import dateUtil from '@/utils/dateUtil';
 import { NodeTypeEnum } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 
@@ -126,11 +134,15 @@ watchEffect(() => {
 });
 
 const formatTime = (time: string) => {
-  return time.replaceAll('-', '').slice(2, 14);
+  return dateUtil.format(new Date(time),'MM/dd HH:mm')
 };
 
 const formatDuration = (estimatedDuration: any) => {
-  return `${estimatedDuration.days}天${estimatedDuration.hours}小时`;
+  let duration = `${estimatedDuration.days}天`;
+  if (estimatedDuration.hours) {
+    duration+=`${estimatedDuration.hours}时`
+  }
+  return duration;
 };
 
 function handleCard() {
@@ -181,9 +193,7 @@ function addBranchOrCard(type: NodeTypeEnum) {
   &-row1 {
     display: flex;
     justify-content: space-between;
-    margin-top: 10px;
     span {
-      background-color: #edfffe;
       border-radius: 2px;
       padding: 1px 2px;
     }
@@ -191,7 +201,6 @@ function addBranchOrCard(type: NodeTypeEnum) {
   &-row2 {
     text-align: center;
     span {
-      background-color: #ecf2ff;
       border-radius: 2px;
       padding: 1px 4px;
     }
@@ -200,7 +209,6 @@ function addBranchOrCard(type: NodeTypeEnum) {
     display: flex;
     justify-content: space-between;
     span {
-      background-color: #edfffe;
       border-radius: 2px;
       padding: 1px 2px;
     }
@@ -233,6 +241,7 @@ function addBranchOrCard(type: NodeTypeEnum) {
   &-ellipse {
     display: flex;
     align-items: center;
+    justify-content: center;
     span {
       margin-right: 4px;
     }

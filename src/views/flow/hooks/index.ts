@@ -3,9 +3,13 @@ import { NodeTypeEnum } from '../types';
 
 export const persons = () => {
   return [
-    { name: '姚荣臻', id: 'yrz', proGroup: 'dianqi' },
     {
-      name: '庄春阳',
+      name: '王森',
+      id: 'yrz',
+      proGroup: 'dianqi'
+    },
+    {
+      name: '王欢',
       id: 'zcy',
       proGroup: 'dongli'
     },
@@ -39,12 +43,12 @@ export const createProGroupOptions = () => {
 export const createModelOptions = () => {
   return [
     {
-      value: 'tianmu0101',
-      label: '天目0101'
+      value: 'tianmu',
+      label: '天目'
     },
     {
-      value: 'tianmu0102',
-      label: '天目0102'
+      value: 'hainan',
+      label: '海南'
     }
   ];
 };

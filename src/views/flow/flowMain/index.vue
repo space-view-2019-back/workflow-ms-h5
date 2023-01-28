@@ -414,7 +414,7 @@ onUnmounted(() => {
             }
             .larkflow-steps-ellipse-card {
               width: 260px;
-              height: 100px;
+              height: 115px;
               border-radius: 50%;
               background-color: #ffffff;
               padding: 16px;
@@ -438,6 +438,10 @@ onUnmounted(() => {
               border: 1px solid #aaa;
               transition: all 0.3s;
               cursor: pointer;
+
+              .larkflow-card-content{
+                text-align: center;
+              }
             }
           }
 

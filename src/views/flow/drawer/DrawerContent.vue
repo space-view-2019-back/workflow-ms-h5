@@ -109,7 +109,7 @@
                 controls-position="right"
                 @change="changeHours"
               />
-              <span>小时</span>
+              <span>时</span>
             </div>
             <!-- <el-input :model-value.number="estimatedDuration.days" size="small">
               <template #append>day</template>
