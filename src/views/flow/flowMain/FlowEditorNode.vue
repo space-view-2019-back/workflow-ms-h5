@@ -15,16 +15,17 @@ export default {
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { GroupTypeEnum } from '../types';
 
 const props = defineProps({
   data: { type: Object }
 });
 
 const getCompName = computed(() => {
-  let type = props.data?.type;
-  if (type === 'card') {
+  let groupType = props.data?.groupType;
+  if (groupType === GroupTypeEnum.CARD) {
     return 'FlowCard';
-  } else if (type == 'branch') {
+  } else if (groupType == GroupTypeEnum.BRANCH) {
     /* route内的children是横向排列，data.items至少两个 */
     return 'FlowRoute';
   }

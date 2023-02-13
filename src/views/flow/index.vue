@@ -2,55 +2,65 @@
   <div class="app-container">
     <!-- 首页 -->
     <FlowHome v-if="isFlowHome" />
-    <!-- 流程图页 -->
+
+    <!-- 流程图页：分支结构 -->
     <div class="flow-main" v-if="!isFlowHome">
-      <FlowMain @goFlowHome="goFlowHome" />
+      <FlowMain />
       <FlowDrawer />
     </div>
-    <!-- 透视模式 -->
-    <el-switch
-      v-if="!isFlowHome"
-      :model-value="perspectiveMode"
-      size="large"
-      active-text="透视模式"
-      inactive-text="普通模式"
-      @change="changeMode"
-    />
-    <div class="icon-desc" v-if="!isFlowHome">
-      <div>★ 说明：{{ defaultConfig?.starDesc }}</div>
-      <div>■ 说明：{{ defaultConfig?.squareDesc }}</div>
-      <div>▲ 说明：{{ defaultConfig?.triangleDesc }}</div>
-    </div>
+    <!-- 流程图页：功能按钮和辅助信息 -->
+    <FlowTools v-if="!isFlowHome" @goFlowHome="goFlowHome" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import FlowHome from './flowHome/index.vue';
 import FlowMain from './flowMain/index.vue';
 import FlowDrawer from './drawer/index.vue';
+import FlowTools from './flowMain/FlowTools.vue';
 import EvenBus from '@/utils/eventbus';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
-
+import { getUnWageListApi } from '@/api/basic';
+import { useOptions } from './hooks/useOptionsList';
+import { SaveOrUpdateResult } from '@/api/process/types';
 const workFlowStore = useWorkFlowStore();
 const isFlowHome = ref<boolean>(true);
-
-let defaultConfig = computed(() => workFlowStore.defaultConfig);
-
-const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
-const changeMode = (mode: any) => {
-  workFlowStore.setPerspectiveMode(mode);
-};
 
 const goFlowHome = () => {
   isFlowHome.value = true;
 };
 
-onMounted(() => {
-  EvenBus.$on('goWorkFlow', (form: any) => {
+/**
+ * 获取所有节日
+ */
+const getUnWageList = async () => {
+  const params = {
+    startDate: '2023-01-01',
+    endDate: '2028-01-01'
+  };
+  const { success, info } = await getUnWageListApi(params);
+  if (success) {
+    workFlowStore.setUnWageList(info);
+  }
+};
+
+/**
+ * 获取可选列表
+ */
+const { getOptions, getDutyUser, getApproverList } = useOptions();
+onMounted(async () => {
+  EvenBus.$on('goWorkFlow', (config: SaveOrUpdateResult) => {
     isFlowHome.value = false;
-    workFlowStore.setDefaultConfig(form);
+    workFlowStore.setDefaultConfig(config);
   });
+  getUnWageList();
+  getOptions('USER_GROUP_LIST');
+  getOptions('STYLE_LIST');
+  getOptions('ROLE_LIST');
+  getOptions('NODE_DELAY_LIST');
+  getDutyUser();
+  getApproverList();
 });
 onUnmounted(() => {
   EvenBus.$off('goWorkFlow');
@@ -66,17 +76,6 @@ onUnmounted(() => {
     top: 20px;
     left: 20px;
   }
-  .icon-desc {
-    position: absolute;
-    bottom: 30px;
-    right: 100px;
-    z-index: 9;
-    & > div {
-      font-size: 13px;
-      color: rgba(0, 0, 0, 0.5);
-      max-width: 300px;
-    }
-  }
   .flow-main {
     padding: 12px;
     height: 100%;
@@ -85,8 +84,8 @@ onUnmounted(() => {
     overflow: scroll;
     scroll-behavior: smooth;
     &::-webkit-scrollbar {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       // background-color: ;
       display: unset !important;
     }

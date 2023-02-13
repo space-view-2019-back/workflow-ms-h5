@@ -12,7 +12,49 @@
         <h3 class="title">千星世界</h3>
       </div>
 
-      <el-form-item prop="username">
+      <el-form-item prop="mobile">
+        <span class="svg-container">
+          <el-icon><Iphone /></el-icon>
+        </span>
+        <el-input
+          ref="username"
+          v-model="loginData.mobile"
+          placeholder="手机号"
+          name="mobile"
+          type="text"
+          tabindex="1"
+          auto-complete="on"
+        />
+      </el-form-item>
+
+      <el-form-item prop="smsCode" class="form-item-code">
+        <div class="form-item-code-input">
+          <span class="svg-container">
+            <svg-icon icon-class="password" />
+          </span>
+          <el-input
+            ref="username"
+            v-model="loginData.smsCode"
+            placeholder="验证码"
+            name="smsCode"
+            type="text"
+            tabindex="2"
+            auto-complete="on"
+            @keyup.enter="handleLogin"
+          />
+        </div>
+        <el-button
+          size="large"
+          :loading="smsCodeLoading"
+          @click="getVerificationCode"
+          :disabled="isCodeSent"
+        >
+          <span v-if="isCodeSent">{{ count }}s后重试</span>
+          <span v-else>获取验证码</span>
+        </el-button>
+      </el-form-item>
+
+      <el-form-item prop="username" v-if="false">
         <span class="svg-container">
           <svg-icon icon-class="user" />
         </span>
@@ -31,6 +73,7 @@
         :disabled="capslockTooltipDisabled"
         content="Caps lock is On"
         placement="right"
+        v-if="false"
       >
         <el-form-item prop="password">
           <span class="svg-container">
@@ -65,32 +108,25 @@
         @click.prevent="handleLogin"
         >登 录
       </el-button>
-
-      <!-- 账号密码提示 -->
-      <div class="tips">
-        <div style="position: relative">
-          <span style="margin-right: 20px">用户名: admin</span>
-          <span> 密码: 123456</span>
-        </div>
-      </div>
     </el-form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, toRefs, watch, nextTick } from 'vue';
+import { reactive, ref, toRefs, watch, nextTick } from 'vue';
 
 // 组件依赖
-import { ElForm, ElInput } from 'element-plus';
+import { ElForm, ElInput, ElMessage } from 'element-plus';
 import router from '@/router';
 import SvgIcon from '@/components/SvgIcon/index.vue';
+import { Iphone } from '@element-plus/icons-vue';
 
 // 状态管理依赖
 import { useUserStore } from '@/store/modules/user';
 
 // API依赖
 import { useRoute } from 'vue-router';
-import { LoginData } from '@/api/auth/types';
+import { sendSmsCodeApi } from '@/api/auth';
 
 const userStore = useUserStore();
 const route = useRoute();
@@ -101,11 +137,14 @@ const passwordRef = ref(ElInput);
 const state = reactive({
   redirect: '',
   loginData: {
+    mobile: '18649808621',
+    smsCode: '',
     username: 'admin',
     password: '123456'
-  } as LoginData,
+  },
   loginRules: {
     username: [{ required: true, trigger: 'blur' }],
+    smsCode: [{ required: true, message: '请输入验证码', trigger: 'blur' }],
     password: [{ required: true, trigger: 'blur', validator: validatePassword }]
   },
   loading: false,
@@ -114,7 +153,6 @@ const state = reactive({
   capslockTooltipDisabled: true,
   otherQuery: {},
   clientHeight: document.documentElement.clientHeight,
-  showCopyright: true,
   showDialog: false
 });
 
@@ -131,8 +169,7 @@ const {
   loginRules,
   loading,
   passwordType,
-  capslockTooltipDisabled,
-  showCopyright
+  capslockTooltipDisabled
 } = toRefs(state);
 
 function checkCapslock(e: any) {
@@ -152,15 +189,50 @@ function showPwd() {
   });
 }
 
+const count = ref(60);
+const isCodeSent = ref(false);
+const smsCodeLoading = ref(false);
+let timer: number | undefined;
+const getVerificationCode = async () => {
+  const { mobile } = state.loginData;
+  if (mobile.length !== 11) {
+    ElMessage.error('请输入11位手机号');
+    return;
+  }
+  smsCodeLoading.value = true;
+  try {
+    const { success, info } = await sendSmsCodeApi({ mobile });
+    if (success) {
+      ElMessage.success(info || '验证码发送成功');
+      if (!timer) {
+        count.value = 60;
+        isCodeSent.value = true;
+        timer = setInterval(() => {
+          if (count.value > 0 && count.value <= 60) {
+            count.value--;
+          } else {
+            isCodeSent.value = false;
+            clearInterval(timer);
+            timer = undefined;
+          }
+        }, 1000);
+      }
+    }
+  } finally {
+    smsCodeLoading.value = false;
+    console.log(smsCodeLoading.value);
+  }
+};
 /**
  *  登录
  */
 function handleLogin() {
-  loginFormRef.value.validate((valid: boolean) => {
+  loginFormRef.value.validate(async (valid: boolean) => {
     if (valid) {
       state.loading = true;
+      const { mobile, smsCode } = state.loginData;
       userStore
-        .login(state.loginData)
+        .loginByMobile({ mobile, smsCode })
         .then(() => {
           router.push({ path: state.redirect || '/', query: state.otherQuery });
           state.loading = false;
@@ -168,6 +240,16 @@ function handleLogin() {
         .catch(() => {
           state.loading = false;
         });
+
+      // userStore
+      //   .login(state.loginData)
+      //   .then(() => {
+      //     router.push({ path: state.redirect || '/', query: state.otherQuery });
+      //     state.loading = false;
+      //   })
+      //   .catch(() => {
+      //     state.loading = false;
+      //   });
     } else {
       return false;
     }
@@ -196,16 +278,6 @@ function getOtherQuery(query: any) {
     return acc;
   }, {});
 }
-
-onMounted(() => {
-  window.onresize = () => {
-    if (state.clientHeight > document.documentElement.clientHeight) {
-      state.showCopyright = false;
-    } else {
-      state.showCopyright = true;
-    }
-  };
-});
 </script>
 
 <style lang="scss">
@@ -306,16 +378,37 @@ $light_gray: #eee;
     padding: 160px 35px 0;
     margin: 0 auto;
     overflow: hidden;
-  }
+    :deep(.el-input__wrapper) {
+      width: 100% !important;
+    }
+    .form-item-code {
+      border: none;
+      background: none;
+      border-radius: 0;
+      color: transparent;
+      .form-item-code-input {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 5px;
+        color: #454545;
+        .svg-container {
+          line-height: 30px !important;
+          .svg-icon {
+            width: 14px !important;
+            height: 14px !important;
+          }
+        }
+      }
 
-  .tips {
-    font-size: 14px;
-    color: #fff;
-    margin-bottom: 10px;
-
-    span {
-      &:first-of-type {
-        margin-right: 16px;
+      .el-button {
+        background: #283443;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-left: 10px;
+        color: #a8abb2;
+        height: 44px;
       }
     }
   }
@@ -326,6 +419,7 @@ $light_gray: #eee;
     vertical-align: middle;
     width: 30px;
     display: inline-block;
+    background: none;
   }
 
   .title-container {

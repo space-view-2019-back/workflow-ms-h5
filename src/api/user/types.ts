@@ -1,11 +1,27 @@
 /**
+ * 基础返回信息
+ */
+export interface BasicModel<T> {
+  success: boolean;
+  info: T;
+  msg?: string;
+  code?: string;
+}
+
+/**
  * 登录用户信息
  */
 export interface UserInfo {
+  createTime: string;
+  id: string;
+  mobile: string;
   nickname: string;
-  avatar: string;
-  roles: string[];
-  perms: string[];
+  onLine: boolean;
+  password: string;
+  role: string;
+  status: number;
+  techGroup: string;
+  username: string;
 }
 
 /**

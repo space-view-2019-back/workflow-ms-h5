@@ -1,6 +1,17 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
-import { LoginData, TokenResult, VerifyCode } from './types';
+import {
+  BasicModel,
+  LoginData,
+  SendSmsCode,
+  TokenResult,
+  VerifyCode,
+  SendSmsCodeResult,
+  LoginByMobile,
+  LoginByMobileApiResult,
+  UserList,
+  UserListResult
+} from './types';
 
 /**
  *
@@ -20,8 +31,11 @@ export function loginApi(data: LoginData): AxiosPromise<TokenResult> {
  */
 export function logoutApi() {
   return request({
-    url: '/api/v1/auth/logout',
-    method: 'delete'
+    url: '/user/logout',
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
   });
 }
 
@@ -32,5 +46,51 @@ export function getCaptcha(): AxiosPromise<VerifyCode> {
   return request({
     url: '/captcha?t=' + new Date().getTime().toString(),
     method: 'get'
+  });
+}
+
+/**
+ * 获取手机验证码
+ */
+export function sendSmsCodeApi(data: SendSmsCode): Promise<SendSmsCodeResult> {
+  return request({
+    url: '/user/sendSmsCode',
+    method: 'post',
+    data,
+    headers: {
+      'Content-type': 'multipart/form-data;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 手机验证码登录
+ */
+export function loginByMobileApi(
+  data: LoginByMobile
+): Promise<LoginByMobileApiResult> {
+  return request({
+    url: '/user/loginByMobile',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 获取用户列表
+ */
+export function getUserListApi(
+  data: UserList
+): Promise<BasicModel<UserListResult>> {
+  return request({
+    url: '/user/getUserList',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
   });
 }

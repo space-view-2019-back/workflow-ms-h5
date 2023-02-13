@@ -1,9 +1,12 @@
 <template>
   <div class="search-bar-container">
     <el-form ref="ruleFormRef" :model="queryParams" :inline="true">
-      <el-form-item label="型号">
+      <el-form-item class="title">
+        <span>查询条件：</span>
+      </el-form-item>
+      <el-form-item label="型号" class="def-el-form-item">
         <el-select
-          v-model="queryParams.model"
+          v-model="queryParams.style"
           placeholder="请选择型号"
           clearable
         >
@@ -15,10 +18,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="专业组">
+      <el-form-item label="专业组" class="def-el-form-item">
         <el-select
-          v-model="queryParams.proGroup"
-          placeholder="请选择型号"
+          v-model="queryParams.techGroup"
+          placeholder="请选择专业组"
           clearable
         >
           <el-option
@@ -29,11 +32,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="流程名称">
+      <el-form-item>
         <el-input
-          v-model="queryParams.processName"
-          placeholder="流程名称"
+          v-model="queryParams.name"
+          :suffix-icon="Search"
+          placeholder="搜索流程名称"
           clearable
+          class="def-el-input"
         />
       </el-form-item>
     </el-form>
@@ -42,45 +47,92 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, toRaw, watch } from 'vue';
-import { QueryParams } from '../types';
-import type { FormInstance, FormRules } from 'element-plus';
+import { reactive, ref, watch, computed, nextTick } from 'vue';
+import type { FormInstance } from 'element-plus';
+import { Search } from '@element-plus/icons-vue';
 import EvenBus from '@/utils/eventbus';
-import { createProGroupOptions, createModelOptions } from '../hooks';
+import { useWorkFlowStore } from '@/store/modules/workFlow';
 
-const emit = defineEmits(['openCreateFlowDialog', 'queryTable']);
+const workFlowStore = useWorkFlowStore();
 
-const proGroupOptions = createProGroupOptions()
+const proGroupOptions = computed(() => workFlowStore.userGroupList);
 
 const ruleFormRef = ref<FormInstance>();
-const queryParams = reactive<QueryParams>({
-  model: '',
-  proGroup: '',
-  processName: ''
+const queryParams = reactive({
+  style: '',
+  techGroup: '',
+  name: ''
 });
 
-const modelOptions = createModelOptions()
+const modelOptions = computed(() => workFlowStore.styleList);
 
 /**
  * 创建流程
  */
 const createFlow = async () => {
-  EvenBus.$emit('openCreateFlowDialog');
+  EvenBus.$emit('openCreateFlowDialog', 'create');
 };
 
-watch(queryParams, newValue => {
-  EvenBus.$emit('queryTable', toRaw(newValue));
-});
+watch(
+  queryParams,
+  newValue => {
+    nextTick(() => {
+      const style = newValue.style || null;
+      const techGroup = newValue.techGroup || null;
+      const name = newValue.name || null;
+      EvenBus.$emit('queryTable', {
+        style,
+        techGroup,
+        name
+      });
+    });
+  },
+  {
+    immediate: true
+  }
+);
 </script>
 
 <style lang="scss" scoped>
 .search-bar-container {
   display: flex;
   justify-content: space-between;
-  padding: 1% 2% 0 1%;
+  padding: 16px 32px 0 16px;
   margin-bottom: 10px;
   border-radius: 5px;
   border: 1px solid #ddd;
   box-shadow: 2px 2px 4px #ccc;
+  .title {
+    margin-right: 10px;
+  }
+  .def-el-input.el-input {
+    :deep(.el-input__wrapper) {
+      box-shadow: 0 -1px 0px 0px var(
+          --el-input-border-color,
+          var(--el-border-color)
+        ) inset;
+      border-radius: 0;
+      &:hover {
+        box-shadow: 0 -1px 0px 0px var(--el-input-hover-border-color) inset;
+      }
+    }
+    :deep(.el-input__wrapper.is-focus) {
+      box-shadow: 0 -1px 0px 0px var(--el-input-focus-border-color) inset;
+      border-radius: 0;
+    }
+  }
+  :deep(.def-el-form-item) {
+    position: relative;
+    .el-form-item__label {
+      position: absolute;
+      z-index: 1;
+      left: 20px;
+      top: -2px;
+      height: 5px;
+      line-height: 5px;
+      background-color: #fff;
+      padding: 0 10px;
+    }
+  }
 }
 </style>

@@ -21,8 +21,7 @@ router.beforeEach(async (to, from, next) => {
       next({ path: '/' });
       NProgress.done();
     } else {
-      const hasGetUserInfo = userStore.roles.length > 0;
-      if (hasGetUserInfo) {
+      if (userStore.role) {
         if (to.matched.length === 0) {
           from.name ? next({ name: from.name as any }) : next('/401');
         } else {
@@ -30,9 +29,9 @@ router.beforeEach(async (to, from, next) => {
         }
       } else {
         try {
-          const { roles } = await userStore.getInfo();
+          const { role } = await userStore.getInfos();
           const accessRoutes: RouteRecordRaw[] =
-            await permissionStore.generateRoutes(roles);
+            await permissionStore.generateRoutes([role]);
           accessRoutes.forEach((route: any) => {
             router.addRoute(route);
           });

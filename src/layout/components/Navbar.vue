@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
 
@@ -20,6 +20,9 @@ const settingsStore = useSettingsStore();
 const route = useRoute();
 const router = useRouter();
 
+const src = ref(
+  'https://s2.loli.net/2022/04/07/gw1L2Z5sPtS8GIl.gif?imageView2/1/w/80/h/80'
+);
 const device = computed(() => appStore.device);
 
 function toggleSideBar() {
@@ -61,10 +64,7 @@ function logout() {
     <div class="flex justify-start">
       <el-dropdown trigger="click">
         <div class="flex justify-center items-center pr-[20px]">
-          <img
-            :src="userStore.avatar + '?imageView2/1/w/80/h/80'"
-            class="w-[40px] h-[40px] rounded-lg"
-          />
+          <img :src="src" class="w-[40px] h-[40px] rounded-lg" />
           <CaretBottom class="w-3 h-3" />
         </div>
 

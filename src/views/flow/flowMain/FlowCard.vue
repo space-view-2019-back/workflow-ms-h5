@@ -4,34 +4,34 @@
       <!-- 技术工作节点，矩形 -->
       <div
         class="larkflow-steps-rectangle-card"
-        :class="data.status"
-        v-if="data.subType === NodeTypeEnum.TECH"
+        :class="getClass(data.nodeStatus)"
+        v-if="data.nodeType === NodeOperateTypeEnum.TECHNOLOGY"
       >
         <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
-            <span>{{ data.processName }}</span>
+            <span>{{ data.name }}</span>
             <el-icon class="star" v-if="processNameType === 'star'">
-              <StarFilled/>
+              <StarFilled />
             </el-icon>
             <div class="square" v-else-if="processNameType === 'square'"></div>
             <div class="circle" v-else></div>
           </div>
           <div class="larkflow-card-content-row1">
-            <span>{{ formatTime(data.times.estimatedEarliestStartTime) }}</span>
-            <span>{{ formatTime(data.times.estimatedEarliestEndTime) }}</span>
+            <span>{{ formatTime(data.scheduledStartTime) }}</span>
+            <span>{{ formatTime(data.scheduledEndTime) }}</span>
           </div>
           <div class="larkflow-card-content-row2">
-            <span>{{ formatDuration(data.estimatedDuration) }}</span>
+            <span>{{ formatDuration(data.workDuration) }}</span>
           </div>
           <div class="larkflow-card-content-row3">
-            <span>{{ formatTime(data.times.estimatedLatestStartTime) }}</span>
-            <span>{{ formatTime(data.times.estimatedLatestEndTime) }}</span>
+            <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
+            <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
           </div>
         </div>
         <div class="larkflow-card-content" v-else>
           <div class="title">
-            <span>{{ data.processName }}</span>
+            <span>{{ data.name }}</span>
             <el-icon class="star" v-if="processNameType === 'star'"
               ><StarFilled
             /></el-icon>
@@ -43,34 +43,34 @@
       <!-- 质量工作节点，椭圆 -->
       <div
         class="larkflow-steps-ellipse-card"
-        :class="data.status"
-        v-else-if="data.subType === NodeTypeEnum.QUALITY"
+        :class="getClass(data.nodeStatus)"
+        v-else-if="data.nodeType === NodeOperateTypeEnum.QUALITY"
       >
         <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
-            <span>{{ data.processName }}</span>
+            <span>{{ data.name }}</span>
             <el-icon class="star" v-if="processNameType === 'star'">
-              <StarFilled/>
+              <StarFilled />
             </el-icon>
             <div class="square" v-else-if="processNameType === 'square'"></div>
             <div class="circle" v-else></div>
           </div>
           <div class="larkflow-card-content-row1">
-            <span>{{ formatTime(data.times.estimatedEarliestStartTime) }}</span>
-            <span>{{ formatTime(data.times.estimatedEarliestEndTime) }}</span>
+            <span>{{ formatTime(data.scheduledStartTime) }}</span>
+            <span>{{ formatTime(data.scheduledEndTime) }}</span>
           </div>
           <div class="larkflow-card-content-row2">
-            <span>{{ formatDuration(data.estimatedDuration) }}</span>
+            <span>{{ formatDuration(data.workDuration) }}</span>
           </div>
           <div class="larkflow-card-content-row3">
-            <span>{{ formatTime(data.times.estimatedLatestStartTime) }}</span>
-            <span>{{ formatTime(data.times.estimatedLatestEndTime) }}</span>
+            <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
+            <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
           </div>
         </div>
         <div class="larkflow-card-content" v-else>
           <div class="larkflow-card-content-ellipse">
-            <span>{{ data.processName }}</span>
+            <span>{{ data.name }}</span>
             <div class="circle"></div>
           </div>
         </div>
@@ -79,7 +79,7 @@
       <div class="larkflow-steps-circular-card" v-else>
         <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
         <div class="larkflow-card-content" v-if="true">
-          {{ data.processName }}
+          {{ data.name }}
         </div>
       </div>
     </div>
@@ -90,19 +90,19 @@
       ><CirclePlus />
       <div class="expand-bottom-btn"></div>
       <div class="bottom-btn-hover">
-        <div @click="addBranchOrCard(NodeTypeEnum.TECH)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
           <svg-icon icon-class="operate" />
           <span>技术节点</span>
         </div>
-        <div @click="addBranchOrCard(NodeTypeEnum.QUALITY)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
           <svg-icon icon-class="operate" />
           <span>质量节点</span>
         </div>
-        <div @click="addBranchOrCard(NodeTypeEnum.MILEPOST)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
           <svg-icon icon-class="operate" />
           <span>里程碑</span>
         </div>
-        <div @click="addBranchOrCard(NodeTypeEnum.BRANCH)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
           <svg-icon icon-class="branch" />
           <span>分支</span>
         </div>
@@ -116,23 +116,48 @@ import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
 import dateUtil from '@/utils/dateUtil';
-import { NodeTypeEnum } from '../types';
+import { NodeOperateTypeEnum, StatusEnum } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 
 const workFlowStore = useWorkFlowStore();
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
-let defaultConfig = workFlowStore.defaultConfig;
+const defaultConfig = computed(() => workFlowStore.defaultConfig);
 
 const props = defineProps({
   data: { required: true, type: Object }
 });
 
 const processNameType = ref('square');
+
+/**
+ * 节点状态
+ */
+const getClass = computed(() => (nodeStatus: StatusEnum) => {
+  switch (nodeStatus) {
+    case 1:
+      return 'un_start';
+    case 2:
+      return 'start';
+    case 3:
+      return 'apply';
+    case 4:
+      return 'complete';
+    case 5:
+      return 'delay';
+    case 6:
+      return 'reject';
+    default:
+      break;
+  }
+});
+
 // 判断模板责任专业组
 watchEffect(() => {
-  if (props.data.subType === 'quality') {
+  if (props.data.nodeType === 'quality') {
     processNameType.value = 'triangle';
-  } else if (props.data.dutyUser.proGroup === defaultConfig.proGroup) {
+  } else if (
+    props.data?.dutyUser?.techGroup === defaultConfig.value!.techGroup
+  ) {
     processNameType.value = 'star';
   } else {
     processNameType.value = 'square';
@@ -140,21 +165,18 @@ watchEffect(() => {
 });
 
 const formatTime = (time: string) => {
-  return dateUtil.format(new Date(time),'MM/dd HH:mm')
+  return dateUtil.format(new Date(time), 'MM/dd HH:mm');
 };
 
-const formatDuration = (estimatedDuration: any) => {
-  let duration = `${estimatedDuration.days}天`;
-  if (estimatedDuration.hours) {
-    duration+=`${estimatedDuration.hours}时`
-  }
-  return duration;
+const formatDuration = (workDuration: number) => {
+  let days = Math.floor(workDuration / 24);
+  let hours = workDuration % 24;
+  return `${days}天${hours}小时`;
 };
-
 
 // 左单击
 function handleCard() {
-  // if (props.data.subType === NodeTypeEnum.MILEPOST) return;
+  // if (props.data.nodeType === NodeOperateTypeEnum.MILEPOST) return;
   EvenBus.$emit('showDrawer', props.data);
 }
 
@@ -164,11 +186,11 @@ function delCard() {
 /**
  * 添加分支或操作
  */
-function addBranchOrCard(type: NodeTypeEnum) {
-  if (type === NodeTypeEnum.BRANCH) {
+function addBranchOrCard(type: NodeOperateTypeEnum) {
+  if (type === NodeOperateTypeEnum.BRANCH) {
     EvenBus.$emit('addBranch', props.data);
   } else {
-    EvenBus.$emit('addCard', { propsData: props.data, subType: type });
+    EvenBus.$emit('addCard', { propsData: props.data, nodeType: type });
   }
 }
 </script>
@@ -197,7 +219,7 @@ function addBranchOrCard(type: NodeTypeEnum) {
   font-size: 14px;
   color: #ccc;
 }
-.not-started {
+.un_start {
   background-color: #fff;
 }
 .larkflow-card-content {
@@ -268,6 +290,11 @@ function addBranchOrCard(type: NodeTypeEnum) {
     }
   }
 }
+.larkflow-steps-ellipse-card {
+  .larkflow-card-content {
+    padding: 0 25px;
+  }
+}
 .bottom-btn-hover {
   background-color: #fff;
   display: none;
@@ -336,22 +363,22 @@ function addBranchOrCard(type: NodeTypeEnum) {
     justify-content: space-between;
   }
 }
-.not-started {
+.un_start {
   background-color: #808080 !important;
 }
-.started {
+.start {
   background-color: #68a7ff !important;
 }
-.in-review {
+.apply {
   background-color: #6b823b !important;
 }
-.completed {
+.complete {
   background-color: #63ba86 !important;
 }
-.delayed {
-  background-color:#ff8d1a !important;
+.delay {
+  background-color: #ff8d1a !important;
 }
-.rejected {
+.reject {
   background-color: #d43030 !important;
 }
 </style>

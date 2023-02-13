@@ -1,6 +1,12 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
-import { UserForm, UserInfo, UserPageResult, UserQuery } from './types';
+import {
+  UserForm,
+  UserInfo,
+  UserPageResult,
+  UserQuery,
+  BasicModel
+} from './types';
 
 /**
  * 登录成功后获取用户信息（昵称、头像、权限集合和角色集合）
@@ -150,6 +156,19 @@ export function importUser(deptId: number, roleIds: string, file: File) {
     data: formData,
     headers: {
       'Content-Type': 'multipart/form-data'
+    }
+  });
+}
+
+/**
+ * 登录成功后获取用户信息
+ */
+export function getUserInfos(): Promise<BasicModel<UserInfo>> {
+  return request({
+    url: '/user/getUserInfo',
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
     }
   });
 }

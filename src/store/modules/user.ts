@@ -1,21 +1,26 @@
 import { defineStore } from 'pinia';
 
 import { getToken, setToken, removeToken } from '@/utils/auth';
-import { loginApi, logoutApi } from '@/api/auth';
-import { getUserInfo } from '@/api/user';
+import { loginApi, loginByMobileApi, logoutApi } from '@/api/auth';
+import { getUserInfos } from '@/api/user';
 import { resetRouter } from '@/router';
 import { store } from '@/store';
-import { LoginData } from '@/api/auth/types';
+import { LoginData, LoginByMobileData } from '@/api/auth/types';
 import { ref } from 'vue';
 import { UserInfo } from '@/api/user/types';
 
 export const useUserStore = defineStore('user', () => {
   // state
   const token = ref<string>(getToken() || '');
+  const createTime = ref<string>('');
+  const id = ref<string>('');
+  const onLine = ref<boolean>(false);
+  const mobile = ref<string>('');
   const nickname = ref<string>('');
-  const avatar = ref<string>('');
-  const roles = ref<Array<string>>([]); // 用户角色编码集合 → 判断路由权限
-  const perms = ref<Array<string>>([]); // 用户权限编码集合 → 判断按钮权限
+  const role = ref<string>('');
+  const status = ref<number>();
+  const techGroup = ref<string>('');
+  const username = ref<string>('');
 
   // actions
 
@@ -35,22 +40,65 @@ export const useUserStore = defineStore('user', () => {
     });
   }
 
+  // 登录
+  function loginByMobile(loginData: LoginByMobileData) {
+    return new Promise<void>((resolve, reject) => {
+      loginByMobileApi(loginData)
+        .then(response => {
+          const { success, info } = response;
+          if (success) {
+            token.value = info;
+            setToken(info);
+            resolve();
+          }
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
   // 获取信息(用户昵称、头像、角色集合、权限集合)
-  function getInfo() {
+  // function getInfo() {
+  //   return new Promise<UserInfo>((resolve, reject) => {
+  //     getUserInfo()
+  //       .then(({ data }) => {
+  //         if (!data) {
+  //           return reject('Verification failed, please Login again.');
+  //         }
+  //         if (!data.roles || data.roles.length <= 0) {
+  //           reject('getUserInfo: roles must be a non-null array!');
+  //         }
+  //         nickname.value = data.nickname;
+  //         avatar.value = data.avatar;
+  //         roles.value = data.roles;
+  //         perms.value = data.perms;
+  //         resolve(data);
+  //       })
+  //       .catch(error => {
+  //         reject(error);
+  //       });
+  //   });
+  // }
+
+  // 获取信息(用户昵称、头像、角色集合、权限集合)
+  function getInfos() {
     return new Promise<UserInfo>((resolve, reject) => {
-      getUserInfo()
-        .then(({ data }) => {
-          if (!data) {
-            return reject('Verification failed, please Login again.');
+      getUserInfos()
+        .then(({ success, info }) => {
+          if (!success) {
+            return reject('验证失败，请重新登录');
           }
-          if (!data.roles || data.roles.length <= 0) {
-            reject('getUserInfo: roles must be a non-null array!');
-          }
-          nickname.value = data.nickname;
-          avatar.value = data.avatar;
-          roles.value = data.roles;
-          perms.value = data.perms;
-          resolve(data);
+          id.value = info.id;
+          nickname.value = info.nickname;
+          createTime.value = info.createTime;
+          onLine.value = info.onLine;
+          nickname.value = info.nickname;
+          role.value = info.role;
+          status.value = info.status;
+          techGroup.value = info.techGroup;
+          username.value = info.username;
+          resolve(info);
         })
         .catch(error => {
           reject(error);
@@ -77,19 +125,30 @@ export const useUserStore = defineStore('user', () => {
   function resetToken() {
     removeToken();
     token.value = '';
+    id.value = '';
     nickname.value = '';
-    avatar.value = '';
-    roles.value = [];
-    perms.value = [];
+    createTime.value = '';
+    onLine.value = false;
+    nickname.value = '';
+    role.value = '';
+    status.value = 0;
+    techGroup.value = '';
+    username.value = '';
   }
+
   return {
     token,
     nickname,
-    avatar,
-    roles,
-    perms,
+    createTime,
+    id,
+    mobile,
+    role,
+    status,
+    techGroup,
+    username,
     login,
-    getInfo,
+    loginByMobile,
+    getInfos,
     logout,
     resetToken
   };

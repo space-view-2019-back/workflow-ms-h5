@@ -2,9 +2,9 @@
  * 菜单查询参数类型声明
  */
 export interface MenuQuery {
-  model?: string;
-  proGroup?: string;
-  processName?: string;
+  style?: string;
+  techGroup?: string;
+  name?: string;
 }
 
 /**

@@ -1,5 +1,5 @@
 <template>
-  <div class="flow-editor-node route">
+  <div class="flow-editor-node route" v-if="data?.children?.length">
     <div class="top-h-line"></div>
     <el-button class="add-branch" type="primary" plain round @click="addBranch">
       添加分支
@@ -17,19 +17,19 @@
       ><CirclePlus />
       <div class="expand-bottom-btn"></div>
       <div class="add-node-btn-con">
-        <div @click="addBranchOrCard(NodeTypeEnum.TECH)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
           <svg-icon icon-class="operate" />
           <span>技术节点</span>
         </div>
-        <div @click="addBranchOrCard(NodeTypeEnum.QUALITY)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
           <svg-icon icon-class="operate" />
           <span>质量节点</span>
         </div>
-        <div @click="addBranchOrCard(NodeTypeEnum.MILEPOST)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
           <svg-icon icon-class="operate" />
           <span>里程碑</span>
         </div>
-        <div @click="addBranchOrCard(NodeTypeEnum.BRANCH)">
+        <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
           <svg-icon icon-class="branch" />
           <span>分支</span>
         </div>
@@ -42,21 +42,20 @@ import FlowBranch from './FlowBranch.vue';
 import { CirclePlus } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
-import { NodeTypeEnum } from '../types';
+import { NodeOperateTypeEnum } from '../types';
 
 const props = defineProps({
   data: { type: Object }
 });
 
 function addBranch() {
-  console.log(props.data);
   EvenBus.$emit('addSiblingBranch', props.data);
 }
-function addBranchOrCard(type: NodeTypeEnum) {
-  if (type === NodeTypeEnum.BRANCH) {
+function addBranchOrCard(type: NodeOperateTypeEnum) {
+  if (type === NodeOperateTypeEnum.BRANCH) {
     EvenBus.$emit('addBranch', props.data);
   } else {
-    EvenBus.$emit('addCard', { propsData: props.data, subType: type });
+    EvenBus.$emit('addCard', { propsData: props.data, nodeType: type });
   }
 }
 </script>

@@ -17,3 +17,9 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+interface OptionsType {
+  label: string;
+  value: string;
+  children?: OptionsType[];
+}

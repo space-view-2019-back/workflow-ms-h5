@@ -25,7 +25,7 @@ export function listConstantRoutes() {
           icon: 'system',
           hidden: false,
           alwaysShow: true,
-          roles: ['ADMIN'],
+          roles: ['sys_manage'],
           keepAlive: true
         },
         children: [
@@ -38,7 +38,7 @@ export function listConstantRoutes() {
               icon: 'menu',
               hidden: false,
               alwaysShow: false,
-              roles: ['ADMIN'],
+              roles: ['sys_manage'],
               keepAlive: true
             }
           }
@@ -57,7 +57,7 @@ export function listConstantRoutes() {
           // }
         ]
       }
-    ];
+    ] as unknown as RouteRecordRaw[];
     resolve(mockRoutes);
   });
 }

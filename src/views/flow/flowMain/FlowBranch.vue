@@ -1,5 +1,5 @@
 <template>
-  <div class="flow-editor-node branch">
+  <div class="flow-editor-node branch" v-if="data?.children?.length">
     <div class="top-line-mask"></div>
     <div class="top-v-line"></div>
     <div class="nodes">

@@ -2,23 +2,23 @@
   <div class="drawer-content">
     <el-form :model="form" label-width="110px" label-position="left">
       <el-form-item label="类型：">
-        <el-select v-model="form.subType" @change="changeSubType">
-          <el-option label="技术工作节点" value="tech" />
-          <el-option label="质量工作节点" value="quality" />
-          <el-option label="里程碑" value="milepost" />
+        <el-select v-model="form.nodeType" @change="changeSubType">
+          <el-option label="技术工作节点" :value="NodeTypeEnum.TECHNOLOGY" />
+          <el-option label="质量工作节点" :value="NodeTypeEnum.QUALITY" />
+          <el-option label="里程碑" :value="NodeTypeEnum.MILEPOST" />
         </el-select>
       </el-form-item>
       <el-form-item
         label="流程专业组："
-        v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <span>{{ proGroupName }}</span>
       </el-form-item>
       <el-form-item label="名称：">
-        <el-input v-model="form.processName" @change="changeProcessName">
+        <el-input v-model="form.name" @change="changeProcessName">
           <template
             #append
-            v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+            v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
           >
             <el-icon class="star" v-if="processNameType === 'star'"
               ><StarFilled
@@ -30,13 +30,13 @@
       <el-form-item
         label="节点属性："
         class="node-attribute"
-        v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <div class="node-attribute-content">
           <div>
             <div>预计最早开始时间</div>
             <div>
-              {{ times.estimatedEarliestStartTime || '-' }}
+              {{ nodeDetails.scheduledStartTime || '-' }}
             </div>
           </div>
           <div class="duty-User">
@@ -48,9 +48,9 @@
               @change="changeDutyPerson"
             >
               <el-option
-                v-for="item in allUsers"
+                v-for="item in dutyUserList"
                 :key="item.id"
-                :label="item.name"
+                :label="item.nickname"
                 :value="item.id"
               />
             </el-select>
@@ -58,18 +58,18 @@
               <div>责任人专业组</div>
               <div>{{ currentDutyUser.proGroupName || '-' }}</div>
             </div>
-            <div class="approver">
+            <div class="approveUser">
               <div>审核人</div>
               <el-select
-                :model-value="approver.id"
+                :model-value="approveUser?.id"
                 placeholder="请选审核人"
                 size="small"
                 @change="changeApprover"
               >
                 <el-option
-                  v-for="item in allUsers"
+                  v-for="item in approverList"
                   :key="item.id"
-                  :label="item.name"
+                  :label="item.nickname"
                   :value="item.id"
                 />
               </el-select>
@@ -78,13 +78,13 @@
           <div>
             <div>预计最早结束时间</div>
             <div>
-              {{ times.estimatedEarliestEndTime || '-' }}
+              {{ nodeDetails.scheduledEndTime || '-' }}
             </div>
           </div>
           <div>
             <div>预计最晚开始时间</div>
             <div>
-              {{ times.estimatedLatestStartTime || '-' }}
+              {{ nodeDetails.scheduledLastStartTime || '-' }}
             </div>
           </div>
           <div class="estimated-duration">
@@ -96,7 +96,7 @@
                 :max="9999"
                 size="small"
                 controls-position="right"
-                @change="changeDays"
+                @change="changeWorkDuration($event, 'day')"
               />
               <span>天</span>
             </div>
@@ -107,27 +107,21 @@
                 :max="23"
                 size="small"
                 controls-position="right"
-                @change="changeHours"
+                @change="changeWorkDuration($event, 'hour')"
               />
               <span>时</span>
             </div>
-            <!-- <el-input :model-value.number="estimatedDuration.days" size="small">
-              <template #append>day</template>
-            </el-input>
-            <el-input :model-value="estimatedDuration.hours" size="small">
-              <template #append>hours</template>
-            </el-input> -->
           </div>
           <div>
             <div>预计最晚结束时间</div>
             <div>
-              {{ times.estimatedLatestEndTime || '-' }}
+              {{ nodeDetails.scheduledLastEndTime || '-' }}
             </div>
           </div>
           <div>
             <div>实际开始时间</div>
             <div>
-              {{ nodeDetails.times.actualStartTime || '-' }}
+              {{ nodeDetails.actualStartTime || '-' }}
             </div>
           </div>
           <div>
@@ -136,136 +130,254 @@
           </div>
           <div>
             <div>实际结束时间</div>
-            <div>{{ nodeDetails.times.actualEndTime || '-' }}</div>
+            <div>{{ nodeDetails.actualEndTime || '-' }}</div>
           </div>
         </div>
       </el-form-item>
       <el-form-item
         label="节点状态："
-        v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
-        <span class="node-status" :class="nodeDetails.status">{{
+        <span class="node-status" :class="getClass(nodeDetails.nodeStatus)">{{
           getNodeText
         }}</span>
       </el-form-item>
       <el-form-item
         label="关联子流程："
-        v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <span class="associated-subprocess">关联子流程</span>
       </el-form-item>
       <el-form-item
         label="关联其他流程："
-        v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <span class="other-node">关联其他节点</span>
       </el-form-item>
     </el-form>
     <div
       style="text-align: right"
-      v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+      v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
     >
       <el-button
         type="warning"
         @click="handleWarningStatus"
-        v-if="getWarningButtonText"
+        v-if="getWarningButtonText && getAuth"
         >{{ getWarningButtonText }}</el-button
       >
-      <el-button
-        type="primary"
-        @click="handleNodeStatus"
-        v-if="getButtonText"
-        >{{ getButtonText }}</el-button
-      >
+      <el-button type="primary" @click="handleNodeStatus" v-if="getAuth">{{
+        getButtonText
+      }}</el-button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch, computed } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { StarFilled } from '@element-plus/icons-vue';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
-import { createProGroupOptions, persons } from '../hooks';
+import { useUserStore } from '@/store/modules/user';
+import {
+  useMaps,
+  judgePreviousNodeCompletedOrNot,
+  createEmptyUser
+} from '../hooks';
 import dateUtil from '@/utils/dateUtil';
+import {
+  NodeTypeEnum,
+  statusKeys,
+  statusWarningKeys,
+  RoleEnum,
+  StatusEnum
+} from '../types';
+import { ElMessage } from 'element-plus';
+import { User } from '@/api/auth/types';
+import { getServerTimeApi } from '@/api/basic';
+import { useNode, useNodeUtil } from '../hooks/useNode';
+import { useProcess } from '../hooks/useProcess';
 import { cloneDeep } from 'lodash-es';
-import { NodeTypeEnum } from '../types';
 
 const workFlowStore = useWorkFlowStore();
+const userStore = useUserStore();
+const { updateNodeList } = useNode();
+const { updateFlowTime } = useProcess();
+const { computedBranchStatus, getCardAndBranchByCardId } = useNodeUtil();
 
 const props = defineProps({
   nodeDetails: { required: true, type: Object }
 });
 
-const backupFakeId = ref('');
+const backupId = ref('');
 
-const statusLabelMaps = {
-  'not-started': '未启动',
-  started: '已启动',
-  'in-review': '审核中',
-  completed: '已完成',
-  delayed: '已延迟',
-  rejected: '已驳回'
-};
-const statusButtonMaps = {
-  'not-started': '启动节点',
-  started: '完成节点',
-  'in-review': '确认节点',
-  completed: '',
-  delayed: '完成节点',
-  rejected: '完成节点'
-};
-const statusWarningButtonMaps = {
-  'not-started': '',
-  started: '延迟节点',
-  'in-review': '驳回节点',
-  completed: ''
-};
+const { statusLabelMaps, statusButtonMaps, statusWarningButtonMaps } =
+  useMaps();
+
+/**
+ * 节点按钮
+ */
 const getNodeText = computed(() => {
-  let status = props.nodeDetails.status;
-  return statusLabelMaps[status];
+  let nodeStatus = props.nodeDetails.nodeStatus;
+  return statusLabelMaps[nodeStatus as statusKeys];
 });
 const getWarningButtonText = computed(() => {
-  let status = props.nodeDetails.status;
-  return statusWarningButtonMaps[status];
+  let nodeStatus = props.nodeDetails.nodeStatus;
+  return statusWarningButtonMaps[nodeStatus as statusWarningKeys];
+});
+const getAuth = computed(() => {
+  let role = userStore.role;
+  if (role === RoleEnum.SYS_MANAGE) {
+    return true;
+  } else if (role === RoleEnum.PROCESS_PREVIEW) {
+    return false;
+  }
+  let nodeStatus = props.nodeDetails.nodeStatus;
+  let dutyUserId = props.nodeDetails.dutyUser.id;
+  if (nodeStatus === StatusEnum.UN_START && dutyUserId) {
+    return true;
+  } else if (nodeStatus === StatusEnum.START && dutyUserId) {
+    return true;
+  } else if (
+    nodeStatus === StatusEnum.APPLY &&
+    role === RoleEnum.NODE_APPROVE
+  ) {
+    return true;
+  } else if (nodeStatus === StatusEnum.COMPLETE) {
+    return false;
+  } else if (
+    nodeStatus === StatusEnum.DELAY &&
+    role === RoleEnum.NODE_APPROVE
+  ) {
+    return true;
+  } else if (
+    nodeStatus === StatusEnum.REJECT &&
+    role === RoleEnum.NODE_APPROVE
+  ) {
+    return true;
+  }
+  return false;
 });
 const getButtonText = computed(() => {
-  let status = props.nodeDetails.status;
-  return statusButtonMaps[status];
+  let nodeStatus = props.nodeDetails.nodeStatus;
+  return statusButtonMaps[nodeStatus as statusKeys];
 });
-const handleNodeStatus = () => {
-  let status = props.nodeDetails.status;
-  if (status === 'not-started') {
-    props.nodeDetails.status = 'started';
-    props.nodeDetails.times.actualStartTime = dateUtil.getCurrentTime();
-    // times.value.actualStartTime = dateUtil.getCurrentTime();
+
+/**
+ * 修改节点状态
+ * 只影响分支状态
+ */
+const handleNodeStatus = async () => {
+  if (!props.nodeDetails?.dutyUser?.id) {
+    ElMessage.error('责任人未选择');
+    return;
+  }
+  if (props.nodeDetails.parentId) {
+    // 如果点击分支内的节点
+    const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
+    const { branch, card } = getCardAndBranchByCardId(
+      cloneFlowMainData,
+      props.nodeDetails.id
+    );
+    // tempNode结果可能跟为card或branch
+    const tempNode = await changeStatus(card, true, branch);
+    if (!tempNode) return;
+    const { success } = await updateNodeList(tempNode);
+    if (success) {
+      await changeStatus(props.nodeDetails, false, []);
+      ElMessage.success('状态更新成功');
+    }
+  } else {
+    // 如果点击的不是分支内部节点
+    const tempNode = await changeStatus(
+      cloneDeep(props.nodeDetails),
+      false,
+      null
+    );
+    if (!tempNode) return;
+    const { success } = await updateNodeList(tempNode);
+    if (success) {
+      await changeStatus(props.nodeDetails, false, []);
+      ElMessage.success('状态更新成功');
+    }
+  }
+};
+/**
+ * 修改节点内容，并更新最新状态
+ */
+async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
+  let nodeStatus = nodeDetails.nodeStatus;
+  if (nodeStatus === StatusEnum.UN_START) {
+    // 未开始 =》 启动, 分支状态不更新
+    let preNodeStatus = judgePreviousNodeCompletedOrNot(
+      workFlowStore.flowMainData,
+      nodeDetails
+    );
+    if (preNodeStatus !== StatusEnum.COMPLETE) {
+      ElMessage.error('前一个节点未完成');
+      return;
+    }
+    nodeDetails.nodeStatus = StatusEnum.START;
+    const { success, info } = await getServerTimeApi();
+    if (!success) return;
+    nodeDetails.actualStartTime = info;
+    return nodeDetails;
   } else if (
-    status === 'started' ||
-    status === 'delayed' ||
-    status === 'rejected'
+    nodeStatus === StatusEnum.START ||
+    nodeStatus === StatusEnum.DELAY ||
+    nodeStatus === StatusEnum.REJECT
   ) {
-    props.nodeDetails.status = 'in-review';
-  } else if (status === 'in-review') {
-    props.nodeDetails.status = 'completed';
-    props.nodeDetails.times.actualEndTime = dateUtil.getCurrentTime();
-    // times.value.actualEndTime = dateUtil.getCurrentTime();
+    // =》审核中
+    nodeDetails.nodeStatus = StatusEnum.APPLY;
+    return nodeDetails;
+  } else if (nodeStatus === StatusEnum.APPLY) {
+    const { success, info } = await getServerTimeApi();
+    if (!success) return;
+    nodeDetails.actualEndTime = info;
+    nodeDetails.nodeStatus = StatusEnum.COMPLETE;
+    if (inBranch) {
+      // 需要更新branch状态
+      computedBranchStatus(branch);
+      return branch;
+    } else {
+      // 分支外部的card，不需要更新分支
+      return nodeDetails;
+    }
+  } else if (nodeStatus === StatusEnum.COMPLETE) {
+    nodeDetails.nodeStatus = StatusEnum.UN_START;
+    nodeDetails.actualStartTime = null;
+    nodeDetails.actualEndTime = null;
+    if (inBranch) {
+      // 需要更新branch状态
+      computedBranchStatus(branch);
+      return branch;
+    } else {
+      // 分支外部的card，不需要更新分支
+      return nodeDetails;
+    }
   }
-};
+}
 
-const handleWarningStatus = () => {
+const handleWarningStatus = async () => {
   if (getWarningButtonText.value === '延迟节点') {
-    props.nodeDetails.status = 'delayed';
+    // props.nodeDetails.nodeStatus = StatusEnum.DELAY;
   } else if (getWarningButtonText.value === '驳回节点') {
-    props.nodeDetails.status = 'rejected';
+    const cloneNodeDetails = cloneDeep(props.nodeDetails);
+    cloneNodeDetails.nodeStatus = StatusEnum.REJECT;
+    const { success } = await updateNodeList(cloneNodeDetails);
+    if (success) {
+      props.nodeDetails.nodeStatus = StatusEnum.REJECT;
+    }
   }
 };
 
-const proGroupOptions = createProGroupOptions();
-const allUsers = persons();
+const proGroupOptions = computed(() => workFlowStore.userGroupList);
+const approverList = computed(() => workFlowStore.approverList);
+const dutyUserList = computed(() => workFlowStore.dutyUserList);
+const defaultConfig = computed(() => workFlowStore.defaultConfig);
 
 const form = ref({
-  subType: '',
-  proGroup: '',
-  processName: ''
+  nodeType: '',
+  techGroup: '',
+  name: ''
 });
 
 const processNameType = ref('square');
@@ -277,88 +389,182 @@ const currentDutyUser = ref({
   proGroupName: ''
 });
 
+/**
+ * 如果点击新的节点，重新初始化抽屉内容
+ */
 const initForm = (newValue: any) => {
-  console.log(cloneDeep(newValue));
-
-  let defaultConfig = workFlowStore.defaultConfig;
-  times.value = { ...props.nodeDetails.times };
-  console.log(cloneDeep(times.value));
-  estimatedDuration.value = { ...props.nodeDetails.estimatedDuration };
-
-  if (!props.nodeDetails.approver.id) {
-    let currentApprover = allUsers.find(e => {
-      return e.id === defaultConfig.defaultPerson;
-    });
-    currentApprover && (approver.value = { ...currentApprover });
-  } else if (props.nodeDetails.approver) {
-    approver.value = { ...props.nodeDetails.approver };
+  // approver和dutyUser为空时，创建空对象
+  if (!props.nodeDetails.approveUser) {
+    props.nodeDetails.approveUser = createEmptyUser();
+  }
+  if (!props.nodeDetails.dutyUser) {
+    props.nodeDetails.dutyUser = createEmptyUser();
   }
 
-  form.value.subType = newValue.subType;
-  form.value.proGroup = defaultConfig.proGroup;
-  proGroupName.value = proGroupOptions.find(e => {
-    return e.value === defaultConfig.proGroup;
+  // 回显工期
+  let workDuration = props.nodeDetails.workDuration || 0;
+  estimatedDuration.value.days = Math.floor(workDuration / 24);
+  estimatedDuration.value.hours = workDuration % 24;
+
+  // 设置默认审核人
+  if (!props.nodeDetails.approveUser.id) {
+    let currentApprover = approverList.value.find(e => {
+      return e.id === defaultConfig.value!.defApplyUserId;
+    });
+    currentApprover && (approveUser.value = { ...currentApprover });
+    props.nodeDetails.approveUser = { ...currentApprover };
+  } else if (props.nodeDetails.approveUser) {
+    approveUser.value = { ...props.nodeDetails.approveUser };
+  }
+
+  form.value.nodeType = newValue.nodeType;
+  form.value.techGroup = defaultConfig.value!.techGroup;
+  judgeProGroup();
+
+  proGroupName.value = proGroupOptions.value.find(e => {
+    return e.value === defaultConfig.value!.techGroup;
   })!.label;
-  const dutyUser = allUsers.find(e => {
+  const dutyUser = dutyUserList.value.find(e => {
     return e.id === props.nodeDetails.dutyUser.id;
   });
   if (dutyUser) {
     currentDutyUser.value.id = dutyUser.id;
-    currentDutyUser.value.proGroupName = proGroupOptions.find(e => {
-      return e.value === dutyUser.proGroup;
+    currentDutyUser.value.proGroupName = proGroupOptions.value.find(e => {
+      return e.value === dutyUser.techGroup;
     })!.label;
   } else {
     currentDutyUser.value.id = '';
     currentDutyUser.value.proGroupName = '';
   }
-  form.value.processName = props.nodeDetails.processName;
+  form.value.name = props.nodeDetails.name;
 };
 
-const changeProcessName = (value: string) => {
-  props.nodeDetails.processName = value;
+/**
+ * 修改流程名称
+ */
+const changeProcessName = async (value: string) => {
+  let cloneNode = cloneDeep(props.nodeDetails);
+  cloneNode.name = value;
+  const { success } = await updateNodeList(cloneNode);
+  if (success) {
+    props.nodeDetails.name = value;
+    ElMessage.success('名称更新成功');
+  }
 };
 
-const changeSubType = (value: string) => {
-  props.nodeDetails.subType = value;
-  judgeProGroup();
+const changeSubType = async (value: NodeTypeEnum) => {
+  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
+  const { card } = getCardAndBranchByCardId(
+    cloneFlowMainData,
+    props.nodeDetails.id
+  );
+  card.nodeType = value;
+  if (value === NodeTypeEnum.MILEPOST) {
+    card.workDuration = 0;
+    const tempFlowMainDate = updateFlowTime(cloneFlowMainData);
+    const { success } = await updateNodeList(tempFlowMainDate);
+    if (success) {
+      ElMessage.success('类型更新成功');
+      estimatedDuration.value.days = 0;
+      estimatedDuration.value.hours = 0;
+      props.nodeDetails.nodeType = value;
+      props.nodeDetails.workDuration = 0;
+      judgeProGroup();
+      updateFlowTime(workFlowStore.flowMainData);
+    }
+  } else {
+    const { success } = await updateNodeList(cloneFlowMainData);
+    if (success) {
+      props.nodeDetails.nodeType = value;
+      ElMessage.success('类型更新成功');
+      judgeProGroup();
+    }
+  }
+
+  // props.nodeDetails.nodeType = value;
+  // judgeProGroup();
+  // // 如果类型是里程碑，预计工期调整为0
+  // if (value === NodeTypeEnum.MILEPOST) {
+  //   estimatedDuration.value.days = 0;
+  //   estimatedDuration.value.hours = 0;
+  //   props.nodeDetails.workDuration = 0;
+  //   workFlowStore.computedTime();
+  // }
 };
 
-const changeDutyPerson = (value: string) => {
-  const dutyUser = allUsers.find(e => {
+/**
+ * 修改责任人
+ * @param value 责任人id
+ */
+const changeDutyPerson = async (value: string) => {
+  let cloneNodeDetails = cloneDeep(props.nodeDetails);
+  const dutyUser = dutyUserList.value.find(e => {
     return e.id === value;
   });
-  if (dutyUser) {
+  if (!dutyUser) return;
+  cloneNodeDetails.dutyUser = { ...dutyUser };
+  const { success } = await updateNodeList(cloneNodeDetails);
+  if (success) {
+    props.nodeDetails.dutyUser = { ...dutyUser };
     currentDutyUser.value.id = value;
-    currentDutyUser.value.proGroupName = proGroupOptions.find(e => {
-      return e.value === dutyUser.proGroup;
+    currentDutyUser.value.proGroupName = proGroupOptions.value.find(e => {
+      return e.value === dutyUser.techGroup;
     })!.label;
+    judgeProGroup();
+    ElMessage.success('责任人更新成功');
   }
-  props.nodeDetails.dutyUser = { ...dutyUser };
-  judgeProGroup();
-  // 判断模板责任专业组
 };
 
-// 审核人
-const approver = ref({
-  id: '',
-  name: '',
-  proGroup: ''
-});
-const changeApprover = (id: string) => {
-  const currentApprover = allUsers.find(e => {
+/**
+ * 审核人
+ */
+const approveUser = ref<User>();
+const changeApprover = async (id: string) => {
+  const currentApprover = approverList.value.find(e => {
     return e.id === id;
   });
-  currentApprover && (approver.value = { ...currentApprover });
-  props.nodeDetails.approver = { ...currentApprover };
+
+  let cloneNodeDetails = cloneDeep(props.nodeDetails);
+  cloneNodeDetails.approveUser = currentApprover;
+  const { success } = await updateNodeList(cloneNodeDetails);
+  if (success) {
+    currentApprover && (approveUser.value = { ...currentApprover });
+    props.nodeDetails.approveUser = { ...currentApprover };
+    ElMessage.success('审核人更新成功');
+  }
 };
 
-// 判断模板责任专业组
+/**
+ * 节点状态
+ */
+const getClass = computed(() => (nodeStatus: StatusEnum) => {
+  switch (nodeStatus) {
+    case 1:
+      return 'un_start';
+    case 2:
+      return 'start';
+    case 3:
+      return 'apply';
+    case 4:
+      return 'complete';
+    case 5:
+      return 'delay';
+    case 6:
+      return 'reject';
+    default:
+      break;
+  }
+});
+
+/**
+ * 判断专业组符号
+ */
 function judgeProGroup() {
-  if (form.value.subType === 'quality') {
+  if (form.value.nodeType === 'quality') {
     processNameType.value = 'triangle';
   } else if (
-    form.value.proGroup &&
-    props.nodeDetails.dutyUser.proGroup === form.value.proGroup
+    form.value.techGroup &&
+    props.nodeDetails.dutyUser.techGroup === form.value.techGroup
   ) {
     processNameType.value = 'star';
   } else {
@@ -366,75 +572,66 @@ function judgeProGroup() {
   }
 }
 
-// 预计工期
-const times = ref({
-  estimatedEarliestStartTime: '',
-  estimatedEarliestEndTime: '',
-  estimatedLatestStartTime: '',
-  estimatedLatestEndTime: '',
-  actualStartTime: '',
-  actualEndTime: ''
-});
+/**
+ * 实际工期
+ */
 const actualDuration = computed(() => {
-  let duration = dateUtil.duration(
-    props.nodeDetails.times.actualStartTime,
-    props.nodeDetails.times.actualEndTime,
-    'hours'
-  );
+  let actualStartTime = props.nodeDetails.actualStartTime;
+  let actualEndTime = props.nodeDetails.actualEndTime;
+  if (!actualStartTime || !actualEndTime) return;
+  let duration = dateUtil.duration(actualStartTime, actualEndTime, 'hours');
   const days = Math.floor(duration / 24) || 0;
   const hours = duration % 24 || 0;
   return `${days}天${hours}小时`;
 });
 
+/**
+ * 预计工期
+ */
 const estimatedDuration = ref({
   days: 0,
   hours: 0
 });
-const changeDays = (days: number | undefined) => {
-  estimatedDuration.value.days = days || 0;
-  props.nodeDetails.estimatedDuration.days = days;
-  workFlowStore.computedTime();
-  computedTime(estimatedDuration.value);
-};
-const changeHours = (hours: number | undefined) => {
-  estimatedDuration.value.hours = hours || 0;
-  props.nodeDetails.estimatedDuration.hours = hours;
-  workFlowStore.computedTime();
-  computedTime(estimatedDuration.value);
-};
-
-function computedTime(duration: { days: number; hours: number }) {
-  const date = times.value.estimatedEarliestStartTime;
-  const seconds = duration.days * 3600 * 24 + duration.hours * 3600;
-  times.value.estimatedEarliestEndTime = dateUtil.plusSecond(
-    date,
-    seconds,
-    'string'
+const changeWorkDuration = async (
+  value: number | undefined,
+  type: 'day' | 'hour'
+) => {
+  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
+  const { card } = getCardAndBranchByCardId(
+    cloneFlowMainData,
+    props.nodeDetails.id
   );
-  times.value.estimatedLatestEndTime = dateUtil.plusSecond(
-    date,
-    seconds,
-    'string'
-  );
-}
+  let workDuration = 0;
+  if (type === 'day') {
+    workDuration = (value || 0) * 24 + estimatedDuration.value.hours;
+  } else {
+    workDuration = estimatedDuration.value.days * 24 + (value || 0);
+  }
+  card.workDuration = workDuration;
+  const tempFlowMainDate = updateFlowTime(cloneFlowMainData);
+  const { success } = await updateNodeList(tempFlowMainDate);
+  if (success) {
+    props.nodeDetails.workDuration = workDuration;
+    if (type === 'day') {
+      estimatedDuration.value.days = value || 0;
+    } else {
+      estimatedDuration.value.hours = value || 0;
+    }
+    updateFlowTime(workFlowStore.flowMainData);
+    ElMessage.success('工期更新成功');
+  }
+};
 
 watch(
   () => props.nodeDetails,
   newValue => {
-    if (
-      !backupFakeId.value ||
-      backupFakeId.value !== (props.nodeDetails.fakeId || props.nodeDetails.id)
-    ) {
+    if (!backupId.value || backupId.value !== props.nodeDetails.id) {
       initForm(newValue);
-      backupFakeId.value = props.nodeDetails.fakeId || props.nodeDetails.id;
+      backupId.value = props.nodeDetails.id;
     }
   },
   { deep: true, immediate: true }
 );
-
-onMounted(() => {
-  // computedAllTimeNode();
-});
 </script>
 <style lang="scss" scoped>
 .drawer-content {
@@ -502,22 +699,22 @@ onMounted(() => {
     .node-status {
       font-size: 16px;
     }
-    .not-started {
+    .un_start {
       color: #808080;
     }
-    .started {
+    .start {
       color: #2a82e4;
     }
-    .in-review {
+    .apply {
       color: #6b823b;
     }
-    .completed {
+    .complete {
       color: #63ba86;
     }
-    .delayed {
+    .delay {
       color: #ff8d1a;
     }
-    .rejected {
+    .reject {
       color: #d43030;
     }
 

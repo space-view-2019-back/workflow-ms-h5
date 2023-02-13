@@ -32,8 +32,8 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   (response: AxiosResponse) => {
-    const { code, msg } = response.data;
-    if (code === '00000') {
+    const { success, msg } = response.data;
+    if (success) {
       return response.data;
     } else {
       // 响应数据为二进制流处理(Excel导出)

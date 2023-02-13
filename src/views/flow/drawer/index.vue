@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, onUnmounted, reactive } from 'vue';
+import { onMounted, ref, onUnmounted } from 'vue';
 import DrawerContent from './DrawerContent.vue';
 import HeaderSteps from './HeaderSteps.vue';
 import EvenBus from '@/utils/eventbus';
@@ -29,19 +29,9 @@ const drawerVisible = ref(false);
 
 const nodeDetails = ref({});
 
-const statusLabelMaps = {
-  'not-started': '未启动',
-  started: '已启动',
-  'in-review': '审核中',
-  completed: '已完成',
-  delayed: '已延迟',
-  rejected: '已驳回'
-};
-
 onMounted(() => {
   EvenBus.$on('showDrawer', (data: any) => {
     nodeDetails.value = data;
-    console.log(data);
     drawerVisible.value = true;
   });
 });

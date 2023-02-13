@@ -1,0 +1,73 @@
+import request from '@/utils/request';
+import qs from 'qs';
+import { BasicModel } from './types';
+
+/**
+ * 获取流程节点列表
+ */
+export function getNodeListApi(id: string): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/getList',
+    method: 'post',
+    data: qs.stringify({ processId: id }, { arrayFormat: 'brackets' }),
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 保存或更新节点
+ */
+export function saveOrUpdateApi(data: any): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/saveOrUpdate',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 添加流程节点
+ */
+export function saveNodeApi(data: any): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/saveNode',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 删除流程节点
+ */
+export function removeNodeApi(id: string): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/remove',
+    method: 'post',
+    data: qs.stringify({ processNodeId: id }, { arrayFormat: 'repeat' }),
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 批量保存流程节点
+ */
+export function updateNodeListApi(data: any): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/updateNodeList',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}

@@ -1,7 +1,7 @@
 <template>
   <div
     class="steps-container"
-    v-if="nodeDetails.subType !== NodeTypeEnum.MILEPOST"
+    v-if="nodeDetails.nodeType !== NodeOperateTypeEnum.MILEPOST"
   >
     <div v-for="(item, index) in steps" :key="index" class="step-item">
       <div :class="{ active: index + 1 === currentStep }">
@@ -14,27 +14,23 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, onUnmounted, computed } from 'vue';
+import { computed } from 'vue';
 import step_start from '@/assets/background/step_start.png';
 import step from '@/assets/background/step.png';
 import step_end from '@/assets/background/step_end.png';
-import { NodeTypeEnum } from '../types';
+import { NodeOperateTypeEnum, StatusEnum } from '../types';
 
 const props = defineProps({
   nodeDetails: { required: true, type: Object }
 });
 
-const statusIndexMaps = {
-  'not-started': 1,
-  started: 2,
-  'in-review': 3,
-  completed: 4,
-  delayed: 2,
-  rejected: 2
-};
 const currentStep = computed(() => {
-  let status = props.nodeDetails.status;
-  return statusIndexMaps[status];
+  let nodeStatus = props.nodeDetails.nodeStatus as StatusEnum;
+  if (nodeStatus <= 4) {
+    return nodeStatus;
+  } else {
+    return 2;
+  }
 });
 const imgs = [step_start, step, step, step_end];
 
@@ -58,7 +54,6 @@ const steps = ['未启动', '已启动', '审核中', '已完成'];
       flex: 1;
       height: 32px;
       color: #2f5ca8;
-      cursor: pointer;
       font-size: 14px;
       span {
         position: relative;

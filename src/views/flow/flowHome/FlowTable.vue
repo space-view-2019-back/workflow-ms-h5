@@ -1,44 +1,119 @@
 <template>
-  <el-table :data="tableData" style="width: 100%">
-    <el-table-column type="index" label="序号" min-width="60" header-align="center" align="center"/>
-    <el-table-column prop="model" label="型号" min-width="90" header-align="center" align="center"/>
-    <el-table-column prop="proGroup" label="专业组" width="120" header-align="center" align="center"/>
-    <el-table-column prop="processName" label="流程名称" width="400" header-align="center" align="center"/>
-    <el-table-column prop="startTime" label="计划开始时间" min-width="120" header-align="center" align="center"/>
-    <el-table-column prop="endTime" label="计划结束时间" min-width="120" header-align="center" align="center"/>
-    <el-table-column prop="person" label="创建流程人" min-width="80" header-align="center" align="center"/>
-    <el-table-column prop="defaultPerson" label="默认审核人" min-width="80" header-align="center" align="center"/>
-    <el-table-column label="操作" min-width="120" header-align="center" align="center">
-      <template #default="scope">
+  <el-table :data="tableData" style="width: 100%" v-loading="tableLoading">
+    <el-table-column
+      type="index"
+      label="序号"
+      min-width="60"
+      header-align="center"
+      align="center"
+    />
+    <el-table-column
+      prop="style"
+      label="型号"
+      min-width="90"
+      header-align="center"
+      align="center"
+    />
+    <el-table-column
+      prop="techGroup"
+      label="专业组"
+      width="120"
+      header-align="center"
+      align="center"
+    />
+    <el-table-column
+      prop="name"
+      label="流程名称"
+      width="400"
+      header-align="center"
+      align="center"
+    />
+    <el-table-column
+      prop="startTime"
+      label="计划开始时间"
+      min-width="120"
+      header-align="center"
+      align="center"
+    />
+    <el-table-column
+      prop="endTime"
+      label="计划结束时间"
+      min-width="120"
+      header-align="center"
+      align="center"
+    />
+    <el-table-column
+      label="创建流程人"
+      min-width="120"
+      header-align="center"
+      align="center"
+    >
+      <template #default="{ row }">
+        {{ getCreateUser(row.createUserId) }}
+      </template>
+    </el-table-column>
+    <el-table-column
+      label="默认审核人"
+      min-width="120"
+      header-align="center"
+      align="center"
+    >
+      <template #default="{ row }">
+        {{ getDefApplyUser(row.defApplyUserId) }}
+      </template>
+    </el-table-column>
+    <el-table-column
+      label="操作"
+      min-width="140"
+      header-align="center"
+      align="center"
+    >
+      <template #default="{ row }">
         <el-button
           type="primary"
+          link
           size="small"
-          @click="handleEdit(scope.$index, scope.row)"
-        >编辑
+          @click="handleFlow(row)"
+          :loading="row.handleLoading"
+          >查看
         </el-button>
-        <el-button
-          size="small"
-          type="danger"
-          @click="handleDelete(scope.$index, scope.row)"
-        >删除
+        <el-button type="primary" link size="small" @click="handleEdit(row)"
+          >编辑
         </el-button>
+        <el-popconfirm title="确认删除？" @confirm="handleDelete(row)">
+          <template #reference>
+            <el-button
+              size="small"
+              link
+              style="color: #a60202"
+              plain
+              :loading="row.delLoading"
+              >删除
+            </el-button>
+          </template>
+        </el-popconfirm>
       </template>
     </el-table-column>
   </el-table>
 </template>
 
 <script lang="ts" setup>
-import {onMounted, onUnmounted} from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 import EvenBus from '@/utils/eventbus';
-import {QueryParams} from '../types';
-import {useWorkFlowStore} from '@/store/modules/workFlow';
-import {createDefaultConfig, createFlowMainData} from '../hooks/mockData';
+import { QueryParams } from '@/api/process/types';
+import { useWorkFlowStore } from '@/store/modules/workFlow';
+import { getListPageApi, removeProcessApi } from '@/api/process';
+import { SaveOrUpdateResult } from '@/api/process/types';
+import { useOptions } from '../hooks/useOptionsList';
+import { User } from '@/api/auth/types';
+import { ElMessage } from 'element-plus';
+import { getNodeListApi } from '@/api/node';
 
 interface WorkFlow {
   id: number;
-  model: string;
-  proGroup: string;
-  processName: string;
+  style: string;
+  techGroup: string;
+  name: string;
   startTime: string;
   endTime: string;
   person: string;
@@ -47,35 +122,97 @@ interface WorkFlow {
 
 const workFlowStore = useWorkFlowStore();
 
+/**
+ * 所有用户信息
+ */
+const { getAllUser } = useOptions();
+const allUser = ref<User[]>([]);
+
 onMounted(() => {
-  EvenBus.$on('queryTable', (queryParams: QueryParams) => {
-    console.log(queryParams);
+  EvenBus.$on('queryTable', async (queryParams: QueryParams | null) => {
+    if (!allUser.value.length) {
+      const users = await getAllUser();
+      allUser.value = users || [];
+    }
+    await updateTable(queryParams);
   });
 });
 onUnmounted(() => {
   EvenBus.$off('queryTable');
 });
 
-const handleEdit = (index: number, row: WorkFlow) => {
-  EvenBus.$emit('goWorkFlow', {});
-  workFlowStore.setInitState();
-  workFlowStore.setDefaultConfig(createDefaultConfig());
-  workFlowStore.setFlowMainData(createFlowMainData());
-};
-const handleDelete = (index: number, row: WorkFlow) => {
-  console.log(index, row);
+/**
+ * 获取创建者名字
+ */
+const getCreateUser = computed(() => (createUserId: string) => {
+  const user = allUser.value.find(user => user.id === createUserId);
+  return user?.nickname;
+});
+
+/**
+ * 获取默认审核人
+ */
+const getDefApplyUser = computed(() => (defApplyUserId: string) => {
+  const applyUser = allUser.value.find(user => user.id === defApplyUserId);
+  return applyUser?.nickname;
+});
+
+/**
+ * 更新表格数据
+ */
+const tableLoading = ref(false);
+const queryParams = ref<QueryParams>({
+  style: null,
+  techGroup: null,
+  name: null
+});
+const tableData = ref<SaveOrUpdateResult[]>([]);
+const updateTable = async (params: QueryParams | null) => {
+  tableLoading.value = true;
+  params && (queryParams.value = { ...params });
+  const { success, info } = await getListPageApi(params || queryParams.value);
+  if (success) {
+    tableData.value = info.records;
+  }
+  tableLoading.value = false;
 };
 
-const tableData: WorkFlow[] = Array.from({length: 10}).map((_, index) => {
-  return {
-    id: index,
-    model: '天目',
-    proGroup: '机械组',
-    processName: '机械组分系统产品研制技术流程图',
-    startTime: '2023-01-10 00:00:00',
-    endTime: '2023-01-18 00:00:00',
-    person: '王森',
-    defaultPerson: '王欢'
-  };
-});
+/**
+ * 查看流程
+ */
+const handleFlow = async (row: SaveOrUpdateResult) => {
+  row.handleLoading = true;
+  try {
+    const { success, info } = await getNodeListApi(row.id as string);
+    if (success) {
+      workFlowStore.setInitState();
+      workFlowStore.setFlowMainData(info);
+      EvenBus.$emit('goWorkFlow', row);
+    }
+  } finally {
+    row.handleLoading = false;
+  }
+};
+
+/**
+ * 编辑流程
+ */
+const handleEdit = (row: SaveOrUpdateResult) => {
+  EvenBus.$emit('openCreateFlowDialog', row);
+};
+
+const handleDelete = async (row: SaveOrUpdateResult) => {
+  row.delLoading = true;
+  const { success } = await removeProcessApi(row.id as string);
+  row.delLoading = false;
+  if (success) {
+    ElMessage.success('删除成功');
+    updateTable(queryParams.value);
+  }
+};
 </script>
+<style lang="scss" scoped>
+.el-table {
+  height: calc(100vh - 170px);
+}
+</style>
