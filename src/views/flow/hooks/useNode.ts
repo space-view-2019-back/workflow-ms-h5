@@ -3,7 +3,8 @@ import {
   saveOrUpdateApi,
   saveNodeApi,
   removeNodeApi,
-  updateNodeListApi
+  updateNodeListApi,
+  operationApi
 } from '@/api/node';
 import { GroupTypeEnum, StatusEnum } from '../types';
 import { extractTree } from '@/utils/arrayUtil';
@@ -23,7 +24,7 @@ export function useNode() {
     const { success, info } = await removeNodeApi(id);
     return { success, info };
   }
-  // 删除流程节点 node为branch或card
+  // 更新流程节点 node为branch或card
   async function updateNodeList(node: any) {
     let nodeList: any[] = [];
     if (node?.groupType === GroupTypeEnum.CARD) {
@@ -40,7 +41,18 @@ export function useNode() {
     return { success, info };
   }
 
-  return { saveOrUpdateNode, saveNode, removeNodeById, updateNodeList };
+  // 流程操作
+  async function operation(node: any, description?: string) {
+    console.log(node, description);
+  }
+
+  return {
+    saveOrUpdateNode,
+    saveNode,
+    removeNodeById,
+    updateNodeList,
+    operation
+  };
 }
 
 export function useNodeUtil() {

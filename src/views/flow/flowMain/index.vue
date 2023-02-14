@@ -8,7 +8,9 @@
             <div class="larkflow-path-startnode-text">开始</div>
             <div class="larkflow-path-startnode-bottom-line">
               <div class="larkflow-path-startnode-bottom-line-btn">
-                <el-icon class="add-node-btn bottom-btn"
+                <el-icon
+                  class="add-node-btn bottom-btn"
+                  v-if="user.isSYS_MANAGE"
                   ><CirclePlus />
                   <div class="expand-bottom-btn"></div>
                   <div class="bottom-btn-hover">
@@ -58,9 +60,11 @@ import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
 import { NodeOperateTypeEnum, NodeTypeEnum } from '../types';
 import { useNode, useNodeUtil } from '../hooks/useNode';
+import { useUserStore } from '@/store/modules/user';
 import { useProcess } from '../hooks/useProcess';
 
 const workFlowStore = useWorkFlowStore();
+const user = useUserStore();
 
 const flowMainData = computed(() => workFlowStore.flowMainData);
 

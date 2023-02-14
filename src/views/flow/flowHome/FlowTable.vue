@@ -77,10 +77,19 @@
           :loading="row.handleLoading"
           >查看
         </el-button>
-        <el-button type="primary" link size="small" @click="handleEdit(row)"
+        <el-button
+          v-if="user.isSYS_MANAGE"
+          type="primary"
+          link
+          size="small"
+          @click="handleEdit(row)"
           >编辑
         </el-button>
-        <el-popconfirm title="确认删除？" @confirm="handleDelete(row)">
+        <el-popconfirm
+          v-if="user.isSYS_MANAGE"
+          title="确认删除？"
+          @confirm="handleDelete(row)"
+        >
           <template #reference>
             <el-button
               size="small"
@@ -108,6 +117,7 @@ import { useOptions } from '../hooks/useOptionsList';
 import { User } from '@/api/auth/types';
 import { ElMessage } from 'element-plus';
 import { getNodeListApi } from '@/api/node';
+import { useUserStore } from '@/store/modules/user';
 
 interface WorkFlow {
   id: number;
@@ -121,6 +131,7 @@ interface WorkFlow {
 }
 
 const workFlowStore = useWorkFlowStore();
+const user = useUserStore();
 
 /**
  * 所有用户信息
@@ -128,14 +139,14 @@ const workFlowStore = useWorkFlowStore();
 const { getAllUser } = useOptions();
 const allUser = ref<User[]>([]);
 
-onMounted(() => {
+onMounted(async () => {
   EvenBus.$on('queryTable', async (queryParams: QueryParams | null) => {
     if (!allUser.value.length) {
       const users = await getAllUser();
       allUser.value = users || [];
     }
-    await updateTable(queryParams);
   });
+  await updateTable(queryParams);
 });
 onUnmounted(() => {
   EvenBus.$off('queryTable');

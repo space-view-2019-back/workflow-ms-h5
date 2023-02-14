@@ -7,7 +7,7 @@
  */
 export function extractTree(
   arrs: any[],
-  childs: string = 'children',
+  childs = 'children',
   attrArr: Array<any> = []
 ) {
   let attrList: any[] = [];
@@ -19,10 +19,10 @@ export function extractTree(
   } else {
     attrList = attrArr;
   }
-  let list: any[] = [];
+  const list: any[] = [];
   const getObj = (arr: any[], parentId: string) => {
     arr.forEach(row => {
-      let obj = {};
+      const obj = {};
       attrList.forEach((item: any) => {
         obj[item] = row[item];
       });

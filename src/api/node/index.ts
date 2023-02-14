@@ -71,3 +71,17 @@ export function updateNodeListApi(data: any): Promise<BasicModel<any>> {
     }
   });
 }
+
+/**
+ * 批量保存流程节点
+ */
+export function operationApi(data: any): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/operation',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}

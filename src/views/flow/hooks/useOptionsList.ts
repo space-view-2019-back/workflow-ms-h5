@@ -32,7 +32,7 @@ export function useOptions() {
   // 获取所有用户
   async function getAllUser() {
     // 责任人列表
-    let { success, info } = await getUserListApi({
+    const { success, info } = await getUserListApi({
       size: 1000,
       current: 1
     });
@@ -48,9 +48,9 @@ export function useOptions() {
       current: 1
     };
     // 责任人列表
-    let { success, info } = await getUserListApi({
+    const { success, info } = await getUserListApi({
       ...params,
-      roleIds: [RoleEnum.NODE_DUTY]
+      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE]
     });
     if (success) {
       workFlowStore.setDutyUserList(info.records);
@@ -59,10 +59,10 @@ export function useOptions() {
 
   // 获审核人列表
   async function getApproverList() {
-    let { success, info } = await getUserListApi({
+    const { success, info } = await getUserListApi({
       size: 1000,
       current: 1,
-      roleIds: [RoleEnum.SYS_MANAGE, RoleEnum.NODE_APPROVE]
+      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE]
     });
     if (success) {
       workFlowStore.setApproverList(info.records);

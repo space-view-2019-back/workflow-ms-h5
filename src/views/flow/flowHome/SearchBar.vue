@@ -42,7 +42,7 @@
         />
       </el-form-item>
     </el-form>
-    <el-button type="primary" @click="createFlow()">创建流程</el-button>
+    <el-button v-if="user.isSYS_MANAGE" type="primary" @click="createFlow()">创建流程</el-button>
   </div>
 </template>
 
@@ -51,9 +51,11 @@ import { reactive, ref, watch, computed, nextTick } from 'vue';
 import type { FormInstance } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 import EvenBus from '@/utils/eventbus';
+import { useUserStore } from '@/store/modules/user';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 
 const workFlowStore = useWorkFlowStore();
+const user = useUserStore()
 
 const proGroupOptions = computed(() => workFlowStore.userGroupList);
 

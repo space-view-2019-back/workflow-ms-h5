@@ -7,7 +7,7 @@
         :class="getClass(data.nodeStatus)"
         v-if="data.nodeType === NodeOperateTypeEnum.TECHNOLOGY"
       >
-        <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
+        <el-icon class="filter-close" @click.stop="delCard"  v-if="user.isSYS_MANAGE" ><Close /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
             <span>{{ data.name }}</span>
@@ -46,7 +46,7 @@
         :class="getClass(data.nodeStatus)"
         v-else-if="data.nodeType === NodeOperateTypeEnum.QUALITY"
       >
-        <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
+        <el-icon class="filter-close" @click.stop="delCard"  v-if="user.isSYS_MANAGE" ><Close /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
             <span>{{ data.name }}</span>
@@ -77,13 +77,13 @@
       </div>
       <!-- 里程碑 -->
       <div class="larkflow-steps-circular-card" v-else>
-        <el-icon class="filter-close" @click.stop="delCard"><Close /></el-icon>
+        <el-icon class="filter-close" @click.stop="delCard"  v-if="user.isSYS_MANAGE" ><Close /></el-icon>
         <div class="larkflow-card-content" v-if="true">圆</div>
       </div>
     </div>
     <div class="bottom-v-line"></div>
     <!-- 分支内的节点 -->
-    <el-icon class="add-node-btn bottom-btn"
+    <el-icon class="add-node-btn bottom-btn" v-if="user.isSYS_MANAGE"
       ><CirclePlus />
       <div class="expand-bottom-btn"></div>
       <div class="bottom-btn-hover">
@@ -111,6 +111,7 @@ import EvenBus from '@/utils/eventbus';
 import dateUtil from '@/utils/dateUtil';
 import { NodeOperateTypeEnum, StatusEnum } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
+import { useUserStore } from '@/store/modules/user';
 
 const props = defineProps({
   data: { required: true, type: Object },
@@ -118,6 +119,7 @@ const props = defineProps({
 });
 
 const workFlowStore = useWorkFlowStore();
+const user = useUserStore();
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
 const defaultConfig = computed(() => workFlowStore.defaultConfig);
 

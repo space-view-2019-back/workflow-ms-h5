@@ -3,7 +3,10 @@
     <div class="flow-editor-node-container">
       <div class="larkflowpath node-condition">
         <div class="larkflow-filter-container" @click="handleCard">
-          <el-icon class="filter-close" @click.stop="delBranch"
+          <el-icon
+            class="filter-close"
+            v-if="user.isSYS_MANAGE"
+            @click.stop="delBranch"
             ><Close
           /></el-icon>
           <div class="node-condition-con">

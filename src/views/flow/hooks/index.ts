@@ -29,9 +29,10 @@ export function useMaps() {
   };
   const statusWarningButtonMaps = {
     1: '',
-    2: '', //延迟节点
+    2: '延迟节点', //延迟节点
     3: '驳回节点',
-    4: ''
+    4: '',
+    6: '延迟节点',
   };
   return { statusLabelMaps, statusButtonMaps, statusWarningButtonMaps };
 }
@@ -108,14 +109,14 @@ export const judgePreviousNode = (allNodes: any, currentNode: any) => {
     currentNode: any,
     preNodeStatus: StatusEnum
   ) {
-    let size = tree.length;
+    const size = tree.length;
     for (let i = 0; i < size; i++) {
-      let element = tree[i];
+      const element = tree[i];
       if (element.id === currentNode?.id) {
         // 如果是分支外
         isFind = true;
         if (i > 0) {
-          let preNode = tree[i - 1];
+          const preNode = tree[i - 1];
           preNodeCompleted = preNode.nodeStatus;
         } else {
           preNodeCompleted = preNodeStatus;

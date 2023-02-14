@@ -150,8 +150,8 @@ const modelOptions = computed(() => workFlowStore.styleList);
 const form = ref<Partial<SaveOrUpdateResult>>({
   style: '',
   techGroup: '', //专业组
-  name: '机械组分系统产品研制技术流程图',
-  startTime: '2023-01-15 10:35:35',
+  name: '',
+  startTime: '',
   starDesc:
     '表示由本专业组设计师负责的工作项目，项目办产保助理参与并给予标准规范上的指导，对输出结果进行审查，形成产保审查记录。',
   squareDesc: '表示由项目办产保助理直接负责的产保工作项目。',

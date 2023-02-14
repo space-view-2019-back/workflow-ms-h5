@@ -8,6 +8,7 @@ import { store } from '@/store';
 import { LoginData, LoginByMobileData } from '@/api/auth/types';
 import { ref } from 'vue';
 import { UserInfo } from '@/api/user/types';
+import { RoleEnum } from '@/views/flow/types/index';
 
 export const useUserStore = defineStore('user', () => {
   // state
@@ -21,6 +22,7 @@ export const useUserStore = defineStore('user', () => {
   const status = ref<number>();
   const techGroup = ref<string>('');
   const username = ref<string>('');
+  const isSYS_MANAGE = ref<boolean>(false);
 
   // actions
 
@@ -98,12 +100,17 @@ export const useUserStore = defineStore('user', () => {
           status.value = info.status;
           techGroup.value = info.techGroup;
           username.value = info.username;
+          setRole(role.value);
           resolve(info);
         })
         .catch(error => {
           reject(error);
         });
     });
+  }
+
+  function setRole(value: string) {
+    isSYS_MANAGE.value = RoleEnum.SYS_MANAGE === value;
   }
 
   // 注销
@@ -134,6 +141,7 @@ export const useUserStore = defineStore('user', () => {
     status.value = 0;
     techGroup.value = '';
     username.value = '';
+    isSYS_MANAGE.value = false
   }
 
   return {
@@ -146,6 +154,7 @@ export const useUserStore = defineStore('user', () => {
     status,
     techGroup,
     username,
+    isSYS_MANAGE,
     login,
     loginByMobile,
     getInfos,

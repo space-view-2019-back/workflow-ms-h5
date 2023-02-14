@@ -46,5 +46,6 @@ export enum RoleEnum {
   SYS_MANAGE = 'sys_manage', // 配管人员
   PROCESS_PREVIEW = 'process_preview', // 监控人
   NODE_APPROVE = 'node_approve', // 节点审核人
-  NODE_DUTY = 'node_duty' // 节点责任人
+  NODE_DUTY = 'node_duty', // 节点责任人
+  COMMON = 'common_user' // 
 }

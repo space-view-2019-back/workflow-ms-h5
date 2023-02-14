@@ -2,7 +2,11 @@
   <div class="drawer-content">
     <el-form :model="form" label-width="110px" label-position="left">
       <el-form-item label="类型：">
-        <el-select v-model="form.nodeType" @change="changeSubType">
+        <el-select
+          v-model="form.nodeType"
+          @change="changeSubType"
+          :disabled="!user.isSYS_MANAGE"
+        >
           <el-option label="技术工作节点" :value="NodeTypeEnum.TECHNOLOGY" />
           <el-option label="质量工作节点" :value="NodeTypeEnum.QUALITY" />
           <el-option label="里程碑" :value="NodeTypeEnum.MILEPOST" />
@@ -15,7 +19,11 @@
         <span>{{ proGroupName }}</span>
       </el-form-item>
       <el-form-item label="名称：">
-        <el-input v-model="form.name" @change="changeProcessName">
+        <el-input
+          v-model="form.name"
+          @change="changeProcessName"
+          :disabled="!user.isSYS_MANAGE"
+        >
           <template
             #append
             v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
@@ -46,6 +54,7 @@
               placeholder="请选择责任人"
               size="small"
               @change="changeDutyPerson"
+              :disabled="!user.isSYS_MANAGE"
             >
               <el-option
                 v-for="item in dutyUserList"
@@ -65,6 +74,7 @@
                 placeholder="请选审核人"
                 size="small"
                 @change="changeApprover"
+                :disabled="!user.isSYS_MANAGE"
               >
                 <el-option
                   v-for="item in approverList"
@@ -97,6 +107,7 @@
                 size="small"
                 controls-position="right"
                 @change="changeWorkDuration($event, 'day')"
+                :disabled="!user.isSYS_MANAGE"
               />
               <span>天</span>
             </div>
@@ -108,6 +119,7 @@
                 size="small"
                 controls-position="right"
                 @change="changeWorkDuration($event, 'hour')"
+                :disabled="!user.isSYS_MANAGE"
               />
               <span>时</span>
             </div>
@@ -142,6 +154,24 @@
           getNodeText
         }}</span>
       </el-form-item>
+
+      <el-form-item
+        :label="
+          nodeDetails.nodeStatus == StatusEnum.DELAY ? '延迟原因' : '驳回理由'
+        "
+        v-if="
+          nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
+          nodeDetails.description
+        "
+      >
+        <span
+          class="node-status"
+          :class="getClass(nodeDetails.nodeStatus)"
+          v-if="nodeDetails.description"
+          >{{ nodeDetails.description }}</span
+        >
+      </el-form-item>
+
       <el-form-item
         label="关联子流程："
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
@@ -165,11 +195,54 @@
         v-if="getWarningButtonText && getAuth"
         >{{ getWarningButtonText }}</el-button
       >
-      <el-button type="primary" @click="handleNodeStatus" v-if="getAuth">{{
-        getButtonText
-      }}</el-button>
+      <el-button type="primary" @click="handleNodeStatus" v-if="getAuth"
+        >{{ getButtonText }}</el-button
+      >
     </div>
   </div>
+
+  <!-- 驳回弹窗 -->
+  <el-dialog v-model="refuseDialogVisible" title="理由" width="30%">
+    <el-input
+      v-model="refuseText"
+      placeholder="请输入驳回理由"
+      :autosize="{ minRows: 6 }"
+      type="textarea"
+    />
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="refuseDialogVisible = false">取消</el-button>
+        <el-button @click="refuse" type="primary" :disabled="!refuseText"
+          >确定</el-button
+        >
+      </span>
+    </template>
+  </el-dialog>
+
+  <!-- 延迟弹窗 -->
+  <el-dialog v-model="delayDialogVisible" title="延迟原因" width="30%">
+    <el-select
+      v-model="delayText"
+      class="m-2"
+      placeholder="请选择延迟原因"
+      size="large"
+    >
+      <el-option
+        v-for="item in workFlowStore.nodeDelayList"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      />
+    </el-select>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="refuseDialogVisible = false">取消</el-button>
+        <el-button @click="delay" type="primary" :disabled="!delayText"
+          >确定</el-button
+        >
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -198,7 +271,7 @@ import { useProcess } from '../hooks/useProcess';
 import { cloneDeep } from 'lodash-es';
 
 const workFlowStore = useWorkFlowStore();
-const userStore = useUserStore();
+const user = useUserStore();
 const { updateNodeList } = useNode();
 const { updateFlowTime } = useProcess();
 const { computedBranchStatus, getCardAndBranchByCardId } = useNodeUtil();
@@ -223,35 +296,32 @@ const getWarningButtonText = computed(() => {
   let nodeStatus = props.nodeDetails.nodeStatus;
   return statusWarningButtonMaps[nodeStatus as statusWarningKeys];
 });
+
 const getAuth = computed(() => {
-  let role = userStore.role;
-  if (role === RoleEnum.SYS_MANAGE) {
+  let role = user.role;
+  // if (role === RoleEnum.SYS_MANAGE) {
+  //   return true;
+  // }
+
+  // else if (role === RoleEnum.PROCESS_PREVIEW) {
+  //   return false;
+  // }
+
+  const nodeStatus = props.nodeDetails.nodeStatus;
+  const dutyUserId = props.nodeDetails.dutyUser.id;
+  const approveId = props.nodeDetails.approveUser.id;
+
+  if (nodeStatus === StatusEnum.UN_START && dutyUserId === user.id) {
     return true;
-  } else if (role === RoleEnum.PROCESS_PREVIEW) {
-    return false;
-  }
-  let nodeStatus = props.nodeDetails.nodeStatus;
-  let dutyUserId = props.nodeDetails.dutyUser.id;
-  if (nodeStatus === StatusEnum.UN_START && dutyUserId) {
+  } else if (nodeStatus === StatusEnum.START && dutyUserId === user.id) {
     return true;
-  } else if (nodeStatus === StatusEnum.START && dutyUserId) {
+  } else if (nodeStatus === StatusEnum.APPLY && user.id === approveId) {
     return true;
-  } else if (
-    nodeStatus === StatusEnum.APPLY &&
-    role === RoleEnum.NODE_APPROVE
-  ) {
+  } else if (nodeStatus === StatusEnum.COMPLETE && user.isSYS_MANAGE) {
     return true;
-  } else if (nodeStatus === StatusEnum.COMPLETE) {
-    return false;
-  } else if (
-    nodeStatus === StatusEnum.DELAY &&
-    role === RoleEnum.NODE_APPROVE
-  ) {
+  } else if (nodeStatus === StatusEnum.DELAY && dutyUserId === user.id) {
     return true;
-  } else if (
-    nodeStatus === StatusEnum.REJECT &&
-    role === RoleEnum.NODE_APPROVE
-  ) {
+  } else if (nodeStatus === StatusEnum.REJECT && dutyUserId === user.id) {
     return true;
   }
   return false;
@@ -270,6 +340,15 @@ const handleNodeStatus = async () => {
     ElMessage.error('责任人未选择');
     return;
   }
+  const nodeStatus = props.nodeDetails.nodeStatus;
+  if (nodeStatus === StatusEnum.UN_START) {
+    props.nodeDetails.description = '';
+  }
+
+  if (nodeStatus === StatusEnum.REJECT) {
+    props.nodeDetails.description = '';
+  }
+
   if (props.nodeDetails.parentId) {
     // 如果点击分支内的节点
     const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
@@ -362,14 +441,11 @@ async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
 
 const handleWarningStatus = async () => {
   if (getWarningButtonText.value === '延迟节点') {
-    // props.nodeDetails.nodeStatus = StatusEnum.DELAY;
+    // delayDialogVisible.value = true;
+    delay()
   } else if (getWarningButtonText.value === '驳回节点') {
-    const cloneNodeDetails = cloneDeep(props.nodeDetails);
-    cloneNodeDetails.nodeStatus = StatusEnum.REJECT;
-    const { success } = await updateNodeList(cloneNodeDetails);
-    if (success) {
-      props.nodeDetails.nodeStatus = StatusEnum.REJECT;
-    }
+    // refuseDialogVisible.value = true;
+    refuse()
   }
 };
 
@@ -624,6 +700,37 @@ const changeWorkDuration = async (
     updateFlowTime(workFlowStore.flowMainData);
     ElMessage.success('工期更新成功');
   }
+};
+
+// 驳回
+const refuseDialogVisible = ref(false);
+const refuseText = ref('');
+const refuse = async () => {
+  const cloneNodeDetails = cloneDeep(props.nodeDetails);
+  cloneNodeDetails.nodeStatus = StatusEnum.REJECT;
+  cloneNodeDetails.description = refuseText.value;
+  const { success } = await updateNodeList(cloneNodeDetails);
+  if (success) {
+    props.nodeDetails.nodeStatus = StatusEnum.REJECT;
+    refuseText.value = '';
+  }
+  refuseDialogVisible.value = false;
+};
+
+// 延迟
+const delayDialogVisible = ref(false);
+const delayText = ref('');
+const delay = async () => {
+  const cloneNodeDetails = cloneDeep(props.nodeDetails);
+  cloneNodeDetails.nodeStatus = StatusEnum.DELAY;
+  cloneNodeDetails.description = delayText.value;
+
+  const { success } = await updateNodeList(cloneNodeDetails);
+  if (success) {
+    props.nodeDetails.nodeStatus = StatusEnum.DELAY;
+    delayText.value = '';
+  }
+  delayDialogVisible.value = false;
 };
 
 watch(

@@ -140,7 +140,7 @@ export const useWorkFlowStore = defineStore({
       branch.scheduledEndTime = dateUtil.plusSecond(date, seconds, 'string');
     },
     computedReverseTime(endTime: string) {
-      let arrLength = this.flowMainData.length;
+      const arrLength = this.flowMainData.length;
       for (let i = arrLength - 1; i >= 0; i--) {
         const node = this.flowMainData[i];
         if (i === arrLength - 1) {
@@ -166,7 +166,7 @@ export const useWorkFlowStore = defineStore({
       for (let i = 0; i < branch.children.length; i++) {
         const group = branch.children[i];
         group.scheduledLastEndTime = endTime;
-        let groupLength = group.children.length;
+        const groupLength = group.children.length;
         for (let j = groupLength - 1; j >= 0; j--) {
           const card = group.children[j];
           if (j === groupLength - 1) {

@@ -1,7 +1,14 @@
 <template>
   <div class="flow-editor-node route" v-if="data?.children?.length">
     <div class="top-h-line"></div>
-    <el-button class="add-branch" type="primary" plain round @click="addBranch">
+    <el-button
+      class="add-branch"
+      :disabled="user.isSYS_MANAGE"
+      type="primary"
+      plain
+      round
+      @click="addBranch"
+    >
       添加分支
     </el-button>
     <div class="branches">
@@ -13,7 +20,7 @@
     </div>
     <div class="bottom-h-line"></div>
     <div class="bottom-v-line"></div>
-    <el-icon class="add-node-btn bottom-btn"
+    <el-icon class="add-node-btn bottom-btn" v-if="user.isSYS_MANAGE"
       ><CirclePlus />
       <div class="expand-bottom-btn"></div>
       <div class="add-node-btn-con">
@@ -42,12 +49,14 @@ import FlowBranch from './FlowBranch.vue';
 import { CirclePlus } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
+import { useUserStore } from '@/store/modules/user';
 import { NodeOperateTypeEnum } from '../types';
 
 const props = defineProps({
   data: { type: Object }
 });
 
+const user = useUserStore();
 function addBranch() {
   EvenBus.$emit('addSiblingBranch', props.data);
 }
