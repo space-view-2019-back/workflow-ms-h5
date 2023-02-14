@@ -282,7 +282,11 @@ const handleNodeStatus = async () => {
     if (!tempNode) return;
     const { success } = await updateNodeList(tempNode);
     if (success) {
-      await changeStatus(props.nodeDetails, false, []);
+      const { branch } = getCardAndBranchByCardId(
+        workFlowStore.flowMainData,
+        props.nodeDetails.id
+      );
+      await changeStatus(props.nodeDetails, true, branch);
       ElMessage.success('状态更新成功');
     }
   } else {

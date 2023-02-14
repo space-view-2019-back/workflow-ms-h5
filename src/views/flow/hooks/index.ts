@@ -2,6 +2,7 @@ import { getSnowFlakeId } from '@/utils/idUtils';
 import { NodeTypeEnum, GroupTypeEnum, StatusEnum } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useNodeUtil } from '../hooks/useNode';
+import { de } from 'element-plus/es/locale';
 
 const workFlowStore = useWorkFlowStore();
 const { getCardAndBranchByCardId } = useNodeUtil();
@@ -63,11 +64,42 @@ export function useMaps() {
 //   }
 // };
 
-export const judgePreviousNodeCompletedOrNot = (
+export function judgePreviousNodeCompletedOrNot(
   allNodes: any,
   currentNode: any
-) => {
+) {
+  let status = null;
+  let isFind = false;
+  if (currentNode.parentId) {
+    // 分支内部
+    const { branch } = getCardAndBranchByCardId(allNodes, currentNode.id);
+    for (let i = 0; i < branch.children.length; i++) {
+      const group = branch.children[i];
+      for (let j = 0; j < group.children.length; j++) {
+        const card = group.children[j];
+        if (j === 0 && card.id === currentNode.id) {
+          status = judgePreviousNode(allNodes, currentNode);
+          isFind = true;
+          break;
+        } else if (card.id === currentNode.id) {
+          status = group.children[j - 1].nodeStatus;
+          isFind = true;
+          break;
+        }
+      }
+      if (isFind) {
+        break;
+      }
+    }
+  } else {
+    status = judgePreviousNode(allNodes, currentNode);
+  }
+  return status;
+}
+
+export const judgePreviousNode = (allNodes: any, currentNode: any) => {
   let preNodeCompleted = null;
+  let isFind = false;
   recursionNode(allNodes, currentNode, StatusEnum.COMPLETE);
   return preNodeCompleted;
 
@@ -81,6 +113,7 @@ export const judgePreviousNodeCompletedOrNot = (
       let element = tree[i];
       if (element.id === currentNode?.id) {
         // 如果是分支外
+        isFind = true;
         if (i > 0) {
           let preNode = tree[i - 1];
           preNodeCompleted = preNode.nodeStatus;
@@ -88,16 +121,23 @@ export const judgePreviousNodeCompletedOrNot = (
           preNodeCompleted = preNodeStatus;
         }
         break;
-      } else if (
-        element.children.length &&
-        element.groupType === GroupTypeEnum.BRANCH
-      ) {
-        // 如果是分支内，先找到在哪个分支
-        const { branch } = getCardAndBranchByCardId(allNodes, currentNode.id);
-        if (branch) {
-          recursionNode(tree, branch, StatusEnum.COMPLETE);
-        }
-        break;
+      }
+      // else if (
+      //   element.children.length &&
+      //   element.groupType === GroupTypeEnum.BRANCH
+      // ) {
+      //   // 如果是分支内，先找到在哪个分支
+      //   const { branch } = getCardAndBranchByCardId(allNodes, currentNode.id);
+      //   if (branch) {
+      //     recursionNode(tree, branch, StatusEnum.COMPLETE);
+      //   }
+      //   break;
+      // }
+    }
+    if (!isFind) {
+      const { branch } = getCardAndBranchByCardId(allNodes, currentNode.id);
+      if (branch) {
+        recursionNode(tree, branch, StatusEnum.COMPLETE);
       }
     }
   }
