@@ -24,6 +24,7 @@
           type="text"
           tabindex="1"
           auto-complete="on"
+          clearable
         />
       </el-form-item>
 
@@ -137,7 +138,7 @@ const passwordRef = ref(ElInput);
 const state = reactive({
   redirect: '',
   loginData: {
-    mobile: '18649808621',
+    mobile: '',
     smsCode: '',
     username: 'admin',
     password: '123456'
@@ -220,7 +221,6 @@ const getVerificationCode = async () => {
     }
   } finally {
     smsCodeLoading.value = false;
-    console.log(smsCodeLoading.value);
   }
 };
 /**
