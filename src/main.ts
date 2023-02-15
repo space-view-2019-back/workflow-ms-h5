@@ -15,6 +15,12 @@ import '@/styles/index.scss';
 import 'element-plus/theme-chalk/index.css';
 //import 'element-plus/theme-chalk/dark/css-vars.css';
 
+// 导入vxeTable
+import VXETable from 'vxe-table';
+import 'vxe-table/lib/style.css';
+
+
+
 const app = createApp(App);
 // 自定义指令
 import * as directive from '@/directive';
@@ -28,4 +34,5 @@ app
   .component('Pagination', Pagination)
   .use(router)
   .use(ElementPlus)
+  .use(VXETable)
   .mount('#app');

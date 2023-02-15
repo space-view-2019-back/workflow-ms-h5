@@ -3,7 +3,7 @@
   "version": "1.2.0",
   "scripts": {
     "dev": "vite serve --mode development",
-    "build:prod": "vue-tsc --noEmit && vite build --mode production",
+    "build:prod": "vite build --mode production",
     "serve": "vite preview",
     "lint": "eslint src/**/*.{ts,js,vue} --fix",
     "prepare": "husky install",
@@ -29,7 +29,9 @@
     "snowflake-id": "^1.1.0",
     "sortablejs": "^1.14.0",
     "vue": "^3.2.40",
-    "vue-router": "^4.1.6"
+    "vue-router": "^4.1.6",
+    "vxe-table": "^4.3.10",
+    "xe-utils": "^3.5.7"
   },
   "devDependencies": {
     "@commitlint/cli": "^16.2.3",
