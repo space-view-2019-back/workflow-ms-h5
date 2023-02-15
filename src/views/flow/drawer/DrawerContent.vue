@@ -298,10 +298,9 @@ const getWarningButtonText = computed(() => {
 });
 
 const getAuth = computed(() => {
-  let role = user.role;
-  // if (role === RoleEnum.SYS_MANAGE) {
-  //   return true;
-  // }
+  if (user.isSYS_MANAGE) {
+    return true;
+  }
 
   // else if (role === RoleEnum.PROCESS_PREVIEW) {
   //   return false;
@@ -311,7 +310,7 @@ const getAuth = computed(() => {
   const dutyUserId = props.nodeDetails.dutyUser.id;
   const approveId = props.nodeDetails.approveUser.id;
 
-  if (nodeStatus === StatusEnum.UN_START && dutyUserId === user.id) {
+  if (nodeStatus === StatusEnum.UN_START && dutyUserId === user.id ) {
     return true;
   } else if (nodeStatus === StatusEnum.START && dutyUserId === user.id) {
     return true;

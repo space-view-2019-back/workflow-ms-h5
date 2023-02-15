@@ -3,7 +3,7 @@
     <div class="top-h-line"></div>
     <el-button
       class="add-branch"
-      :disabled="user.isSYS_MANAGE"
+      :disabled="!user.isSYS_MANAGE"
       type="primary"
       plain
       round
