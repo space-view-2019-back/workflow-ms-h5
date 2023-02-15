@@ -188,6 +188,7 @@
     <div
       style="text-align: right"
       v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+      class="status-btns"
     >
       <el-button
         type="warning"
@@ -195,10 +196,11 @@
         v-if="getWarningButtonText && getAuth"
         >{{ getWarningButtonText }}</el-button
       >
-      <el-button type="primary" @click="handleNodeStatus" v-if="getAuth"
-        >{{ getButtonText }}</el-button
-      >
+      <el-button type="primary" @click="handleNodeStatus" v-if="getAuth">{{
+        getButtonText
+      }}</el-button>
     </div>
+    <NodeLogs :nodeLogs="nodeLogs" />
   </div>
 
   <!-- 驳回弹窗 -->
@@ -260,7 +262,6 @@ import {
   NodeTypeEnum,
   statusKeys,
   statusWarningKeys,
-  RoleEnum,
   StatusEnum
 } from '../types';
 import { ElMessage } from 'element-plus';
@@ -269,10 +270,13 @@ import { getServerTimeApi } from '@/api/basic';
 import { useNode, useNodeUtil } from '../hooks/useNode';
 import { useProcess } from '../hooks/useProcess';
 import { cloneDeep } from 'lodash-es';
+import NodeLogs from './NodeLogs.vue';
+import { getNodeLogsApi } from '@/api/node';
+import { NodeLogsType } from '@/api/node/types';
 
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
-const { updateNodeList } = useNode();
+const { updateNodeList, operation } = useNode();
 const { updateFlowTime } = useProcess();
 const { computedBranchStatus, getCardAndBranchByCardId } = useNodeUtil();
 
@@ -310,7 +314,7 @@ const getAuth = computed(() => {
   const dutyUserId = props.nodeDetails.dutyUser.id;
   const approveId = props.nodeDetails.approveUser.id;
 
-  if (nodeStatus === StatusEnum.UN_START && dutyUserId === user.id ) {
+  if (nodeStatus === StatusEnum.UN_START && dutyUserId === user.id) {
     return true;
   } else if (nodeStatus === StatusEnum.START && dutyUserId === user.id) {
     return true;
@@ -339,14 +343,14 @@ const handleNodeStatus = async () => {
     ElMessage.error('责任人未选择');
     return;
   }
-  const nodeStatus = props.nodeDetails.nodeStatus;
-  if (nodeStatus === StatusEnum.UN_START) {
-    props.nodeDetails.description = '';
-  }
+  // const nodeStatus = props.nodeDetails.nodeStatus;
+  // if (nodeStatus === StatusEnum.UN_START) {
+  //   props.nodeDetails.description = '';
+  // }
 
-  if (nodeStatus === StatusEnum.REJECT) {
-    props.nodeDetails.description = '';
-  }
+  // if (nodeStatus === StatusEnum.REJECT) {
+  //   props.nodeDetails.description = '';
+  // }
 
   if (props.nodeDetails.parentId) {
     // 如果点击分支内的节点
@@ -358,14 +362,16 @@ const handleNodeStatus = async () => {
     // tempNode结果可能跟为card或branch
     const tempNode = await changeStatus(card, true, branch);
     if (!tempNode) return;
-    const { success } = await updateNodeList(tempNode);
-    if (success) {
+    const { success: listSuccess } = await updateNodeList(tempNode);
+    const { success: statusSuccess } = await operation(card);
+    if (listSuccess && statusSuccess) {
       const { branch } = getCardAndBranchByCardId(
         workFlowStore.flowMainData,
         props.nodeDetails.id
       );
       await changeStatus(props.nodeDetails, true, branch);
       ElMessage.success('状态更新成功');
+      getNodeLogs(props.nodeDetails.id);
     }
   } else {
     // 如果点击的不是分支内部节点
@@ -375,10 +381,12 @@ const handleNodeStatus = async () => {
       null
     );
     if (!tempNode) return;
-    const { success } = await updateNodeList(tempNode);
-    if (success) {
+    const { success: listSuccess } = await updateNodeList(tempNode);
+    const { success: statusSuccess } = await operation(tempNode);
+    if (listSuccess && statusSuccess) {
       await changeStatus(props.nodeDetails, false, []);
       ElMessage.success('状态更新成功');
+      getNodeLogs(props.nodeDetails.id);
     }
   }
 };
@@ -440,11 +448,9 @@ async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
 
 const handleWarningStatus = async () => {
   if (getWarningButtonText.value === '延迟节点') {
-    // delayDialogVisible.value = true;
-    delay()
+    delayDialogVisible.value = true;
   } else if (getWarningButtonText.value === '驳回节点') {
-    // refuseDialogVisible.value = true;
-    refuse()
+    refuseDialogVisible.value = true;
   }
 };
 
@@ -472,6 +478,8 @@ const currentDutyUser = ref({
  * 如果点击新的节点，重新初始化抽屉内容
  */
 const initForm = (newValue: any) => {
+  // 获取日志
+  getNodeLogs(newValue.id);
   // approver和dutyUser为空时，创建空对象
   if (!props.nodeDetails.approveUser) {
     props.nodeDetails.approveUser = createEmptyUser();
@@ -508,9 +516,10 @@ const initForm = (newValue: any) => {
   });
   if (dutyUser) {
     currentDutyUser.value.id = dutyUser.id;
-    currentDutyUser.value.proGroupName = proGroupOptions.value.find(e => {
+    const proGroupName = proGroupOptions.value.find(e => {
       return e.value === dutyUser.techGroup;
-    })!.label;
+    })?.label;
+    currentDutyUser.value.proGroupName = proGroupName || '';
   } else {
     currentDutyUser.value.id = '';
     currentDutyUser.value.proGroupName = '';
@@ -533,11 +542,17 @@ const changeProcessName = async (value: string) => {
 
 const changeSubType = async (value: NodeTypeEnum) => {
   const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
-  const { card } = getCardAndBranchByCardId(
+  const { branch, card } = getCardAndBranchByCardId(
     cloneFlowMainData,
     props.nodeDetails.id
   );
+  const { branch: branchRaw } = getCardAndBranchByCardId(
+    workFlowStore.flowMainData,
+    props.nodeDetails.id
+  );
   card.nodeType = value;
+  // 分支内修改类型时，需重新计算分支状态
+  branch && computedBranchStatus(branch);
   if (value === NodeTypeEnum.MILEPOST) {
     card.workDuration = 0;
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData);
@@ -550,13 +565,28 @@ const changeSubType = async (value: NodeTypeEnum) => {
       props.nodeDetails.workDuration = 0;
       judgeProGroup();
       updateFlowTime(workFlowStore.flowMainData);
+      branch && computedBranchStatus(branchRaw);
     }
   } else {
-    const { success } = await updateNodeList(cloneFlowMainData);
-    if (success) {
-      props.nodeDetails.nodeType = value;
-      ElMessage.success('类型更新成功');
-      judgeProGroup();
+    if (branch) {
+      const { success } = await updateNodeList(branch);
+      if (success) {
+        const { branch } = getCardAndBranchByCardId(
+          workFlowStore.flowMainData,
+          props.nodeDetails.id
+        );
+        computedBranchStatus(branch);
+        props.nodeDetails.nodeType = value;
+        ElMessage.success('类型更新成功');
+        judgeProGroup();
+      }
+    } else {
+      const { success } = await updateNodeList(card);
+      if (success) {
+        props.nodeDetails.nodeType = value;
+        ElMessage.success('类型更新成功');
+        judgeProGroup();
+      }
     }
   }
 
@@ -586,11 +616,13 @@ const changeDutyPerson = async (value: string) => {
   if (success) {
     props.nodeDetails.dutyUser = { ...dutyUser };
     currentDutyUser.value.id = value;
-    currentDutyUser.value.proGroupName = proGroupOptions.value.find(e => {
+    const proGroupName = proGroupOptions.value.find(e => {
       return e.value === dutyUser.techGroup;
-    })!.label;
+    })?.label;
+    currentDutyUser.value.proGroupName = proGroupName || '';
     judgeProGroup();
     ElMessage.success('责任人更新成功');
+    getNodeLogs(props.nodeDetails.id);
   }
 };
 
@@ -610,6 +642,7 @@ const changeApprover = async (id: string) => {
     currentApprover && (approveUser.value = { ...currentApprover });
     props.nodeDetails.approveUser = { ...currentApprover };
     ElMessage.success('审核人更新成功');
+    getNodeLogs(props.nodeDetails.id);
   }
 };
 
@@ -709,27 +742,41 @@ const refuse = async () => {
   cloneNodeDetails.nodeStatus = StatusEnum.REJECT;
   cloneNodeDetails.description = refuseText.value;
   const { success } = await updateNodeList(cloneNodeDetails);
-  if (success) {
+  const { success: statusSuccess } = await operation(cloneNodeDetails);
+  if (success && statusSuccess) {
     props.nodeDetails.nodeStatus = StatusEnum.REJECT;
+    props.nodeDetails.description = refuseText.value;
     refuseText.value = '';
+    refuseDialogVisible.value = false;
+    getNodeLogs(props.nodeDetails.id);
   }
-  refuseDialogVisible.value = false;
 };
 
 // 延迟
 const delayDialogVisible = ref(false);
 const delayText = ref('');
 const delay = async () => {
-  const cloneNodeDetails = cloneDeep(props.nodeDetails);
-  cloneNodeDetails.nodeStatus = StatusEnum.DELAY;
-  cloneNodeDetails.description = delayText.value;
+  // const cloneNodeDetails = cloneDeep(props.nodeDetails);
+  // cloneNodeDetails.nodeStatus = StatusEnum.DELAY;
+  // cloneNodeDetails.description = delayText.value;
+  // const { success } = await updateNodeList(cloneNodeDetails);
+  // if (success) {
+  //   props.nodeDetails.nodeStatus = StatusEnum.DELAY;
+  //   delayText.value = '';
+  // }
+  // delayDialogVisible.value = false;
+};
 
-  const { success } = await updateNodeList(cloneNodeDetails);
+/**
+ * 日志
+ */
+const nodeLogs = ref<NodeLogsType[]>([]);
+const getNodeLogs = async (id: string) => {
+  if (!id) return;
+  const { success, info } = await getNodeLogsApi(id);
   if (success) {
-    props.nodeDetails.nodeStatus = StatusEnum.DELAY;
-    delayText.value = '';
+    nodeLogs.value = info;
   }
-  delayDialogVisible.value = false;
 };
 
 watch(
@@ -837,6 +884,9 @@ watch(
       text-align: center;
       background-color: #43cf7c;
     }
+  }
+  .status-btns {
+    margin: 10px 0;
   }
 }
 </style>

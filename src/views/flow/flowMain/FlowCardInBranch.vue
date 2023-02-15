@@ -78,7 +78,7 @@
       <!-- 里程碑 -->
       <div class="larkflow-steps-circular-card" v-else>
         <el-icon class="filter-close" @click.stop="delCard"  v-if="user.isSYS_MANAGE" ><Close /></el-icon>
-        <div class="larkflow-card-content" v-if="true">圆</div>
+        <div class="larkflow-card-content" v-if="true"></div>
       </div>
     </div>
     <div class="bottom-v-line"></div>

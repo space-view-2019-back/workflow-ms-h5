@@ -2,7 +2,6 @@ import { getSnowFlakeId } from '@/utils/idUtils';
 import { NodeTypeEnum, GroupTypeEnum, StatusEnum } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useNodeUtil } from '../hooks/useNode';
-import { de } from 'element-plus/es/locale';
 
 const workFlowStore = useWorkFlowStore();
 const { getCardAndBranchByCardId } = useNodeUtil();
@@ -29,10 +28,10 @@ export function useMaps() {
   };
   const statusWarningButtonMaps = {
     1: '',
-    2: '延迟节点', //延迟节点
+    2: '', //延迟节点
     3: '驳回节点',
     4: '',
-    6: '延迟节点',
+    6: '延迟节点'
   };
   return { statusLabelMaps, statusButtonMaps, statusWarningButtonMaps };
 }
@@ -123,17 +122,6 @@ export const judgePreviousNode = (allNodes: any, currentNode: any) => {
         }
         break;
       }
-      // else if (
-      //   element.children.length &&
-      //   element.groupType === GroupTypeEnum.BRANCH
-      // ) {
-      //   // 如果是分支内，先找到在哪个分支
-      //   const { branch } = getCardAndBranchByCardId(allNodes, currentNode.id);
-      //   if (branch) {
-      //     recursionNode(tree, branch, StatusEnum.COMPLETE);
-      //   }
-      //   break;
-      // }
     }
     if (!isFind) {
       const { branch } = getCardAndBranchByCardId(allNodes, currentNode.id);
@@ -233,6 +221,7 @@ export const createCard = (nodeType?: NodeTypeEnum): any => {
     name: '',
     dutyUser: createEmptyUser(),
     approveUser: createEmptyUser(),
+    description: '',
     workDuration: 0,
     preNodeId: null,
     scheduledStartTime: '',

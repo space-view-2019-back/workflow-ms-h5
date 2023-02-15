@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import qs from 'qs';
-import { BasicModel } from './types';
+import { BasicModel, Operation, NodeLogsType } from './types';
 
 /**
  * 获取流程节点列表
@@ -75,13 +75,29 @@ export function updateNodeListApi(data: any): Promise<BasicModel<any>> {
 /**
  * 批量保存流程节点
  */
-export function operationApi(data: any): Promise<BasicModel<any>> {
+export function operationApi(data: Operation): Promise<BasicModel<any>> {
   return request({
     url: '/processNode/operation',
     method: 'post',
     data,
     headers: {
       'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 批量保存流程节点
+ */
+export function getNodeLogsApi(
+  id: string
+): Promise<BasicModel<NodeLogsType[]>> {
+  return request({
+    url: '/processNode/getNodeLogs',
+    method: 'post',
+    data: qs.stringify({ processNodeId: id }, { arrayFormat: 'repeat' }),
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
     }
   });
 }

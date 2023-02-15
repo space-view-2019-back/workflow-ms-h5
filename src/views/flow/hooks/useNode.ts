@@ -6,8 +6,9 @@ import {
   updateNodeListApi,
   operationApi
 } from '@/api/node';
-import { GroupTypeEnum, StatusEnum } from '../types';
-import { extractTree } from '@/utils/arrayUtil';
+import { GroupTypeEnum, NodeTypeEnum, StatusEnum } from '../types';
+import { extractTree, flatTree } from '@/utils/arrayUtil';
+import { cloneDeep } from 'lodash';
 
 export function useNode() {
   async function saveOrUpdateNode(params: any) {
@@ -30,9 +31,9 @@ export function useNode() {
     if (node?.groupType === GroupTypeEnum.CARD) {
       nodeList.push(node);
     } else if (node?.groupType === GroupTypeEnum.BRANCH) {
-      nodeList = extractTree([node]);
+      nodeList = flatTree([cloneDeep(node)]);
     } else if (Array.isArray(node)) {
-      nodeList = extractTree(node);
+      nodeList = extractTree(cloneDeep(node));
     }
 
     const { success, info } = await updateNodeListApi({
@@ -42,8 +43,13 @@ export function useNode() {
   }
 
   // 流程操作
-  async function operation(node: any, description?: string) {
-    console.log(node, description);
+  async function operation(node: any) {
+    const { success, info } = await operationApi({
+      description: node.description,
+      nodeId: node.id,
+      nodeStatus: node.nodeStatus
+    });
+    return { success, info };
   }
 
   return {
@@ -123,7 +129,10 @@ export function useNodeUtil() {
     for (let j = 0; j < branch.children.length; j++) {
       const group = branch.children[j];
       const isAllCardCompleted = group.children.every((card: any) => {
-        return card.nodeStatus === StatusEnum.COMPLETE;
+        return (
+          card.nodeStatus === StatusEnum.COMPLETE ||
+          card.nodeType === NodeTypeEnum.MILEPOST
+        );
       });
       group.nodeStatus = isAllCardCompleted
         ? StatusEnum.COMPLETE

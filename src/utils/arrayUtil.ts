@@ -36,3 +36,22 @@ export function extractTree(
   };
   return getObj(arrs, '');
 }
+
+/**
+ * 树形结构数据扁平化，并添加parentid
+ * @param arr
+ * @param parentId
+ */
+export function flatTree(arr: any[]) {
+  let res: any[] = [];
+  flatFn(arr, '');
+  function flatFn(arr: any[], parentId = '') {
+    arr.forEach(item => {
+      item.parentId = parentId;
+      res.push(item);
+      item.children && item.children.length && flatFn(item.children, item.id);
+      item.children = []; //如果扁平化后的数组需要显示父子层级，可以把这一项删除
+    });
+  }
+  return res;
+}
