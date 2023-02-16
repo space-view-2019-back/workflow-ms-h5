@@ -32,7 +32,7 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   (response: AxiosResponse) => {
-    const { success, msg } = response.data;
+    const { success, msg, code } = response.data;
     if (success) {
       return response.data;
     } else {
@@ -41,11 +41,16 @@ service.interceptors.response.use(
         return response;
       }
 
-      ElMessage({
-        message: msg || '系统出错',
-        type: 'error'
-      });
-      return Promise.reject(new Error(msg || 'Error'));
+      if (code === '90003') {
+        // 如果是节点延迟或拒绝
+        return response.data;
+      } else {
+        ElMessage({
+          message: msg || '系统出错',
+          type: 'error'
+        });
+        return Promise.reject(new Error(msg || 'Error'));
+      }
     }
   },
   (error: any) => {

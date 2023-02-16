@@ -43,9 +43,9 @@ export function useNode() {
   }
 
   // 流程操作
-  async function operation(node: any) {
+  async function operation(node: any, description?: string) {
     const { success, info } = await operationApi({
-      description: node.description,
+      description,
       nodeId: node.id,
       nodeStatus: node.nodeStatus
     });

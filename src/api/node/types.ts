@@ -9,7 +9,7 @@ export interface BasicModel<T> {
 }
 
 export interface Operation {
-  description: string;
+  description?: string;
   nodeId: string;
   nodeStatus: number;
 }

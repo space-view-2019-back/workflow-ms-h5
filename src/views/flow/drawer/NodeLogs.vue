@@ -3,12 +3,16 @@
     <div class="log-header">节点日志</div>
     <el-timeline>
       <el-timeline-item v-for="(log, index) in nodeLogs" :key="index">
+        <template #dot>
+          <div class="node-index">{{ index + 1 > 99 ? '99+' : index + 1 }}</div>
+        </template>
         <div class="timestamp">{{ log.createTime }}</div>
         <div class="change-info">
           <el-tag :type="getTagType(log)">{{ getType(log) }}</el-tag>
           <span>{{ getDetails(log) }}</span>
         </div>
         <div v-if="log.description">描述：{{ log.description }}</div>
+        <div v-if="log.betweenTime">耗时 {{ log.betweenTime }}</div>
       </el-timeline-item>
     </el-timeline>
   </div>
@@ -91,13 +95,33 @@ const getTagType = (log: NodeLogsType) => {
 <style lang="scss" scoped>
 .node-logs-container {
   padding: 0 40px;
+  :deep(.el-timeline-item__node--normal) {
+    background-color: #0c419a;
+    border-color: #0c419a;
+  }
+  :deep(.el-timeline-item__content) {
+    margin-left: 10px;
+    color: #888;
+  }
   .log-header {
     font-size: 24px;
     font-weight: 600;
     margin: 10px;
   }
+  .node-index {
+    position: relative;
+    left: -7px;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    color: #fff;
+    font-size: 12px;
+    background-color: #0c419a;
+    border-radius: 50%;
+  }
   .timestamp {
-    color: #17396f;
+    // color: #17396f;
   }
   .change-info {
     .el-tag {

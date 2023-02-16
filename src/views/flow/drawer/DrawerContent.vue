@@ -306,10 +306,6 @@ const getAuth = computed(() => {
     return true;
   }
 
-  // else if (role === RoleEnum.PROCESS_PREVIEW) {
-  //   return false;
-  // }
-
   const nodeStatus = props.nodeDetails.nodeStatus;
   const dutyUserId = props.nodeDetails.dutyUser.id;
   const approveId = props.nodeDetails.approveUser.id;
@@ -362,9 +358,10 @@ const handleNodeStatus = async () => {
     // tempNode结果可能跟为card或branch
     const tempNode = await changeStatus(card, true, branch);
     if (!tempNode) return;
-    const { success: listSuccess } = await updateNodeList(tempNode);
     const { success: statusSuccess } = await operation(card);
-    if (listSuccess && statusSuccess) {
+    if (statusSuccess) {
+      const { success: listSuccess } = await updateNodeList(tempNode);
+      if (!listSuccess) return;
       const { branch } = getCardAndBranchByCardId(
         workFlowStore.flowMainData,
         props.nodeDetails.id
@@ -372,6 +369,13 @@ const handleNodeStatus = async () => {
       await changeStatus(props.nodeDetails, true, branch);
       ElMessage.success('状态更新成功');
       getNodeLogs(props.nodeDetails.id);
+    } else if (
+      props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
+      props.nodeDetails.nodeStatus === StatusEnum.START ||
+      props.nodeDetails.nodeStatus === StatusEnum.REJECT
+    ) {
+      // 点击启动时，如果发生延迟时
+      delayDialogVisible.value = true;
     }
   } else {
     // 如果点击的不是分支内部节点
@@ -381,12 +385,20 @@ const handleNodeStatus = async () => {
       null
     );
     if (!tempNode) return;
-    const { success: listSuccess } = await updateNodeList(tempNode);
     const { success: statusSuccess } = await operation(tempNode);
-    if (listSuccess && statusSuccess) {
+    if (statusSuccess) {
+      const { success: listSuccess } = await updateNodeList(tempNode);
+      if (!listSuccess) return;
       await changeStatus(props.nodeDetails, false, []);
       ElMessage.success('状态更新成功');
       getNodeLogs(props.nodeDetails.id);
+    } else if (
+      props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
+      props.nodeDetails.nodeStatus === StatusEnum.START ||
+      props.nodeDetails.nodeStatus === StatusEnum.REJECT
+    ) {
+      // 点击启动时，如果发生延迟时
+      delayDialogVisible.value = true;
     }
   }
 };
@@ -412,16 +424,14 @@ async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
     return nodeDetails;
   } else if (
     nodeStatus === StatusEnum.START ||
-    nodeStatus === StatusEnum.DELAY ||
     nodeStatus === StatusEnum.REJECT
   ) {
-    // =》审核中
-    nodeDetails.nodeStatus = StatusEnum.APPLY;
-    return nodeDetails;
-  } else if (nodeStatus === StatusEnum.APPLY) {
     const { success, info } = await getServerTimeApi();
     if (!success) return;
     nodeDetails.actualEndTime = info;
+    nodeDetails.nodeStatus = StatusEnum.APPLY;
+    return nodeDetails;
+  } else if (nodeStatus === StatusEnum.APPLY) {
     nodeDetails.nodeStatus = StatusEnum.COMPLETE;
     if (inBranch) {
       // 需要更新branch状态
@@ -740,31 +750,66 @@ const refuseText = ref('');
 const refuse = async () => {
   const cloneNodeDetails = cloneDeep(props.nodeDetails);
   cloneNodeDetails.nodeStatus = StatusEnum.REJECT;
-  cloneNodeDetails.description = refuseText.value;
+  const { success: statusSuccess } = await operation(
+    cloneNodeDetails,
+    refuseText.value
+  );
+  if (!statusSuccess) return;
   const { success } = await updateNodeList(cloneNodeDetails);
-  const { success: statusSuccess } = await operation(cloneNodeDetails);
-  if (success && statusSuccess) {
-    props.nodeDetails.nodeStatus = StatusEnum.REJECT;
-    props.nodeDetails.description = refuseText.value;
-    refuseText.value = '';
-    refuseDialogVisible.value = false;
-    getNodeLogs(props.nodeDetails.id);
-  }
+  if (!success) return;
+  props.nodeDetails.nodeStatus = StatusEnum.REJECT;
+  refuseText.value = '';
+  refuseDialogVisible.value = false;
+  ElMessage.success('状态更新成功');
+  getNodeLogs(props.nodeDetails.id);
 };
 
 // 延迟
 const delayDialogVisible = ref(false);
 const delayText = ref('');
 const delay = async () => {
-  // const cloneNodeDetails = cloneDeep(props.nodeDetails);
-  // cloneNodeDetails.nodeStatus = StatusEnum.DELAY;
-  // cloneNodeDetails.description = delayText.value;
-  // const { success } = await updateNodeList(cloneNodeDetails);
-  // if (success) {
-  //   props.nodeDetails.nodeStatus = StatusEnum.DELAY;
-  //   delayText.value = '';
-  // }
-  // delayDialogVisible.value = false;
+  const cloneNodeDetails = cloneDeep(props.nodeDetails);
+  const { success, info } = await getServerTimeApi();
+  if (!success) return;
+  if (props.nodeDetails.nodeStatus === StatusEnum.UN_START) {
+    // 启动节点时发生延迟
+    cloneNodeDetails.nodeStatus = StatusEnum.START;
+    cloneNodeDetails.actualStartTime = info;
+    const { success: operationSuccess } = await operation(
+      cloneNodeDetails,
+      delayText.value
+    );
+    if (operationSuccess) {
+      const { success: updateSuccess } = await updateNodeList(cloneNodeDetails);
+      if (updateSuccess) {
+        props.nodeDetails.actualStartTime = info;
+        props.nodeDetails.nodeStatus = StatusEnum.START;
+        ElMessage.success('状态更新成功');
+        getNodeLogs(props.nodeDetails.id);
+      }
+    }
+  } else if (
+    props.nodeDetails.nodeStatus === StatusEnum.START ||
+    props.nodeDetails.nodeStatus === StatusEnum.REJECT
+  ) {
+    cloneNodeDetails.nodeStatus = StatusEnum.APPLY;
+    cloneNodeDetails.actualStartTime = info;
+    const { success: operationSuccess } = await operation(
+      cloneNodeDetails,
+      delayText.value
+    );
+    if (operationSuccess) {
+      const { success: updateSuccess } = await updateNodeList(cloneNodeDetails);
+      if (updateSuccess) {
+        props.nodeDetails.actualEndTime = info;
+        props.nodeDetails.nodeStatus = StatusEnum.APPLY;
+        ElMessage.success('状态更新成功');
+        getNodeLogs(props.nodeDetails.id);
+      }
+    }
+  }
+  delayText.value = '';
+  delayDialogVisible.value = false;
 };
 
 /**
