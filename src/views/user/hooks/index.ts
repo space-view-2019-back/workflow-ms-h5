@@ -26,7 +26,7 @@ export const useUserList = () => {
 
   const getData = async (query: UserListQuery) => {
     tableLoading.value = true;
-    let queryData = {};
+    const queryData = {};
     Object.keys(query).forEach(key => {
       if (!query[key] && query[key] !== 0) {
         queryData[key] = null;
