@@ -15,10 +15,10 @@
       :checkbox-config="{ checkField: 'checked' }"
     >
       <vxe-column type="seq" width="70" fixed="left" title="序号"></vxe-column>
-      <vxe-column field="mobile" title="电话"></vxe-column>
+      <vxe-column field="mobile" title="电话" width="130"></vxe-column>
       <vxe-column field="username" title="用户名" width="130"></vxe-column>
       <vxe-column field="nickname" title="昵称" width="130"></vxe-column>
-      <vxe-column title="在线情况" width="110">
+      <vxe-column title="在线情况" width="100">
         <template #default="{ row }">
           <div>
             <el-tag v-if="row.onLine">在线</el-tag>
@@ -39,7 +39,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column title="角色" width="110">
+      <vxe-column title="角色" width="80">
         <template #default="{ row }">
           <div>
             <el-tag
@@ -51,9 +51,9 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="createTime" title="创建时间"></vxe-column>
+      <vxe-column field="createTime" title="创建时间" ></vxe-column>
 
-      <vxe-column title="最后登录信息" width="169">
+      <vxe-column title="最后登录信息" width="189">
         <template #default="{ row }">
           <div v-if="row.lastLoginLog">
             <div>
@@ -106,7 +106,7 @@
       <el-pagination
         v-model:current-page="current"
         v-model:page-size="data.size"
-        :page-sizes="[20, 50, 100, 200]"
+        :page-sizes="[10, 20, 50, 100]"
         layout="total, sizes, prev, pager, next, jumper"
         :total="data.total"
         @size-change="handleSizeChange"

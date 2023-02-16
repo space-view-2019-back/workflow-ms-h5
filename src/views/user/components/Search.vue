@@ -87,7 +87,7 @@ const query = reactive({
   username: null,
   nickname: null,
   isQueryDetail: true,
-  size: 20
+  size: 10
 });
 
 const workFlow = useWorkFlowStore();
