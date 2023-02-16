@@ -5,7 +5,10 @@ import {
   UserInfo,
   UserPageResult,
   UserQuery,
-  BasicModel
+  BasicModel,
+  UserList,
+  saveOrUpdateQuery,
+  changeUserStatusQuery
 } from './types';
 
 /**
@@ -170,5 +173,59 @@ export function getUserInfos(): Promise<BasicModel<UserInfo>> {
     headers: {
       'content-type': 'application/json;charset=UTF-8'
     }
+  });
+}
+
+/**
+ * 获取用户列表-分页
+ */
+export function getUserList(data: any): Promise<BasicModel<UserList>> {
+  return request({
+    url: '/user/getUserList',
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    },
+    data
+  });
+}
+
+// 添加/编辑用户
+export function saveOrUpdate(
+  data: saveOrUpdateQuery
+): Promise<BasicModel<UserInfo>> {
+  return request({
+    url: '/user/saveOrUpdate',
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    },
+    data
+  });
+}
+
+// 修改用户状态
+export function changeUserStatus(
+  data: changeUserStatusQuery
+): Promise<BasicModel<UserInfo>> {
+  return request({
+    url: '/user/changeUserStatus',
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    },
+    data
+  });
+}
+
+// 注销用户
+export function userLogout(data: any): Promise<BasicModel<UserInfo>> {
+  return request({
+    url: '/user/userLogout',
+    method: 'POST',
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    },
+    data
   });
 }

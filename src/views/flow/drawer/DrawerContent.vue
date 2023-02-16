@@ -155,7 +155,7 @@
         }}</span>
       </el-form-item>
 
-      <el-form-item
+      <!-- <el-form-item
         :label="
           nodeDetails.nodeStatus == StatusEnum.DELAY ? '延迟原因' : '驳回理由'
         "
@@ -170,7 +170,7 @@
           v-if="nodeDetails.description"
           >{{ nodeDetails.description }}</span
         >
-      </el-form-item>
+      </el-form-item> -->
 
       <el-form-item
         label="关联子流程："
@@ -238,7 +238,7 @@
     </el-select>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="refuseDialogVisible = false">取消</el-button>
+        <el-button @click="delayDialogVisible = false">取消</el-button>
         <el-button @click="delay" type="primary" :disabled="!delayText"
           >确定</el-button
         >

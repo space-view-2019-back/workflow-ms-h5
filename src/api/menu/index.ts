@@ -56,6 +56,32 @@ export function listConstantRoutes() {
           //   }
           // }
         ]
+      },
+      {
+        path: '/user',
+        component: 'Layout',
+        meta: {
+          icon: 'user',
+          hidden: false,
+          alwaysShow: false,
+          roles: ['sys_manage'],
+          keepAlive: true
+        },
+        children: [
+          {
+            path: '/user/index',
+            component: 'user/index',
+            name: 'user',
+            meta: {
+              title: '用户管理',
+              icon: 'menu',
+              hidden: false,
+              alwaysShow: false,
+              roles: ['sys_manage'],
+              keepAlive: true
+            }
+          }
+        ]
       }
     ] as unknown as RouteRecordRaw[];
     resolve(mockRoutes);

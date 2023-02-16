@@ -25,12 +25,49 @@ export interface UserInfo {
 }
 
 /**
+ * 用户列表
+ */
+export interface UserList {
+  countId: string;
+  current: number;
+  hitCount: boolean;
+  maxLimit: number;
+  optimizeCountSql: boolean;
+  orders: [];
+  pages: number;
+  records: [];
+  searchCount: boolean;
+  size: number;
+  total: number;
+}
+
+/**
  * 用户查询参数
  */
 export interface UserQuery extends PageQuery {
   keywords: string;
   status: number;
   deptId: number;
+}
+
+/**
+ * 添加/编辑用户
+ */
+export interface saveOrUpdateQuery {
+  group: string;
+  mobile: string;
+  nickname: string;
+  role: string;
+  username: string;
+}
+
+/**
+ * 修改用户状态
+ */
+
+export interface changeUserStatusQuery {
+  status: number;
+  userId: string;
 }
 
 /**

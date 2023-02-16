@@ -49,3 +49,4 @@ export enum RoleEnum {
   NODE_DUTY = 'node_duty', // 节点责任人
   COMMON = 'common_user' //
 }
+
