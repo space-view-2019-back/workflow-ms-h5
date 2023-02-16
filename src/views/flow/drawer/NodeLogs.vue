@@ -6,12 +6,30 @@
         <template #dot>
           <div class="node-index">{{ index + 1 > 99 ? '99+' : index + 1 }}</div>
         </template>
-        <div class="timestamp">{{ log.createTime }}</div>
-        <div class="change-info">
-          <el-tag :type="getTagType(log)">{{ getType(log) }}</el-tag>
-          <span>{{ getDetails(log) }}</span>
+        <div>
+          <span class="change-type">{{ getType(log) }}</span>
+          <span>{{ log.createTime }}</span>
         </div>
-        <div v-if="log.description">描述：{{ log.description }}</div>
+        <div class="change-status" v-if="log.logType === 3">
+          <!-- 状态变更 -->
+          <span>{{ getStatus(log, 'pre') }}</span>
+          <el-icon><Right /></el-icon>
+          <span>{{ getStatus(log, 'post') }}</span>
+        </div>
+        <div class="change-user" v-else>
+          <!-- 人员变更 -->
+          <div>类型：{{ log.logType === 1 ? '责任人' : '审核人' }}</div>
+          <div class="change-user-detail">
+            <span style="color: #888">人员：</span>
+            <span>{{ getUser(log, 'pre') }}</span>
+            <el-icon><Right /></el-icon>
+            <span>{{ getUser(log, 'post') }}</span>
+          </div>
+        </div>
+        <div>操作人：{{ getOperateUser(log) }}</div>
+        <div v-if="log.description" class="description">
+          说明：{{ log.description }}
+        </div>
         <div v-if="log.betweenTime">耗时 {{ log.betweenTime }}</div>
       </el-timeline-item>
     </el-timeline>
@@ -22,15 +40,10 @@
 import { computed } from 'vue';
 import { NodeLogsType } from '@/api/node/types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
+import { Right } from '@element-plus/icons-vue';
 
 const workFlowStore = useWorkFlowStore();
 const userList = computed(() => workFlowStore.dutyUserList);
-
-const logTypeLabelMaps = {
-  1: '节点责任人切换',
-  2: '节点审核人切换',
-  3: '状态更改'
-};
 
 const StatusLableMaps = {
   1: '未启动',
@@ -47,8 +60,43 @@ defineProps({
     default: [] as Array<NodeLogsType>
   }
 });
+
+/**
+ * 获取状态
+ */
+const getStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
+  if (type === 'pre') {
+    return StatusLableMaps[log.beforeValue];
+  } else {
+    return StatusLableMaps[log.nowValue];
+  }
+};
+/**
+ * 获取操作人
+ */
+const getOperateUser = (log: NodeLogsType) => {
+  return userList.value.find(user => {
+    return user.id === log.createUserId;
+  })?.nickname;
+};
+
+const getUser = (log: NodeLogsType, type: 'pre' | 'post') => {
+  if (type === 'pre') {
+    return userList.value.find(user => {
+      return user.id === log.beforeValue;
+    })?.nickname;
+  } else {
+    return userList.value.find(user => {
+      return user.id === log.nowValue;
+    })?.nickname;
+  }
+};
 const getType = (log: NodeLogsType) => {
-  return logTypeLabelMaps[log.logType];
+  if (log.logType === 3) {
+    return '状态变更';
+  } else {
+    return '人员变更';
+  }
 };
 const getDetails = (log: NodeLogsType) => {
   if (log.logType === 3) {
@@ -100,7 +148,7 @@ const getTagType = (log: NodeLogsType) => {
     border-color: #0c419a;
   }
   :deep(.el-timeline-item__content) {
-    margin-left: 10px;
+    margin-left: 4px;
     color: #888;
   }
   .log-header {
@@ -120,13 +168,35 @@ const getTagType = (log: NodeLogsType) => {
     background-color: #0c419a;
     border-radius: 50%;
   }
-  .timestamp {
-    // color: #17396f;
+  .change-type {
+    display: inline-block;
+    width: 70px;
+    height: 20px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 10px;
+    margin-right: 8px;
+    border: 1px solid #0c419a;
+    background-color: #ecf0f7;
+    color: #0c419a;
   }
-  .change-info {
-    .el-tag {
-      margin-right: 10px;
+  .change-status {
+    display: flex;
+    align-items: center;
+    color: #0c419a;
+    .el-icon {
+      margin: 0 4px;
     }
+  }
+  .change-user {
+    .change-user-detail {
+      color: #0c419a;
+      display: flex;
+      align-items: center;
+    }
+  }
+  .description {
+    color: #b33f2e;
   }
 }
 </style>

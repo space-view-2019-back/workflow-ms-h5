@@ -1,5 +1,5 @@
 <template>
-  <div class="drawer-content">
+  <div class="drawer-content" ref="drawRef" @mousewheel="scrollChange">
     <el-form :model="form" label-width="110px" label-position="left">
       <el-form-item label="类型：">
         <el-select
@@ -196,7 +196,7 @@
         v-if="getWarningButtonText && getAuth"
         >{{ getWarningButtonText }}</el-button
       >
-      <el-button type="primary" @click="handleNodeStatus" v-if="getAuth">{{
+      <el-button color="#0c419a" @click="handleNodeStatus" v-if="getAuth">{{
         getButtonText
       }}</el-button>
     </div>
@@ -245,11 +245,17 @@
       </span>
     </template>
   </el-dialog>
+
+  <!-- 回到顶部/底部 -->
+  <div class="home-or-end" v-if="homeAndEndVisible">
+    <el-button color="#c0c0c0" @click="scroll('home')" :icon="Top" />
+    <el-button color="#c0c0c0" @click="scroll('end')" :icon="Bottom" />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
-import { StarFilled } from '@element-plus/icons-vue';
+import { StarFilled, Top, Bottom } from '@element-plus/icons-vue';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useUserStore } from '@/store/modules/user';
 import {
@@ -824,6 +830,41 @@ const getNodeLogs = async (id: string) => {
   }
 };
 
+/**
+ * 滚动
+ */
+const homeAndEndVisible = ref(false);
+const drawRef = ref<any>(null);
+const scroll = (type: 'home' | 'end') => {
+  if (type === 'home') {
+    drawRef.value.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'smooth'
+    });
+    homeAndEndVisible.value = false;
+  } else {
+    let arr: any[] = Array.from(drawRef.value.childNodes);
+    let height = 0;
+    for (let i = 0; i < arr.length; i++) {
+      height += arr[i].clientHeight;
+    }
+    drawRef.value.scrollTo({
+      top: height,
+      left: 0,
+      behavior: 'smooth'
+    });
+  }
+};
+const scrollChange = () => {
+  let height = drawRef.value.scrollTop;
+  if (height > 300) {
+    homeAndEndVisible.value = true;
+  } else {
+    homeAndEndVisible.value = false;
+  }
+};
+
 watch(
   () => props.nodeDetails,
   newValue => {
@@ -927,11 +968,29 @@ watch(
       display: block;
       width: 240px;
       text-align: center;
-      background-color: #43cf7c;
+      background-color: #0c419a;
     }
   }
   .status-btns {
     margin: 10px 0;
+  }
+}
+.home-or-end {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  bottom: 100px;
+  right: 15px;
+  .el-button + .el-button {
+    margin-left: 0px;
+    margin-top: 4px;
+  }
+  .el-button {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 4px;
+    font-size: 20px;
+    color: #fff;
   }
 }
 </style>
