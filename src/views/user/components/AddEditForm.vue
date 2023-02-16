@@ -158,6 +158,14 @@ const setUser = (user: any) => {
 };
 
 watch([() => props.visible], () => {
+  init();
+});
+
+onMounted(() => {
+  init();
+});
+
+const init = () => {
   if (props.visible && props.type === 'edit') {
     setUser(props.user);
   }
@@ -165,8 +173,7 @@ watch([() => props.visible], () => {
     ruleFormRef.value?.resetFields();
     from.value.techGroup = [];
   }
-});
-
+};
 
 defineExpose({
   addEditUser

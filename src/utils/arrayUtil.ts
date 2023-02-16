@@ -43,7 +43,7 @@ export function extractTree(
  * @param parentId
  */
 export function flatTree(arr: any[]) {
-  let res: any[] = [];
+  const res: any[] = [];
   flatFn(arr, '');
   function flatFn(arr: any[], parentId = '') {
     arr.forEach(item => {
