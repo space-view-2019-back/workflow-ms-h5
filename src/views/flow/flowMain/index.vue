@@ -6,7 +6,8 @@
         <div class="nodes">
           <div class="larkflow-path-startnode">
             <div class="larkflow-path-startnode-text">
-              {{ getScheduledStartTime }}
+              <span>开始</span>
+              <span> {{ getScheduledStartTime }}</span>
             </div>
             <div class="larkflow-path-startnode-bottom-line">
               <div class="larkflow-path-startnode-bottom-line-btn">
@@ -45,7 +46,8 @@
             :key="item.stepId"
           ></flow-editor-node>
           <div class="larkflow-path-endnode">
-            {{ getScheduledEndTime }}
+            <span>结束</span>
+            <span> {{ getScheduledEndTime }}</span>
           </div>
         </div>
       </div>
@@ -66,6 +68,7 @@ import { NodeOperateTypeEnum, NodeTypeEnum } from '../types';
 import { useNode, useNodeUtil } from '../hooks/useNode';
 import { useUserStore } from '@/store/modules/user';
 import { useProcess } from '../hooks/useProcess';
+import dateUtil from '@/utils/dateUtil';
 
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
@@ -77,13 +80,17 @@ const { getBranchByCardParentId, computedBranchStatus } = useNodeUtil();
 const { updateFlowTime } = useProcess();
 
 const getScheduledStartTime = computed(() => {
-  let scheduledStartTime = flowMainData.value[0]?.scheduledStartTime;
-  return scheduledStartTime || '开始';
+  let time = flowMainData.value[0]?.scheduledStartTime;
+  if (time) {
+    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm');
+  }
 });
 const getScheduledEndTime = computed(() => {
-  let scheduledEndTime =
+  let time =
     flowMainData.value[flowMainData.value.length - 1]?.scheduledEndTime;
-  return scheduledEndTime || '结束';
+  if (time) {
+    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm');
+  }
 });
 /**
  * 添加分支(非根节点), 时间需要更新，节点状态选择默认
@@ -398,13 +405,16 @@ onUnmounted(() => {
           position: relative;
           text-align: center;
           .larkflow-path-startnode-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             min-width: 100px;
             padding: 6px 10px;
             box-sizing: border-box;
             text-align: center;
             border-radius: 4px;
-            border: solid 1px #8f959e;
-            color: #666;
+            background-color: #409eff;
+            color: #fff;
             font-size: 14px;
           }
           .larkflow-path-startnode-bottom-line {
@@ -497,13 +507,16 @@ onUnmounted(() => {
           }
         }
         .larkflow-path-endnode {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
           min-width: 100px;
           padding: 6px 10px;
           box-sizing: border-box;
           text-align: center;
           border-radius: 4px;
-          border: solid 1px #8f959e;
-          color: #666;
+          background-color: #409eff;
+          color: #fff;
           font-size: 14px;
           position: relative;
         }

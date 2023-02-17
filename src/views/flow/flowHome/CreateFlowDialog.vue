@@ -204,13 +204,14 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   formEl.validate(async (valid, fields) => {
     if (valid) {
-      if (mode.value === 'create' && form.value.id) {
-        delete form.value['id'];
+      if (mode.value === 'create') {
+        form.value.id && delete form.value['id'];
       }
       loading.value = true;
       try {
         const { success, info } = await saveOrUpdate(form.value);
         if (!success) return;
+        workFlowStore.setInitState();
         if (mode.value === 'create') {
           ElMessage.success('创建成功');
           EvenBus.$emit('goWorkFlow', info);
