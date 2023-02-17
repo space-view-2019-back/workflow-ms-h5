@@ -7,10 +7,22 @@
         :class="getClass(data.nodeStatus)"
         v-if="data.nodeType === NodeOperateTypeEnum.TECHNOLOGY"
       >
-        <el-icon class="filter-close" @click.stop="delCard"  v-if="user.isSYS_MANAGE" ><Close /></el-icon>
+        <el-icon
+          class="filter-close"
+          @click.stop="delCard"
+          v-if="user.isSYS_MANAGE"
+          ><Close
+        /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
-            <span>{{ data.name }}</span>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              :content="data.name"
+              placement="top-start"
+            >
+              <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
+            </el-tooltip>
             <el-icon class="star" v-if="processNameType === 'star'"
               ><StarFilled
             /></el-icon>
@@ -31,7 +43,14 @@
         </div>
         <div class="larkflow-card-content" v-else>
           <div class="title">
-            <span>{{ data.name }}</span>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              :content="data.name"
+              placement="top-start"
+            >
+              <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
+            </el-tooltip>
             <el-icon class="star" v-if="processNameType === 'star'"
               ><StarFilled
             /></el-icon>
@@ -46,10 +65,22 @@
         :class="getClass(data.nodeStatus)"
         v-else-if="data.nodeType === NodeOperateTypeEnum.QUALITY"
       >
-        <el-icon class="filter-close" @click.stop="delCard"  v-if="user.isSYS_MANAGE" ><Close /></el-icon>
+        <el-icon
+          class="filter-close"
+          @click.stop="delCard"
+          v-if="user.isSYS_MANAGE"
+          ><Close
+        /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
-            <span>{{ data.name }}</span>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              :content="data.name"
+              placement="top-start"
+            >
+              <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
+            </el-tooltip>
             <el-icon class="star" v-if="processNameType === 'star'">
               <StarFilled />
             </el-icon>
@@ -70,15 +101,36 @@
         </div>
         <div class="larkflow-card-content" v-else>
           <div class="larkflow-card-content-ellipse">
-            <span>{{ data.name }}</span>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              :content="data.name"
+              placement="top-start"
+            >
+              <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
+            </el-tooltip>
             <div class="circle"></div>
           </div>
         </div>
       </div>
       <!-- 里程碑 -->
       <div class="larkflow-steps-circular-card" v-else>
-        <el-icon class="filter-close" @click.stop="delCard"  v-if="user.isSYS_MANAGE" ><Close /></el-icon>
-        <div class="larkflow-card-content" v-if="true"></div>
+        <el-icon
+          class="filter-close"
+          @click.stop="delCard"
+          v-if="user.isSYS_MANAGE"
+          ><Close
+        /></el-icon>
+        <div class="larkflow-card-content" v-if="true">
+          <el-tooltip
+            class="box-item"
+            effect="dark"
+            :content="data.name"
+            placement="top-start"
+          >
+            <span>{{ getAbbrName(data.name, 'circular') }}</span>
+          </el-tooltip>
+        </div>
       </div>
     </div>
     <div class="bottom-v-line"></div>
@@ -124,6 +176,35 @@ const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
 const defaultConfig = computed(() => workFlowStore.defaultConfig);
 
 const processNameType = ref('square');
+
+/**
+ * 获取缩写名称
+ */
+const getAbbrName = computed(
+  () => (name: string, type: 'rectangle' | 'ellipse' | 'circular') => {
+    if (perspectiveMode.value) {
+      if (type === 'rectangle' && name.length > 13) {
+        return name.slice(0, 13) + '...';
+      } else if (type === 'ellipse' && name.length > 9) {
+        return name.slice(0, 9) + '...';
+      } else if (type === 'circular' && name.length > 18) {
+        return name.slice(0, 18) + '...';
+      } else {
+        return name;
+      }
+    } else {
+      if (type === 'rectangle' && name.length > 65) {
+        return name.slice(0, 65) + '...';
+      } else if (type === 'ellipse' && name.length > 45) {
+        return name.slice(0, 45) + '...';
+      } else if (type === 'circular' && name.length > 18) {
+        return name.slice(0, 18) + '...';
+      } else {
+        return name;
+      }
+    }
+  }
+);
 
 /**
  * 节点状态
