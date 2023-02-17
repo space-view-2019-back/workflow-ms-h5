@@ -5,7 +5,9 @@
       <div class="flow-editor-node branch">
         <div class="nodes">
           <div class="larkflow-path-startnode">
-            <div class="larkflow-path-startnode-text">开始</div>
+            <div class="larkflow-path-startnode-text">
+              {{ getScheduledStartTime }}
+            </div>
             <div class="larkflow-path-startnode-bottom-line">
               <div class="larkflow-path-startnode-bottom-line-btn">
                 <el-icon
@@ -42,7 +44,9 @@
             :data="item"
             :key="item.stepId"
           ></flow-editor-node>
-          <div class="larkflow-path-endnode">结束</div>
+          <div class="larkflow-path-endnode">
+            {{ getScheduledEndTime }}
+          </div>
         </div>
       </div>
     </div>
@@ -72,6 +76,15 @@ const { removeNodeById, saveNode, updateNodeList } = useNode();
 const { getBranchByCardParentId, computedBranchStatus } = useNodeUtil();
 const { updateFlowTime } = useProcess();
 
+const getScheduledStartTime = computed(() => {
+  let scheduledStartTime = flowMainData.value[0]?.scheduledStartTime;
+  return scheduledStartTime || '开始';
+});
+const getScheduledEndTime = computed(() => {
+  let scheduledEndTime =
+    flowMainData.value[flowMainData.value.length - 1]?.scheduledEndTime;
+  return scheduledEndTime || '结束';
+});
 /**
  * 添加分支(非根节点), 时间需要更新，节点状态选择默认
  */
@@ -385,10 +398,9 @@ onUnmounted(() => {
           position: relative;
           text-align: center;
           .larkflow-path-startnode-text {
-            width: 100px;
+            min-width: 100px;
+            padding: 6px 10px;
             box-sizing: border-box;
-            height: 37px;
-            line-height: 35px;
             text-align: center;
             border-radius: 4px;
             border: solid 1px #8f959e;
@@ -485,10 +497,9 @@ onUnmounted(() => {
           }
         }
         .larkflow-path-endnode {
-          width: 100px;
+          min-width: 100px;
+          padding: 6px 10px;
           box-sizing: border-box;
-          height: 37px;
-          line-height: 35px;
           text-align: center;
           border-radius: 4px;
           border: solid 1px #8f959e;

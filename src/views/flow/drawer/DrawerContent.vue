@@ -1,5 +1,6 @@
 <template>
   <div class="drawer-content" ref="drawRef" @mousewheel="scrollChange">
+    <div class="node-info-title">节点信息</div>
     <el-form :model="form" label-width="110px" label-position="left">
       <el-form-item label="类型：">
         <el-select
@@ -41,108 +42,128 @@
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <div class="node-attribute-content">
-          <div>
-            <div>预计最早开始时间</div>
-            <div>
-              {{ nodeDetails.scheduledStartTime || '-' }}
-            </div>
-          </div>
-          <div class="duty-User">
-            <div>责任人</div>
-            <el-select
-              :model-value="currentDutyUser.id"
-              placeholder="请选择责任人"
-              size="small"
-              @change="changeDutyPerson"
-              :disabled="!user.isSYS_MANAGE"
-            >
-              <el-option
-                v-for="item in dutyUserList"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
-            </el-select>
-            <div>
-              <div>责任人专业组</div>
-              <div>{{ currentDutyUser.proGroupName || '-' }}</div>
-            </div>
-            <div class="approveUser">
-              <div>审核人</div>
-              <el-select
-                :model-value="approveUser?.id"
-                placeholder="请选审核人"
-                size="small"
-                @change="changeApprover"
-                :disabled="!user.isSYS_MANAGE"
+          <div class="flex square-inner">
+            <div class="item">
+              <div>预计最早开始时间</div>
+              <div
+                v-for="item in nodeDetails.scheduledStartTime?.split(' ')"
+                :key="item"
               >
-                <el-option
-                  v-for="item in approverList"
-                  :key="item.id"
-                  :label="item.nickname"
-                  :value="item.id"
+                {{ item || '-' }}
+              </div>
+            </div>
+            <div class="item">
+              <div class="duty-user">
+                <span>责任人</span>
+                <el-select
+                  :model-value="currentDutyUser.id"
+                  placeholder="请选择责任人"
+                  @change="changeDutyPerson"
+                  :disabled="!user.isSYS_MANAGE"
+                >
+                  <el-option
+                    v-for="item in dutyUserList"
+                    :key="item.id"
+                    :label="item.nickname"
+                    :value="item.id"
+                  />
+                </el-select>
+              </div>
+              <div class="approveUser">
+                <span>审核人</span>
+                <el-select
+                  :model-value="approveUser?.id"
+                  placeholder="请选审核人"
+                  @change="changeApprover"
+                  :disabled="!user.isSYS_MANAGE"
+                >
+                  <el-option
+                    v-for="item in approverList"
+                    :key="item.id"
+                    :label="item.nickname"
+                    :value="item.id"
+                  />
+                </el-select>
+              </div>
+              <div>
+                <div>责任人专业组</div>
+                <div>{{ currentDutyUser.proGroupName || '-' }}</div>
+              </div>
+            </div>
+            <div class="item">
+              <div>预计最早结束时间</div>
+              <div
+                v-for="item in nodeDetails.scheduledEndTime?.split(' ')"
+                :key="item"
+              >
+                {{ item || '-' }}
+              </div>
+            </div>
+            <div class="item">
+              <div>预计最晚开始时间</div>
+              <div
+                v-for="item in nodeDetails.scheduledLastStartTime?.split(' ')"
+                :key="item"
+              >
+                {{ item || '-' }}
+              </div>
+            </div>
+            <div class="estimated-duration item">
+              <div>预计工期</div>
+              <div class="estimated-duration-days">
+                <el-input-number
+                  :model-value="estimatedDuration.days"
+                  :min="0"
+                  :max="9999"
+                  controls-position="right"
+                  @change="changeWorkDuration($event, 'day')"
+                  :disabled="!user.isSYS_MANAGE"
                 />
-              </el-select>
+                <span>天</span>
+              </div>
+              <div class="estimated-duration-hours">
+                <el-input-number
+                  :model-value="estimatedDuration.hours"
+                  :min="0"
+                  :max="23"
+                  controls-position="right"
+                  @change="changeWorkDuration($event, 'hour')"
+                  :disabled="!user.isSYS_MANAGE"
+                />
+                <span>时</span>
+              </div>
             </div>
-          </div>
-          <div>
-            <div>预计最早结束时间</div>
-            <div>
-              {{ nodeDetails.scheduledEndTime || '-' }}
+            <div class="item">
+              <div>预计最晚结束时间</div>
+              <div
+                v-for="item in nodeDetails.scheduledLastEndTime?.split(' ')"
+                :key="item"
+              >
+                {{ item || '-' }}
+              </div>
             </div>
-          </div>
-          <div>
-            <div>预计最晚开始时间</div>
-            <div>
-              {{ nodeDetails.scheduledLastStartTime || '-' }}
+            <div class="item">
+              <div>实际开始时间</div>
+              <div
+                v-for="item in nodeDetails.actualStartTime?.split(' ')"
+                :key="item"
+              >
+                {{ item || '-' }}
+              </div>
             </div>
-          </div>
-          <div class="estimated-duration">
-            <div>预计工期</div>
-            <div class="estimated-duration-days">
-              <el-input-number
-                :model-value="estimatedDuration.days"
-                :min="0"
-                :max="9999"
-                size="small"
-                controls-position="right"
-                @change="changeWorkDuration($event, 'day')"
-                :disabled="!user.isSYS_MANAGE"
-              />
-              <span>天</span>
+            <div class="item">
+              <div>实际工期</div>
+              <div>{{ actualDuration || '-' }}</div>
             </div>
-            <div class="estimated-duration-hours">
-              <el-input-number
-                :model-value="estimatedDuration.hours"
-                :min="0"
-                :max="23"
-                size="small"
-                controls-position="right"
-                @change="changeWorkDuration($event, 'hour')"
-                :disabled="!user.isSYS_MANAGE"
-              />
-              <span>时</span>
+            <div class="item">
+              <div>实际结束时间</div>
+              <div
+                v-for="item in nodeDetails.actualEndTime?.split(' ')"
+                :key="item"
+              >
+                {{ item || '-' }}
+              </div>
             </div>
-          </div>
-          <div>
-            <div>预计最晚结束时间</div>
-            <div>
-              {{ nodeDetails.scheduledLastEndTime || '-' }}
-            </div>
-          </div>
-          <div>
-            <div>实际开始时间</div>
-            <div>
-              {{ nodeDetails.actualStartTime || '-' }}
-            </div>
-          </div>
-          <div>
-            <div>实际工期</div>
-            <div>{{ actualDuration || '-' }}</div>
-          </div>
-          <div>
-            <div>实际结束时间</div>
-            <div>{{ nodeDetails.actualEndTime || '-' }}</div>
           </div>
         </div>
       </el-form-item>
@@ -154,24 +175,6 @@
           getNodeText
         }}</span>
       </el-form-item>
-
-      <!-- <el-form-item
-        :label="
-          nodeDetails.nodeStatus == StatusEnum.DELAY ? '延迟原因' : '驳回理由'
-        "
-        v-if="
-          nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
-          nodeDetails.description
-        "
-      >
-        <span
-          class="node-status"
-          :class="getClass(nodeDetails.nodeStatus)"
-          v-if="nodeDetails.description"
-          >{{ nodeDetails.description }}</span
-        >
-      </el-form-item> -->
-
       <el-form-item
         label="关联子流程："
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
@@ -200,7 +203,10 @@
         getButtonText
       }}</el-button>
     </div>
-    <NodeLogs :nodeLogs="nodeLogs" />
+    <NodeLogs
+      :nodeLogs="nodeLogs"
+      v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+    />
   </div>
 
   <!-- 驳回弹窗 -->
@@ -881,11 +887,16 @@ watch(
   position: relative;
   height: 100%;
   overflow: auto;
+  .node-info-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-left: 20px;
+  }
   .el-form {
-    padding: 0 60px 0 40px;
-    .el-select {
-      width: 100%;
+    .el-form-item {
+      margin-bottom: 5px;
     }
+    padding: 0 60px 0 40px;
     .star {
       color: #000;
       font-size: 18px;
@@ -906,35 +917,80 @@ watch(
     .node-attribute {
       display: block;
       .node-attribute-content {
-        width: 450px;
-        min-width: 450px;
-        min-height: 450px;
+        position: relative;
+        left: -40px;
+        width: 560px;
+        height: 560px;
+        border: 1px dashed #7b61ff;
+        border-radius: 10px;
+        min-width: 560px;
+        min-height: 560px;
         margin: 0 auto;
-        & > div {
-          font-size: 13px;
-          float: left;
+        .square-inner {
+          position: absolute;
+          top: 10px;
+          left: 10px;
+          width: calc(100% - 20px);
+          height: calc(100% - 20px);
+          .item {
+            width: calc(98% / 3);
+            height: calc(98% / 3);
+            margin-right: 1%;
+            margin-bottom: 1%;
+            overflow: hidden;
+          }
+        }
+        .flex {
           display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          padding: 4px;
-          width: 149px;
-          height: 149px;
-          line-height: 24px;
-          background: #fff;
-          text-align: center;
-          border: 1px solid #ccc;
-          margin: -1px 0 0 -1px;
-          .estimated-duration-days,
-          .estimated-duration-hours {
-            margin-left: 6px;
-            margin-bottom: 4px;
-            .el-input-number {
-              width: 98px;
+          flex-wrap: wrap;
+          .item {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            /* 子元素按1/n的比例进行拉伸 */
+            background-color: #ffffff;
+            text-align: center;
+            color: #17396f;
+            line-height: 2;
+            border-radius: 8px;
+            box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.3);
+            &:nth-of-type(3n) {
+              margin-right: 0;
             }
-            span {
+            &:nth-of-type(n + 7) {
+              margin-bottom: 0;
+            }
+            .estimated-duration-days,
+            .estimated-duration-hours {
               margin-left: 6px;
+              margin-bottom: 4px;
+              .el-input-number {
+                width: 98px;
+              }
+              span {
+                margin-left: 6px;
+              }
             }
+          }
+          .duty-user,
+          .approveUser {
+            position: relative;
+            padding: 0 10px;
+            span {
+              position: absolute;
+              top: -2px;
+              left: 30px;
+              z-index: 1;
+              background-color: #fff;
+              font-size: 12px;
+              height: 6px;
+              line-height: 6px;
+            }
+          }
+          .approveUser {
+            margin-top: 10px;
           }
         }
       }

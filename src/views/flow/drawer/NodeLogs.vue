@@ -98,46 +98,6 @@ const getType = (log: NodeLogsType) => {
     return '人员变更';
   }
 };
-const getDetails = (log: NodeLogsType) => {
-  if (log.logType === 3) {
-    return getStatusChange(log);
-  } else {
-    return getUserChange(log);
-  }
-};
-
-const getUserChange = (log: NodeLogsType) => {
-  let beforeUser = '';
-  let nowUser = '';
-  for (let i = 0; i < userList.value.length; i++) {
-    const user = userList.value[i];
-    if (log.beforeValue === user.id) {
-      beforeUser = user.nickname;
-    } else if (log.nowValue === user.id) {
-      nowUser = user.nickname;
-    }
-    if (beforeUser && nowUser) break;
-  }
-  return `${beforeUser} → ${nowUser}`;
-};
-
-const getStatusChange = (log: NodeLogsType) => {
-  return `${StatusLableMaps[log.beforeValue]} → ${
-    StatusLableMaps[log.nowValue]
-  }`;
-};
-const getTagType = (log: NodeLogsType) => {
-  switch (log.logType) {
-    case 1:
-      return '';
-    case 2:
-      return 'info';
-    case 3:
-      return 'success';
-    default:
-      return '';
-  }
-};
 </script>
 
 <style lang="scss" scoped>
@@ -154,7 +114,7 @@ const getTagType = (log: NodeLogsType) => {
   .log-header {
     font-size: 24px;
     font-weight: 600;
-    margin: 10px;
+    margin: 10px -20px;
   }
   .node-index {
     position: relative;

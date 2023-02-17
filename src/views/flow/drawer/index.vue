@@ -45,6 +45,7 @@ onUnmounted(() => {
     width: 600px !important;
     .el-drawer__header {
       padding: 0;
+      margin-bottom: 0px;
     }
   }
   .el-drawer__close-btn {

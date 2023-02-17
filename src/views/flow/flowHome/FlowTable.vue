@@ -140,13 +140,17 @@ const { getAllUser } = useOptions();
 const allUser = ref<User[]>([]);
 
 onMounted(async () => {
-  EvenBus.$on('queryTable', async (queryParams: QueryParams | null) => {
+  EvenBus.$on('queryTable', async () => {
     if (!allUser.value.length) {
       const users = await getAllUser();
       allUser.value = users || [];
     }
   });
-  await updateTable(queryParams);
+  if (!allUser.value.length) {
+    const users = await getAllUser();
+    allUser.value = users || [];
+  }
+  await updateTable(queryParams.value);
 });
 onUnmounted(() => {
   EvenBus.$off('queryTable');

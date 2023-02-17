@@ -8,7 +8,12 @@
         <span class="step-index">{{ index + 1 }}</span>
         <span class="title">{{ item }}</span>
       </div>
-      <img :src="imgs[index]" alt="" v-show="index + 1 === currentStep" />
+      <img
+        :class="{ imgbt2: index > 0 }"
+        :src="imgs[index]"
+        alt=""
+        v-show="index + 1 === currentStep"
+      />
     </div>
   </div>
 </template>
@@ -35,15 +40,14 @@ const currentStep = computed(() => {
 const imgs = [step_start, step, step, step_end];
 
 const steps = ['未启动', '已启动', '审核中', '已完成'];
-
-// const jumpStep = (index: number) => {
-//   currentStep.value = index + 1;
-// };
 </script>
 <style lang="scss" scoped>
 .steps-container {
   display: flex;
-  background-color: #ced9eb;
+  background: url('@/assets/background/step-bgc.png') no-repeat 0;
+  background-size: 100% 100%;
+  border-radius: 5px;
+  overflow: hidden;
   .step-item {
     position: relative;
     width: 100%;
@@ -52,7 +56,7 @@ const steps = ['未启动', '已启动', '审核中', '已完成'];
       justify-content: center;
       align-items: center;
       flex: 1;
-      height: 32px;
+      height: 48px;
       color: #2f5ca8;
       font-size: 14px;
       span {
@@ -78,9 +82,14 @@ const steps = ['未启动', '已启动', '审核中', '已完成'];
     }
     img {
       position: absolute;
-      height: 100%;
+      height: 48px;
       top: 0;
       left: 0;
+    }
+    .imgbt2 {
+      max-width: none;
+      width: 168px;
+      left: -17px;
     }
   }
 }
