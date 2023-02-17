@@ -1,20 +1,29 @@
 import { onMounted, ref, Ref, watch, reactive, Component } from 'vue';
 import { ElMessage } from 'element-plus';
 import { getEnumListApi, updateEnumApi } from '@/api/basic/index';
+import { useOptions } from '@/views/flow/hooks/useOptionsList';
+import { OptionsEnum } from '../enum/index';
+
+const { getOptions } = useOptions();
 
 export const useEnumList = () => {
   const showDictionaryDialog = ref<boolean>(false);
   const enumList = ref();
-  const showClear = ref<boolean>()
-
+  const showClear = ref<boolean>();
 
   onMounted(() => {
     getEnumList();
   });
 
+  watch([() => showDictionaryDialog.value], () => {
+    if (!showDictionaryDialog.value) {
+      showClear.value = false
+    }
+  })
+
   const setShowClear = (show: boolean) => {
-    showClear.value = show
-  }
+    showClear.value = show;
+  };
 
   const getEnumList = async () => {
     const res = await getEnumListApi();
@@ -39,6 +48,7 @@ export const useEnumList = () => {
         message: `${type}成功!`,
         type: 'success'
       });
+      getOptions(OptionsEnum.USER_GROUP_LIST);
     } else {
       ElMessage({
         message: res.msg,
@@ -46,13 +56,12 @@ export const useEnumList = () => {
       });
     }
   };
-  
 
   return {
     enumList,
     showDictionaryDialog,
     update,
     showClear,
-    setShowClear,
+    setShowClear
   };
 };
