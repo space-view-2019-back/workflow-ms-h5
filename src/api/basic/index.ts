@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 
-import { BasicModel, UnWageList, UnWageListResult, typeEnum } from './types';
+import { BasicModel, UnWageList, UnWageListResult, typeEnum, EnumListModal } from './types';
 
 /**
  * 获取节假日
@@ -45,3 +45,34 @@ export function getServerTimeApi(): Promise<BasicModel<string>> {
     }
   });
 }
+
+/**
+ * 获取字典列表
+ */
+export function getEnumListApi(): Promise<BasicModel<EnumListModal []>> {
+  return request({
+    url: '/basic/getEnumList',
+    method: 'post',
+    data: {
+      type: '1'
+    },
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}
+
+
+// 
+export function updateEnumApi(data: any): Promise<BasicModel<string>> {
+  return request({
+    url: '/basic/updateEnum',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}
+
+

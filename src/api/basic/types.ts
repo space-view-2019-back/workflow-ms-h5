@@ -23,3 +23,13 @@ export type typeEnum =
   | 'STYLE_LIST'
   | 'ROLE_LIST'
   | 'NODE_DELAY_LIST';
+
+export interface EnumListModal {
+  id: string;
+  label: string;
+  name: string;
+  sort: number;
+  status: number;
+  type: number;
+  value: string;
+}

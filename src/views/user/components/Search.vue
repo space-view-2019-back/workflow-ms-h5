@@ -44,10 +44,12 @@
       </el-form-item>
     </el-form>
     <div class="total">
+      <el-button @click="showDictionaryDialog = true">字典配置</el-button>
       <el-button @click="showAddUserDialog">添加用户</el-button>
     </div>
   </div>
 
+  <!-- 新增|编辑弹窗 -->
   <el-dialog
     v-model="addUserConfig.visible"
     :title="type === 'add' ? '添加用户' : '修改用户'"
@@ -69,16 +71,37 @@
       </span>
     </template>
   </el-dialog>
+
+  <!-- 字典弹窗 -->
+  <el-dialog v-model="showDictionaryDialog" title="字典配置" width="60%">
+    <DictionaryTable
+      :enumList="enumList"
+      :update="update"
+      :showClear="showClear"
+      :setShowClear="setShowClear"
+    />
+
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="showDictionaryDialog = false">取消</el-button>
+        <el-button @click="showDictionaryDialog = false" type="primary"
+          >确定</el-button
+        >
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, reactive, onMounted } from 'vue';
 import EvenBus from '@/utils/eventbus';
 import { useAddUser } from '../hooks/index';
+import { useEnumList } from '../hooks/useEnumList';
 import { OptionsEnum } from '../enum/index';
 import { useOptions } from '@/views/flow/hooks/useOptionsList';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import AddEditForm from './AddEditForm.vue';
+import DictionaryTable from './DictionaryTable.vue';
 
 const query = reactive({
   role: null,
@@ -91,6 +114,10 @@ const query = reactive({
 });
 
 const workFlow = useWorkFlowStore();
+// 字典
+const { showDictionaryDialog, enumList, update, showClear, setShowClear } =
+  useEnumList();
+
 const AddEditUserRef = ref();
 
 const statusList = [
@@ -118,8 +145,7 @@ watch(
 
 onMounted(() => {
   EvenBus.$emit('changeUserList', query);
-  console.log(1111111111);
-})
+});
 
 // 获取角色下拉框
 const { getOptions } = useOptions();
@@ -143,9 +169,9 @@ EvenBus.$on('editUser', (data: any) => {
 });
 
 const userAddEditSuccess = () => {
-  addUserConfig.visible = false
+  addUserConfig.visible = false;
   EvenBus.$emit('changeUserList', query);
-}
+};
 </script>
 
 <style lang="scss" scoped>
