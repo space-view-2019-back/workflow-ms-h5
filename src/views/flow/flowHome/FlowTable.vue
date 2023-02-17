@@ -145,6 +145,7 @@ onMounted(async () => {
       const users = await getAllUser();
       allUser.value = users || [];
     }
+    await updateTable(queryParams.value);
   });
   if (!allUser.value.length) {
     const users = await getAllUser();
