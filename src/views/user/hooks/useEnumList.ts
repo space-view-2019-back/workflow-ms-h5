@@ -32,7 +32,6 @@ export const useEnumList = () => {
         item.value = JSON.parse(item.value) || [];
       });
       enumList.value = res.info;
-      console.log(enumList.value, '--0-0--');
     } else {
       ElMessage({
         message: res.msg,

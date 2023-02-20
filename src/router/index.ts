@@ -6,6 +6,13 @@ export const Layout = () => import('@/layout/index.vue');
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
   {
+    path: '/',
+    component: Layout,
+    redirect: '/system/flow',
+    children: []
+  },
+
+  {
     path: '/redirect',
     component: Layout,
     meta: { hidden: true },
@@ -27,24 +34,11 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true }
   },
   {
-    path: '/',
-    component: Layout,
-    redirect: '/system/flow',
-    children: [
-      {
-        path: 'dashboard',
-        component: () => import('@/views/dashboard/index.vue'),
-        name: 'Dashboard',
-        meta: { title: '首页', icon: 'homepage', affix: true }
-      },
-      {
-        path: '401',
-        component: () => import('@/views/error-page/401.vue'),
-        meta: { hidden: true }
-      }
-    ]
-  },
-
+    path: '/:W+',
+    component: () => import('@/views/error-page/404.vue'),
+    meta: { hidden: true },
+    children: []
+  }
 
   // 外部链接
   /*{

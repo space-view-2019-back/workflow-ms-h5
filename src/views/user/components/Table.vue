@@ -51,17 +51,13 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="createTime" title="创建时间" ></vxe-column>
+      <vxe-column field="createTime" title="创建时间"></vxe-column>
 
       <vxe-column title="最后登录信息" width="189">
         <template #default="{ row }">
           <div v-if="row.lastLoginLog">
-            <div>
-             <b>IP:</b> {{ row.lastLoginLog.loginIp }}
-            </div>
-            <div>
-             <b>时间:</b> {{ row.lastLoginLog.loginTime }}
-            </div>
+            <div><b>IP:</b> {{ row.lastLoginLog.loginIp }}</div>
+            <div><b>时间:</b> {{ row.lastLoginLog.loginTime }}</div>
           </div>
         </template>
       </vxe-column>
@@ -214,7 +210,6 @@ const getHeight = () => {
   const tabBarHeight =
     document.querySelector('.user-search')?.clientHeight || 0 + 40;
   tableHeight.value = appMain - tabBarHeight - 80;
-  console.log(tableHeight.value);
 };
 
 // 注销事件
