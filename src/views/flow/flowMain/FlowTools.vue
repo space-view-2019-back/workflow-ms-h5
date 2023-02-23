@@ -1,13 +1,14 @@
 <template>
   <!-- 透视功能切换 -->
-  <el-switch
-    :model-value="perspectiveMode"
-    size="large"
-    active-text="透视模式"
-    inactive-text="普通模式"
-    @change="changeMode"
-    class="flow-tools-switch"
-  />
+  <div class="flow-tools-switch">
+    <div style="position: relative">
+      <span class="select-label">模式选择</span>
+      <el-select :model-value="perspectiveMode" @change="changeMode">
+        <el-option :key="1" label="普通模式" :value="false" />
+        <el-option :key="2" label="透视模式" :value="true" />
+      </el-select>
+    </div>
+  </div>
   <!-- 辅助说明 -->
   <div class="flow-tools-icon-desc">
     <div>★ 说明：{{ defaultConfig?.starDesc }}</div>
@@ -42,9 +43,25 @@ const handleBack = () => {
 .flow-tools {
   &-switch {
     position: absolute;
+    width: 240px;
     top: 20px;
     left: 20px;
     z-index: 9;
+    .select-label {
+      position: absolute;
+      left: 15px;
+      top: -2px;
+      padding: 0 4px;
+      font-size: 12px;
+      height: 5px;
+      line-height: 5px;
+      z-index: 1;
+      color: #0c419a;
+      background-color: #f5f5f7;
+    }
+    .el-input__wrapper {
+      background-color: #f5f5f7;
+    }
   }
   &-icon-desc {
     position: absolute;

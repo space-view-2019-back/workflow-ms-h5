@@ -2,7 +2,7 @@
   <el-dialog
     v-model="dialogFormVisible"
     width="540"
-    :title="mode === 'create' ? '流程创建' : '编辑'"
+    :title="getMode"
     class="create-flow-dialog"
   >
     <el-form
@@ -13,7 +13,11 @@
       label-position="left"
     >
       <el-form-item label="型号：" prop="style">
-        <el-select v-model="form.style" placeholder="请选择型号">
+        <el-select
+          v-model="form.style"
+          placeholder="请选择型号"
+          :multiple="mode === 'copy'"
+        >
           <el-option
             v-for="item in modelOptions"
             :key="item.value"
@@ -72,7 +76,7 @@
           :loading="loading"
           @click="handleConfirm(ruleFormRef)"
         >
-          {{ mode === 'create' ? '创建' : '确定' }}
+          确定
         </el-button>
       </span>
     </template>
@@ -85,14 +89,24 @@ import { ElMessage, FormInstance, FormRules } from 'element-plus';
 import EvenBus from '@/utils/eventbus';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { getUserListApi } from '@/api/auth';
-import { saveOrUpdate } from '@/api/process';
+import { saveOrUpdate, copyProcess } from '@/api/process';
 import { User } from '@/api/auth/types';
 import { RoleEnum } from '../types';
 import { SaveOrUpdateResult } from '@/api/process/types';
 
 const workFlowStore = useWorkFlowStore();
 
-const mode = ref<'create' | 'modify'>('create');
+const mode = ref<'create' | 'modify' | 'copy'>('create');
+const getMode = computed(() => {
+  if (mode.value === 'create') {
+    return '流程创建';
+  } else if (mode.value === 'modify') {
+    return '编辑流程';
+  } else if (mode.value === 'copy') {
+    return '复制流程';
+  }
+});
+
 const dialogFormVisible = ref(false);
 const ruleFormRef = ref<FormInstance>();
 const rules = reactive<FormRules>({
@@ -204,19 +218,29 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   formEl.validate(async (valid, fields) => {
     if (valid) {
-      if (mode.value === 'create') {
-        form.value.id && delete form.value['id'];
-      }
       loading.value = true;
       try {
-        const { success, info } = await saveOrUpdate(form.value);
-        if (!success) return;
-        workFlowStore.setInitState();
-        if (mode.value === 'create') {
-          ElMessage.success('创建成功');
-          EvenBus.$emit('goWorkFlow', info);
-        } else {
-          ElMessage.success('修改成功');
+        if (mode.value === 'create' || mode.value === 'modify') {
+          mode.value === 'create' && delete form.value['id'];
+          const { success, info } = await saveOrUpdate(form.value);
+          if (!success) return;
+          workFlowStore.setInitState();
+          if (mode.value === 'create') {
+            ElMessage.success('创建成功');
+            EvenBus.$emit('goWorkFlow', info);
+          } else {
+            ElMessage.success('修改成功');
+          }
+        } else if (mode.value === 'copy') {
+          const sourceId = form.value['id'];
+          delete form.value['id'];
+          const { success } = await copyProcess({
+            ...form.value,
+            sourceId
+          });
+          if (!success) return;
+          workFlowStore.setInitState();
+          ElMessage.success('复制成功');
         }
         EvenBus.$emit('queryTable', null);
         dialogFormVisible.value = false;
@@ -229,19 +253,25 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
   });
 };
 
+interface Process {
+  row?: SaveOrUpdateResult;
+  mode: 'create' | 'modify' | 'copy';
+}
+
 onMounted(() => {
-  EvenBus.$on(
-    'openCreateFlowDialog',
-    (value: 'create' | SaveOrUpdateResult) => {
-      if (value === 'create') {
-        mode.value = value;
-      } else {
-        mode.value = 'modify';
-        form.value = { ...value };
-      }
-      dialogFormVisible.value = true;
+  EvenBus.$on('openCreateFlowDialog', (value: Process) => {
+    if (value.mode === 'create') {
+      mode.value = 'create';
+    } else if (value.mode === 'modify') {
+      mode.value = 'modify';
+      form.value = { ...value.row };
+    } else if (value.mode === 'copy') {
+      mode.value = 'copy';
+      value.row!.style = [value.row!.style as string];
+      form.value = { ...value.row };
     }
-  );
+    dialogFormVisible.value = true;
+  });
 });
 onUnmounted(() => {
   EvenBus.$off('openCreateFlowDialog');

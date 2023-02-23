@@ -32,30 +32,49 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item>
-        <el-input
-          v-model="queryParams.name"
-          :suffix-icon="Search"
-          placeholder="搜索流程名称"
+      <el-form-item label="状态" class="def-el-form-item">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择状态"
           clearable
-          class="def-el-input"
-        />
+        >
+          <el-option :key="1" label="未启动" :value="1" />
+          <el-option :key="2" label="已启动" :value="2" />
+          <el-option :key="4" label="已完成" :value="4" />
+        </el-select>
       </el-form-item>
     </el-form>
-    <el-button v-if="user.isSYS_MANAGE" type="primary" @click="createFlow()">创建流程</el-button>
+    <div class="bar-right">
+      <el-input
+        v-model.lazy="queryParams.name"
+        :suffix-icon="Search"
+        placeholder="搜索流程名称"
+        clearable
+        class="def-el-input"
+      />
+      <el-button
+        v-if="user.isSYS_MANAGE"
+        :icon="Plus"
+        plain
+        color="#0C419A"
+        @click="createFlow()"
+        >创建流程</el-button
+      >
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, ref, watch, computed, nextTick } from 'vue';
 import type { FormInstance } from 'element-plus';
-import { Search } from '@element-plus/icons-vue';
+import { Search, Plus } from '@element-plus/icons-vue';
 import EvenBus from '@/utils/eventbus';
 import { useUserStore } from '@/store/modules/user';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
+import { StatusEnum } from '../types';
 
 const workFlowStore = useWorkFlowStore();
-const user = useUserStore()
+const user = useUserStore();
 
 const proGroupOptions = computed(() => workFlowStore.userGroupList);
 
@@ -63,7 +82,8 @@ const ruleFormRef = ref<FormInstance>();
 const queryParams = reactive({
   style: '',
   techGroup: '',
-  name: ''
+  name: '',
+  status: ''
 });
 
 const modelOptions = computed(() => workFlowStore.styleList);
@@ -72,27 +92,20 @@ const modelOptions = computed(() => workFlowStore.styleList);
  * 创建流程
  */
 const createFlow = async () => {
-  EvenBus.$emit('openCreateFlowDialog', 'create');
+  EvenBus.$emit('openCreateFlowDialog', { mode: 'create' });
 };
 
-watch(
-  queryParams,
-  newValue => {
-    nextTick(() => {
-      const style = newValue.style || null;
-      const techGroup = newValue.techGroup || null;
-      const name = newValue.name || null;
-      EvenBus.$emit('queryTable', {
-        style,
-        techGroup,
-        name
-      });
-    });
-  },
-  {
-    immediate: true
-  }
-);
+watch(queryParams, newValue => {
+  nextTick(() => {
+    const params = {
+      style: newValue.style || null,
+      techGroup: newValue.techGroup || null,
+      name: newValue.name || null,
+      status: newValue.status || null
+    };
+    EvenBus.$emit('queryTable', params);
+  });
+});
 </script>
 
 <style lang="scss" scoped>
@@ -106,6 +119,7 @@ watch(
   box-shadow: 2px 2px 4px #ccc;
   .title {
     margin-right: 10px;
+    font-weight: 700;
   }
   .def-el-input.el-input {
     :deep(.el-input__wrapper) {
@@ -134,6 +148,14 @@ watch(
       line-height: 5px;
       background-color: #fff;
       padding: 0 10px;
+    }
+  }
+  .bar-right {
+    display: flex;
+    align-items: center;
+    .el-input {
+      width: 240px;
+      margin-right: 32px;
     }
   }
 }

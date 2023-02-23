@@ -5,7 +5,10 @@
   >
     <div v-for="(item, index) in steps" :key="index" class="step-item">
       <div :class="{ active: index + 1 === currentStep }">
-        <span class="step-index">{{ index + 1 }}</span>
+        <span class="step-index" v-if="index + 1 >= currentStep">{{
+          index + 1
+        }}</span>
+        <el-icon v-else><CircleCheck /></el-icon>
         <span class="title">{{ item }}</span>
       </div>
       <img
@@ -24,6 +27,7 @@ import step_start from '@/assets/background/step_start.png';
 import step from '@/assets/background/step.png';
 import step_end from '@/assets/background/step_end.png';
 import { NodeOperateTypeEnum, StatusEnum } from '../types';
+import { CircleCheck } from '@element-plus/icons-vue';
 
 const props = defineProps({
   nodeDetails: { required: true, type: Object }
@@ -90,6 +94,10 @@ const steps = ['未启动', '已启动', '审核中', '已完成'];
       max-width: none;
       width: 168px;
       left: -17px;
+    }
+    .el-icon {
+      font-size: 20px;
+      margin-right: 8px;
     }
   }
 }

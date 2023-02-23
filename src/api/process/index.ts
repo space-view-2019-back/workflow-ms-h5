@@ -4,7 +4,8 @@ import {
   BasicModel,
   saveOrUpdate,
   QueryParams,
-  SaveOrUpdateResult
+  SaveOrUpdateResult,
+  CopyProcess
 } from './types';
 
 /**
@@ -30,7 +31,7 @@ export function getListPageApi(data: QueryParams): Promise<BasicModel<any>> {
   return request({
     url: '/process/getListPage',
     method: 'post',
-    data: { ...data, current: 1, size: 1000 },
+    data: { ...data, current: 1, size: 5000 },
     headers: {
       'content-type': 'application/json;charset=UTF-8'
     }
@@ -47,6 +48,22 @@ export function removeProcessApi(id: string): Promise<BasicModel<any>> {
     data: qs.stringify({ processId: id }, { arrayFormat: 'brackets' }),
     headers: {
       'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 复制流程
+ */
+export function copyProcess(
+  data: Partial<CopyProcess>
+): Promise<BasicModel<SaveOrUpdateResult>> {
+  return request({
+    url: '/process/copy',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
     }
   });
 }

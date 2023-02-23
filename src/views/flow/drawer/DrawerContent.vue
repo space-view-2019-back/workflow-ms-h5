@@ -918,13 +918,13 @@ watch(
       display: block;
       .node-attribute-content {
         position: relative;
-        left: -40px;
-        width: 560px;
-        height: 560px;
+        left: -20px;
+        width: 510px;
+        height: 510px;
         border: 1px dashed #7b61ff;
         border-radius: 10px;
-        min-width: 560px;
-        min-height: 560px;
+        min-width: 510px;
+        min-height: 510px;
         margin: 0 auto;
         .square-inner {
           position: absolute;

@@ -16,7 +16,7 @@ export interface saveOrUpdate {
   id?: string;
   name: string;
   startTime: string;
-  style: string;
+  style: string | Array<string>;
   techGroup: string;
   starDesc: string;
   squareDesc: string;
@@ -42,4 +42,9 @@ export interface QueryParams {
   style: string | null;
   techGroup: string | null;
   name: string | null;
+  status: string | null;
+}
+
+export interface CopyProcess extends SaveOrUpdateResult {
+  sourceId: string;
 }

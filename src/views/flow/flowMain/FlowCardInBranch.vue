@@ -276,13 +276,12 @@ function addBranchOrCard(type: 1 | 2 | 3) {
   right: 2px;
   top: 2px;
   font-size: 14px;
-  color: #ccc;
+  color: #aaa;
 }
 .larkflow-card-content {
   display: flex;
   flex-direction: column;
   justify-content: space-around;
-  color: #fff;
   width: 100%;
   height: 100%;
   border-radius: 5px;
@@ -420,21 +419,27 @@ function addBranchOrCard(type: 1 | 2 | 3) {
   }
 }
 .un_start {
-  background-color: #808080 !important;
+  color: #333;
+  background-color: #ccc !important;
 }
 .start {
-  background-color: #68a7ff !important;
+  color: #333;
+  background-color: #fff !important;
 }
 .apply {
-  background-color: #6b823b !important;
+  color: #333;
+  background-color: #b0e2be !important;
 }
 .complete {
-  background-color: #63ba86 !important;
+  color: #fff;
+  background-color: #006755 !important;
 }
 .delay {
+  color: #333;
   background-color: #ff8d1a !important;
 }
 .reject {
+  color: #fff;
   background-color: #d43030 !important;
 }
 </style>

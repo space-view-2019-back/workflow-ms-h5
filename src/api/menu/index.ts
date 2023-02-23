@@ -19,12 +19,12 @@ export function listConstantRoutes() {
       {
         path: '/system',
         component: 'Layout',
-        redirect: '/system/menu',
+        redirect: '/system/flow',
         meta: {
           title: '系统管理',
           icon: 'system',
           hidden: false,
-          alwaysShow: true,
+          alwaysShow: false,
           roles: ['sys_manage'],
           keepAlive: true
         },
@@ -35,7 +35,7 @@ export function listConstantRoutes() {
             name: 'flow',
             meta: {
               title: '流程管理',
-              icon: 'menu',
+              icon: 'system',
               hidden: false,
               alwaysShow: false,
               roles: ['sys_manage'],

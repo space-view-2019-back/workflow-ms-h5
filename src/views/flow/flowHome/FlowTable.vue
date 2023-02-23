@@ -1,5 +1,10 @@
 <template>
-  <el-table :data="tableData" style="width: 100%" v-loading="tableLoading">
+  <el-table
+    :data="tableData"
+    stripe
+    style="width: 100%"
+    v-loading="tableLoading"
+  >
     <el-table-column
       type="index"
       label="序号"
@@ -24,7 +29,7 @@
     <el-table-column
       prop="name"
       label="流程名称"
-      width="400"
+      min-width="200"
       header-align="center"
       align="center"
     />
@@ -42,6 +47,16 @@
       header-align="center"
       align="center"
     />
+    <el-table-column
+      label="状态"
+      min-width="90"
+      header-align="center"
+      align="center"
+    >
+      <template #default="{ row }">
+        {{ getStatus(row.status) }}
+      </template>
+    </el-table-column>
     <el-table-column
       label="创建流程人"
       min-width="120"
@@ -70,18 +85,26 @@
     >
       <template #default="{ row }">
         <el-button
-          type="primary"
           link
           size="small"
+          style="color: #0c419a"
+          @click="copyFlow(row)"
+          :loading="row.handleLoading"
+          >复制
+        </el-button>
+        <el-button
+          link
+          size="small"
+          style="color: #0c419a"
           @click="handleFlow(row)"
           :loading="row.handleLoading"
           >查看
         </el-button>
         <el-button
           v-if="user.isSYS_MANAGE"
-          type="primary"
           link
           size="small"
+          style="color: #0c419a"
           @click="handleEdit(row)"
           >编辑
         </el-button>
@@ -118,18 +141,9 @@ import { User } from '@/api/auth/types';
 import { ElMessage } from 'element-plus';
 import { getNodeListApi } from '@/api/node';
 import { useUserStore } from '@/store/modules/user';
-
-interface WorkFlow {
-  id: number;
-  style: string;
-  techGroup: string;
-  name: string;
-  startTime: string;
-  endTime: string;
-  person: string;
-  defaultPerson: string;
-}
-
+import { StatusEnum } from '../types';
+import { useMaps } from '../hooks/index';
+import { cloneDeep } from 'lodash-es';
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
 
@@ -166,6 +180,14 @@ const getCreateUser = computed(() => (createUserId: string) => {
 });
 
 /**
+ * 获取状态描述
+ */
+const { statusLabelMaps } = useMaps();
+const getStatus = computed(() => (status: StatusEnum) => {
+  return statusLabelMaps[status];
+});
+
+/**
  * 获取默认审核人
  */
 const getDefApplyUser = computed(() => (defApplyUserId: string) => {
@@ -180,7 +202,8 @@ const tableLoading = ref(false);
 const queryParams = ref<QueryParams>({
   style: null,
   techGroup: null,
-  name: null
+  name: null,
+  status: null
 });
 const tableData = ref<SaveOrUpdateResult[]>([]);
 const updateTable = async (params: QueryParams | null) => {
@@ -192,7 +215,12 @@ const updateTable = async (params: QueryParams | null) => {
   }
   tableLoading.value = false;
 };
-
+/**
+ * 复制流程
+ */
+const copyFlow = (row: SaveOrUpdateResult) => {
+  EvenBus.$emit('openCreateFlowDialog', { row: cloneDeep(row), mode: 'copy' });
+};
 /**
  * 查看流程
  */
@@ -214,7 +242,7 @@ const handleFlow = async (row: SaveOrUpdateResult) => {
  * 编辑流程
  */
 const handleEdit = (row: SaveOrUpdateResult) => {
-  EvenBus.$emit('openCreateFlowDialog', row);
+  EvenBus.$emit('openCreateFlowDialog', { row, mode: 'modify' });
 };
 
 const handleDelete = async (row: SaveOrUpdateResult) => {
