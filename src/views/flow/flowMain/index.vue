@@ -366,6 +366,7 @@ onUnmounted(() => {
 
 <style lang="scss">
 .flow-container {
+  height: 100%;
   /* 重置和保存 */
   .flow-btns {
     position: fixed;
@@ -373,8 +374,12 @@ onUnmounted(() => {
     z-index: 999;
   }
   .root-node-wrap {
+    min-width: 10000px;
+    min-height: 6000px;
     display: flex;
-    padding-top: 30px;
+    align-items: center;
+    justify-content: center;
+    // height: 100%;
     .flow-editor-node {
       margin: 0 auto;
 
@@ -388,7 +393,7 @@ onUnmounted(() => {
         flex-direction: column;
         align-items: center;
         padding: 0 20px;
-        min-height: 100%;
+        // min-height: 100%;
       }
 
       .nodes {

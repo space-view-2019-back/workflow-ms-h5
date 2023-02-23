@@ -4,7 +4,7 @@
     <FlowHome v-if="isFlowHome" />
 
     <!-- 流程图页：分支结构 -->
-    <div class="flow-main" v-if="!isFlowHome">
+    <div v-dragscroll class="flow-main" v-if="!isFlowHome">
       <FlowMain />
       <FlowDrawer />
     </div>
@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import FlowHome from './flowHome/index.vue';
 import FlowMain from './flowMain/index.vue';
 import FlowDrawer from './drawer/index.vue';
@@ -46,6 +46,26 @@ const getUnWageList = async () => {
 };
 
 /**
+ * 初始化滚动
+ */
+const initScroll = () => {
+  nextTick(() => {
+    const flowMain = document.getElementsByClassName('flow-main')[0];
+    const rootNodeWrap = document.getElementsByClassName('root-node-wrap')[0];
+    const flowEditorNode =
+      document.getElementsByClassName('flow-editor-node')[0];
+    let rootWidth = rootNodeWrap.clientWidth;
+    let rootHeight = rootNodeWrap.clientHeight;
+    let flowWidth = flowEditorNode.clientWidth;
+    let flowHeight = flowEditorNode.clientHeight;
+    if (rootWidth && rootHeight && flowWidth && flowHeight) {
+      let scrollX = rootWidth / 2 - flowMain.clientWidth / 2;
+      let scrollY = (rootHeight - flowHeight) / 2 - flowMain.clientHeight * 0.1;
+      flowMain.scrollTo(scrollX, scrollY);
+    }
+  });
+};
+/**
  * 获取可选列表
  */
 const { getOptions, getDutyUser, getApproverList } = useOptions();
@@ -53,6 +73,7 @@ onMounted(async () => {
   EvenBus.$on('goWorkFlow', (config: SaveOrUpdateResult) => {
     isFlowHome.value = false;
     workFlowStore.setDefaultConfig(config);
+    initScroll();
   });
   getUnWageList();
   getOptions('USER_GROUP_LIST');
@@ -77,12 +98,13 @@ onUnmounted(() => {
     left: 20px;
   }
   .flow-main {
+    position: relative;
     padding: 12px;
     height: 100%;
     width: 100%;
     background-color: #f5f5f7;
-    overflow: scroll;
-    scroll-behavior: smooth;
+    overflow: auto;
+    // scroll-behavior: smooth;
     &::-webkit-scrollbar {
       width: 10px;
       height: 10px;

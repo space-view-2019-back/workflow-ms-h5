@@ -1,2 +1,2 @@
 export { hasPerm, hasRole } from './permission';
-export { deBounce } from './utils';
+export { deBounce, dragscroll } from './utils';

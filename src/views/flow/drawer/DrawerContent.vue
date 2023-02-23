@@ -153,7 +153,7 @@
             </div>
             <div class="item">
               <div>实际工期</div>
-              <div>{{ actualDuration || '-' }}</div>
+              <div>{{ actualDuration }}</div>
             </div>
             <div class="item">
               <div>实际结束时间</div>

@@ -79,22 +79,19 @@
     </el-table-column>
     <el-table-column
       label="操作"
-      min-width="140"
+      min-width="160"
       header-align="center"
       align="center"
     >
       <template #default="{ row }">
         <el-button
           link
-          size="small"
           style="color: #0c419a"
           @click="copyFlow(row)"
-          :loading="row.handleLoading"
           >复制
         </el-button>
         <el-button
           link
-          size="small"
           style="color: #0c419a"
           @click="handleFlow(row)"
           :loading="row.handleLoading"
@@ -103,7 +100,6 @@
         <el-button
           v-if="user.isSYS_MANAGE"
           link
-          size="small"
           style="color: #0c419a"
           @click="handleEdit(row)"
           >编辑
@@ -115,7 +111,6 @@
         >
           <template #reference>
             <el-button
-              size="small"
               link
               style="color: #a60202"
               plain
