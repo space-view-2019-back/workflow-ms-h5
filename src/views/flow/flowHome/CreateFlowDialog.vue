@@ -267,7 +267,7 @@ onMounted(() => {
       form.value = { ...value.row };
     } else if (value.mode === 'copy') {
       mode.value = 'copy';
-      value.row!.style = [value.row!.style as string];
+      value.row!.style = [];
       form.value = { ...value.row };
     }
     dialogFormVisible.value = true;
