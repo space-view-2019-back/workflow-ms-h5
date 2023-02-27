@@ -4,6 +4,8 @@
     direction="rtl"
     :show-close="false"
     modal-class="flow-main-el-drawer"
+    @open="openDrawer"
+    @close="closeDrawer"
   >
     <template #header>
       <HeaderSteps :nodeDetails="nodeDetails" />
@@ -24,17 +26,34 @@ import { onMounted, ref, onUnmounted } from 'vue';
 import DrawerContent from './DrawerContent.vue';
 import HeaderSteps from './HeaderSteps.vue';
 import EvenBus from '@/utils/eventbus';
+import { useWorkFlowStore } from '@/store/modules/workFlow';
+
+const workFlowStore = useWorkFlowStore();
 
 const drawerVisible = ref(false);
 
 const nodeDetails = ref({});
 
+const openDrawer = () => {
+  workFlowStore.setDrawerOpen(true);
+};
+const closeDrawer = () => {
+  workFlowStore.setDrawerOpen(false);
+};
+
 onMounted(() => {
   EvenBus.$on('showDrawer', (data: any) => {
     nodeDetails.value = data;
     drawerVisible.value = true;
+    const flowMain = document.getElementsByClassName('flow-main')[0];
+    // let copyEl = cloneDeep((flowMain as HTMLElement).onmousedown)
+    (flowMain as HTMLElement).style['cursor'] = 'default';
+    // document.onmousemove = null;
+    // document.onmouseup = null;
+    // document.body.style['cursor'] = 'default';
   });
 });
+
 onUnmounted(() => {
   EvenBus.$off('showDrawer');
 });

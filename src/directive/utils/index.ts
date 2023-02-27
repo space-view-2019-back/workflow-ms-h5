@@ -1,4 +1,5 @@
 import { Directive, DirectiveBinding } from 'vue';
+import { useWorkFlowStore } from '@/store/modules/workFlow';
 
 /**
  * 按钮防抖
@@ -15,11 +16,14 @@ export const deBounce: Directive = {
 };
 
 /**
- * 按钮防抖
+ * 流程图拖拽
  */
 export const dragscroll: Directive = {
   mounted(el: HTMLElement) {
-    el.onmousedown = function (ev) {
+    el.onmousedown = function (ev: MouseEvent) {
+      const workFlowStore = useWorkFlowStore();
+      // 抽屉打开时，不启用拖拽
+      if (workFlowStore.isDrawerOpen) return;
       const disX = ev.clientX;
       const disY = ev.clientY;
       const originalScrollLeft = el.scrollLeft;
