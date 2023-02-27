@@ -356,6 +356,7 @@ onMounted(() => {
   });
 });
 onUnmounted(() => {
+  document.body.style['cursor'] = 'default';
   EvenBus.$off('addSiblingBranch');
   EvenBus.$off('addBranch');
   EvenBus.$off('delBranch');
