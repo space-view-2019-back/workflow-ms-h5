@@ -13,11 +13,6 @@
     <template #default>
       <DrawerContent :nodeDetails="nodeDetails" />
     </template>
-    <!-- <template #footer>
-      <div style="flex: auto">
-        <el-button type="primary">启动节点</el-button>
-      </div>
-    </template> -->
   </el-drawer>
 </template>
 
@@ -46,11 +41,7 @@ onMounted(() => {
     nodeDetails.value = data;
     drawerVisible.value = true;
     const flowMain = document.getElementsByClassName('flow-main')[0];
-    // let copyEl = cloneDeep((flowMain as HTMLElement).onmousedown)
     (flowMain as HTMLElement).style['cursor'] = 'default';
-    // document.onmousemove = null;
-    // document.onmouseup = null;
-    // document.body.style['cursor'] = 'default';
   });
 });
 

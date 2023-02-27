@@ -25,7 +25,7 @@ const logo = ref<string>(
       to="/"
     >
       <img v-if="settingsStore.sidebarLogo" :src="logo" class="w-7 h-7" />
-      <h1 v-else>千星世界</h1>
+      <h1 v-else>千星视界</h1>
     </router-link>
 
     <router-link
