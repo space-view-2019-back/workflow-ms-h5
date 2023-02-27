@@ -6,7 +6,7 @@
       show-header-overflow
       ref="xTable"
       :height="tableHeight"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
+      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 80 }"
       :column-config="{ resizable: true }"
       :export-config="{}"
       :loading="tableLoading"
@@ -231,7 +231,8 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  height: 60px;
+  align-items: center;
+  height: 80px;
   overflow-y: auto;
 }
 </style>
