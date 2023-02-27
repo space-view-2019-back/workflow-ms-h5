@@ -151,6 +151,7 @@ const size = ref(10);
 const handleSizeChange = (pageSize: number) => {
   size.value = pageSize;
   queryData.value.size = size;
+  localStorage.setItem('userListSize', `${pageSize}`)
   getData(queryData.value);
 };
 const handleCurrentChange = (pageCurrent: number) => {
