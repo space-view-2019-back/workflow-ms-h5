@@ -1,5 +1,8 @@
 <template>
   <div class="login-container">
+    <div class="login-header">
+      <img :src="logo" alt="" />
+    </div>
     <el-form
       ref="loginFormRef"
       :model="loginData"
@@ -8,15 +11,10 @@
       auto-complete="on"
       label-position="left"
     >
-      <div class="title-container">
-        <h3 class="title">千星视界</h3>
-      </div>
-
+      <div class="label">手机号</div>
       <el-form-item prop="mobile">
-        <span class="svg-container">
-          <el-icon><Iphone /></el-icon>
-        </span>
         <el-input
+          :prefix-icon="Iphone"
           ref="username"
           v-model="loginData.mobile"
           placeholder="手机号"
@@ -24,16 +22,18 @@
           type="text"
           tabindex="1"
           auto-complete="on"
+          @keyup.enter="getVerificationCode"
           clearable
         />
       </el-form-item>
-
+      <div class="label">验证码</div>
       <el-form-item prop="smsCode" class="form-item-code">
         <div class="form-item-code-input">
-          <span class="svg-container">
+          <!-- <span class="svg-container">
             <svg-icon icon-class="password" />
-          </span>
+          </span> -->
           <el-input
+            :prefix-icon="Lock"
             ref="username"
             v-model="loginData.smsCode"
             placeholder="验证码"
@@ -45,6 +45,7 @@
           />
         </div>
         <el-button
+          link
           size="large"
           :loading="smsCodeLoading"
           @click="getVerificationCode"
@@ -102,9 +103,9 @@
       </el-tooltip>
 
       <el-button
+        class="login-btn"
         size="default"
         :loading="loading"
-        type="primary"
         style="width: 100%; margin-bottom: 30px"
         @click.prevent="handleLogin"
         >登 录
@@ -120,7 +121,7 @@ import { reactive, ref, toRefs, watch, nextTick } from 'vue';
 import { ElForm, ElInput, ElMessage } from 'element-plus';
 import router from '@/router';
 import SvgIcon from '@/components/SvgIcon/index.vue';
-import { Iphone } from '@element-plus/icons-vue';
+import { Iphone, Lock } from '@element-plus/icons-vue';
 
 // 状态管理依赖
 import { useUserStore } from '@/store/modules/user';
@@ -129,6 +130,9 @@ import { useUserStore } from '@/store/modules/user';
 import { useRoute } from 'vue-router';
 import { sendSmsCodeApi } from '@/api/auth';
 
+const logo = ref<string>(
+  new URL(`@/assets/qxsj_white.png`, import.meta.url).href
+);
 const userStore = useUserStore();
 const route = useRoute();
 
@@ -240,16 +244,6 @@ function handleLogin() {
         .catch(() => {
           state.loading = false;
         });
-
-      // userStore
-      //   .login(state.loginData)
-      //   .then(() => {
-      //     router.push({ path: state.redirect || '/', query: state.otherQuery });
-      //     state.loading = false;
-      //   })
-      //   .catch(() => {
-      //     state.loading = false;
-      //   });
     } else {
       return false;
     }
@@ -280,157 +274,89 @@ function getOtherQuery(query: any) {
 }
 </script>
 
-<style lang="scss">
-$bg: #283443;
-$light_gray: #fff;
-$cursor: #fff;
-
-/* reset element-ui css */
+<style lang="scss" scoped>
+$bg: #07275c;
+$dark_gray: #889aa4;
+$light_gray: #eee;
 .login-container {
-  .title-container {
-    position: relative;
-
-    .title {
-      font-size: 26px;
-      color: $light_gray;
-      margin: 0px auto 40px auto;
-      text-align: center;
-      font-weight: bold;
-    }
-
-    .set-language {
-      color: #fff;
-      position: absolute;
-      top: 3px;
-      font-size: 18px;
-      right: 0px;
-      cursor: pointer;
-    }
-  }
-
   .el-input {
     display: inline-block;
-    height: 36px;
     width: 85%;
-    .el-input__wrapper {
+    :deep(.el-input__wrapper) {
       padding: 0;
       background: transparent;
       box-shadow: none;
-      .el-input__inner {
-        background: transparent;
-        border: 0px;
-        -webkit-appearance: none;
-        border-radius: 0px;
-        color: $light_gray;
-        height: 36px;
-        caret-color: $cursor;
-
-        &:-webkit-autofill {
-          box-shadow: 0 0 0px 1000px $bg inset !important;
-          -webkit-text-fill-color: $cursor !important;
-        }
-      }
     }
-  }
-
-  .el-input__inner {
-    &:hover {
-      border-color: var(--el-input-hover-border, var(--el-border-color-hover));
-      box-shadow: none;
-    }
-
-    box-shadow: none;
-  }
-
-  .el-form-item {
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 5px;
-    color: #454545;
-  }
-
-  .copyright {
-    width: 100%;
-    position: absolute;
-    bottom: 0;
-    font-size: 12px;
-    text-align: center;
-    color: #cccccc;
   }
 }
-</style>
-
-<style lang="scss" scoped>
-$bg: #2d3a4b;
-$dark_gray: #889aa4;
-$light_gray: #eee;
-
 .login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: 100%;
   width: 100%;
   background-color: $bg;
   overflow: hidden;
-
+  .login-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 158px;
+    width: 600px;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #fff;
+    margin-bottom: 3%;
+    img {
+      height: 120px;
+    }
+    .login-header-right {
+      flex: 1;
+      height: 100%;
+      background-color: #ddd;
+    }
+  }
   .login-form {
     position: relative;
     width: 520px;
     max-width: 100%;
-    padding: 160px 35px 0;
-    margin: 0 auto;
     overflow: hidden;
+    .label {
+      font-size: 14px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
     :deep(.el-input__wrapper) {
       width: 100% !important;
+      padding-left: 10px;
+    }
+    .el-form-item {
+      height: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #fff;
+      border-radius: 5px;
+      .el-input__inner {
+        color: #333 !important;
+      }
     }
     .form-item-code {
       border: none;
-      background: none;
-      border-radius: 0;
-      color: transparent;
+      background: #fff;
+      border-radius: 5px;
+
       .form-item-code-input {
+        height: 100%;
         flex: 1;
         display: flex;
         align-items: center;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(0, 0, 0, 0.1);
-        border-radius: 5px;
-        color: #454545;
-        .svg-container {
-          line-height: 30px !important;
-          .svg-icon {
-            width: 14px !important;
-            height: 14px !important;
-          }
-        }
       }
 
       .el-button {
-        background: #283443;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        margin-left: 10px;
-        color: #a8abb2;
-        height: 44px;
+        color: #7c7c8a;
+        height: 34px;
+        margin-right: 12px;
       }
-    }
-  }
-
-  .svg-container {
-    padding: 5px 10px;
-    color: $dark_gray;
-    vertical-align: middle;
-    width: 30px;
-    display: inline-block;
-    background: none;
-  }
-
-  .title-container {
-    position: relative;
-
-    .title {
-      font-size: 26px;
-      color: $light_gray;
-      margin: 0px auto 40px auto;
-      text-align: center;
-      font-weight: bold;
     }
   }
 
@@ -455,17 +381,11 @@ $light_gray: #eee;
       vertical-align: middle;
     }
   }
-}
-
-.thirdparty-button {
-  position: absolute;
-  right: 40px;
-  bottom: 6px;
-}
-
-@media only screen and (max-width: 470px) {
-  .thirdparty-button {
-    display: none;
+  .login-btn {
+    margin-top: 6%;
+    font-size: 16px;
+    font-weight: 600;
+    color: #07275c;
   }
 }
 </style>
