@@ -84,10 +84,7 @@
       align="center"
     >
       <template #default="{ row }">
-        <el-button
-          link
-          style="color: #0c419a"
-          @click="copyFlow(row)"
+        <el-button link style="color: #0c419a" @click="copyFlow(row)"
           >复制
         </el-button>
         <el-button
@@ -146,19 +143,25 @@ const user = useUserStore();
  * 所有用户信息
  */
 const { getAllUser } = useOptions();
-const allUser = ref<User[]>([]);
+const userIdInfoMaps = ref({});
 
 onMounted(async () => {
   EvenBus.$on('queryTable', async (params: QueryParams | null) => {
-    if (!allUser.value.length) {
+    if (!Object.keys(userIdInfoMaps.value).length) {
       const users = await getAllUser();
-      allUser.value = users || [];
+      users?.forEach((user: User) => {
+        userIdInfoMaps.value[user.id] = user;
+      });
+      workFlowStore.setUserIdInfoMaps(userIdInfoMaps.value);
     }
     await updateTable(params || queryParams.value);
   });
-  if (!allUser.value.length) {
+  if (!Object.keys(userIdInfoMaps.value).length) {
     const users = await getAllUser();
-    allUser.value = users || [];
+    users?.forEach((user: User) => {
+      userIdInfoMaps.value[user.id] = user;
+    });
+    workFlowStore.setUserIdInfoMaps(userIdInfoMaps.value);
   }
   await updateTable(queryParams.value);
 });
@@ -170,8 +173,7 @@ onUnmounted(() => {
  * 获取创建者名字
  */
 const getCreateUser = computed(() => (createUserId: string) => {
-  const user = allUser.value.find(user => user.id === createUserId);
-  return user?.nickname;
+  return userIdInfoMaps.value[createUserId]?.nickname;
 });
 
 /**
@@ -186,8 +188,7 @@ const getStatus = computed(() => (status: StatusEnum) => {
  * 获取默认审核人
  */
 const getDefApplyUser = computed(() => (defApplyUserId: string) => {
-  const applyUser = allUser.value.find(user => user.id === defApplyUserId);
-  return applyUser?.nickname;
+  return userIdInfoMaps.value[defApplyUserId]?.nickname;
 });
 
 /**

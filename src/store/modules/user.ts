@@ -141,7 +141,7 @@ export const useUserStore = defineStore('user', () => {
     status.value = 0;
     techGroup.value = '';
     username.value = '';
-    isSYS_MANAGE.value = false
+    isSYS_MANAGE.value = false;
   }
 
   return {

@@ -101,3 +101,17 @@ export function getNodeLogsApi(
     }
   });
 }
+
+/**
+ * 获取节点更新时间
+ */
+export function getNodeUpdateTime(id: string): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/getDetail',
+    method: 'post',
+    data: qs.stringify({ processNodeId: id }, { arrayFormat: 'brackets' }),
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    }
+  });
+}

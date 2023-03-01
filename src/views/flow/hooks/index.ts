@@ -1,7 +1,13 @@
 import { getSnowFlakeId } from '@/utils/idUtils';
-import { NodeTypeEnum, GroupTypeEnum, StatusEnum } from '../types';
+import {
+  NodeTypeEnum,
+  GroupTypeEnum,
+  StatusEnum,
+  TechGroupTypeEnum
+} from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useNodeUtil } from '../hooks/useNode';
+import { cloneDeep } from 'lodash';
 
 const workFlowStore = useWorkFlowStore();
 const { getCardAndBranchByCardId } = useNodeUtil();
@@ -230,15 +236,16 @@ export const createCard = (nodeType?: NodeTypeEnum): any => {
     scheduledLastEndTime: '',
     actualStartTime: '',
     actualEndTime: '',
-    children: []
+    children: [],
+    techGroupType: TechGroupTypeEnum.SQUARE
   };
 };
 
 /**
  * 创建group
  */
-export const createGroup = () => {
-  const newIns = createCard();
+export const createGroup = (card?: any) => {
+  const newIns = card || createCard();
   const newGroup: any = {
     groupType: GroupTypeEnum.GROUP,
     nodeStatus: 1, // 只有两种状态，1 和 4
@@ -281,6 +288,41 @@ export const createBranch = () => {
   /* 创建两个group */
   for (let i = 0; i < 2; i++) {
     const newGroup = createGroup();
+    newGroup.parentId = newBranch.fakeId;
+    newBranch.children.push(newGroup);
+  }
+  return newBranch;
+};
+
+/**
+ * 根据已存在card创建分支
+ */
+export const createBranchByCard = (card: any) => {
+  const newBranch: any = {
+    groupType: GroupTypeEnum.BRANCH,
+    nodeStatus: 1, // 只有两种状态，1 和 4
+    nodeType: 1,
+    processId: workFlowStore.defaultConfig?.id,
+    id: '',
+    fakeId: getSnowFlakeId(),
+    parentId: '',
+    workDuration: 0,
+    scheduledStartTime: '',
+    scheduledEndTime: '',
+    scheduledLastStartTime: '',
+    scheduledLastEndTime: '',
+    children: []
+  };
+  /* 创建两个group */
+  for (let i = 0; i < 2; i++) {
+    let newGroup;
+    if (i === 0) {
+      card = cloneDeep(card);
+      card.id = null;
+      newGroup = createGroup(card);
+    } else {
+      newGroup = createGroup();
+    }
     newGroup.parentId = newBranch.fakeId;
     newBranch.children.push(newGroup);
   }

@@ -8,6 +8,7 @@
         <el-select
           v-model="queryParams.style"
           placeholder="请选择型号"
+          filterable
           clearable
         >
           <el-option
@@ -22,6 +23,7 @@
         <el-select
           v-model="queryParams.techGroup"
           placeholder="请选择专业组"
+          filterable
           clearable
         >
           <el-option

@@ -23,11 +23,14 @@
             >
               <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
             </el-tooltip>
-            <el-icon class="star" v-if="processNameType === 'star'"
-              ><StarFilled
-            /></el-icon>
-            <div class="square" v-else-if="processNameType === 'square'"></div>
-            <div class="circle" v-else></div>
+            <el-icon class="star" v-if="data.techGroupType === 'star'">
+              <StarFilled />
+            </el-icon>
+            <div
+              class="triangle"
+              v-else-if="data.techGroupType === 'triangle'"
+            ></div>
+            <div class="square" v-else></div>
           </div>
           <div class="larkflow-card-content-row1">
             <span>{{ formatTime(data.scheduledStartTime) }}</span>
@@ -51,11 +54,14 @@
             >
               <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
             </el-tooltip>
-            <el-icon class="star" v-if="processNameType === 'star'"
-              ><StarFilled
-            /></el-icon>
-            <div class="square" v-else-if="processNameType === 'square'"></div>
-            <div class="circle" v-else></div>
+            <el-icon class="star" v-if="data.techGroupType === 'star'">
+              <StarFilled />
+            </el-icon>
+            <div
+              class="triangle"
+              v-else-if="data.techGroupType === 'triangle'"
+            ></div>
+            <div class="square" v-else></div>
           </div>
         </div>
       </div>
@@ -81,11 +87,14 @@
             >
               <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
             </el-tooltip>
-            <el-icon class="star" v-if="processNameType === 'star'">
+            <el-icon class="star" v-if="data.techGroupType === 'star'">
               <StarFilled />
             </el-icon>
-            <div class="square" v-else-if="processNameType === 'square'"></div>
-            <div class="circle" v-else></div>
+            <div
+              class="triangle"
+              v-else-if="data.techGroupType === 'triangle'"
+            ></div>
+            <div class="square" v-else></div>
           </div>
           <div class="larkflow-card-content-row1">
             <span>{{ formatTime(data.scheduledStartTime) }}</span>
@@ -109,7 +118,7 @@
             >
               <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
             </el-tooltip>
-            <div class="circle"></div>
+            <div class="triangle"></div>
           </div>
         </div>
       </div>
@@ -161,7 +170,7 @@ import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
 import dateUtil from '@/utils/dateUtil';
-import { NodeOperateTypeEnum, StatusEnum } from '../types';
+import { NodeOperateTypeEnum, NodeTypeEnum, StatusEnum } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useUserStore } from '@/store/modules/user';
 
@@ -173,10 +182,6 @@ const props = defineProps({
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
-const defaultConfig = computed(() => workFlowStore.defaultConfig);
-
-const processNameType = ref('square');
-
 /**
  * 获取缩写名称
  */
@@ -225,18 +230,6 @@ const getClass = computed(() => (nodeStatus: StatusEnum) => {
       return 'reject';
     default:
       break;
-  }
-});
-// 判断模板责任专业组
-watchEffect(() => {
-  if (props.data.nodeType === 'quality') {
-    processNameType.value = 'triangle';
-  } else if (
-    props.data?.dutyUser?.techGroup === defaultConfig.value!.techGroup
-  ) {
-    processNameType.value = 'star';
-  } else {
-    processNameType.value = 'square';
   }
 });
 
@@ -320,7 +313,7 @@ function addBranchOrCard(type: 1 | 2 | 3) {
     height: 12px;
     background-color: #000;
   }
-  .circle {
+  .triangle {
     position: relative;
     bottom: 4px;
     width: 0;

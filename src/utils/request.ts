@@ -40,8 +40,15 @@ service.interceptors.response.use(
       if (response.data instanceof ArrayBuffer) {
         return response;
       }
-
-      if (code === '90003') {
+      if (code === '20011') {
+        ElMessage({
+          message: msg || 'token失效',
+          type: 'error'
+        });
+        localStorage.clear();
+        window.location.href = '/login';
+        return;
+      } else if (code === '90003') {
         // 如果是节点延迟或拒绝
         return response.data;
       } else {

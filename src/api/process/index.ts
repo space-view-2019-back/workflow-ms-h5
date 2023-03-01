@@ -5,7 +5,8 @@ import {
   saveOrUpdate,
   QueryParams,
   SaveOrUpdateResult,
-  CopyProcess
+  CopyProcess,
+  RemoveBranch
 } from './types';
 
 /**
@@ -60,6 +61,36 @@ export function copyProcess(
 ): Promise<BasicModel<SaveOrUpdateResult>> {
   return request({
     url: '/process/copy',
+    method: 'post',
+    data,
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 根据ID获取流程
+ */
+export function getProcessById(
+  processId: string
+): Promise<BasicModel<SaveOrUpdateResult>> {
+  return request({
+    url: '/process/getProcessById',
+    method: 'post',
+    data: qs.stringify({ processId }, { arrayFormat: 'brackets' }),
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 删除分支
+ */
+export function removeBranch(data: RemoveBranch): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/removeBranch',
     method: 'post',
     data,
     headers: {

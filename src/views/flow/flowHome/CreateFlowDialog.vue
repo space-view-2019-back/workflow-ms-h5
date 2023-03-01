@@ -17,6 +17,7 @@
           v-model="form.style"
           placeholder="请选择型号"
           :multiple="mode === 'copy'"
+          filterable
         >
           <el-option
             v-for="item in modelOptions"
@@ -27,7 +28,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="专业组：" prop="techGroup">
-        <el-select v-model="form.techGroup" placeholder="请选择专业组">
+        <el-select
+          v-model="form.techGroup"
+          placeholder="请选择专业组"
+          filterable
+        >
           <el-option
             v-for="item in proGroupOptions"
             :key="item.value"
@@ -58,7 +63,11 @@
         <el-input v-model="form.triangleDesc" clearable />
       </el-form-item>
       <el-form-item label="默认审核人：" prop="defApplyUserId">
-        <el-select v-model="form.defApplyUserId" placeholder="请选择默认审核人">
+        <el-select
+          v-model="form.defApplyUserId"
+          placeholder="请选择默认审核人"
+          filterable
+        >
           <el-option
             v-for="item in approverList"
             :key="item.id"

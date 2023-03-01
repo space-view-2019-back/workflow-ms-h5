@@ -48,3 +48,8 @@ export interface QueryParams {
 export interface CopyProcess extends SaveOrUpdateResult {
   sourceId: string;
 }
+
+export interface RemoveBranch {
+  branchId: string;
+  saveCardIds: string[];
+}

@@ -58,17 +58,23 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import FlowEditorNode from './FlowEditorNode.vue';
-import { createCard, createGroup, createBranch } from '../hooks';
+import {
+  createCard,
+  createGroup,
+  createBranch,
+  createBranchByCard
+} from '../hooks';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { cloneDeep } from 'lodash';
 import { CirclePlus } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
-import { NodeOperateTypeEnum, NodeTypeEnum } from '../types';
+import { GroupTypeEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types';
 import { useNode, useNodeUtil } from '../hooks/useNode';
 import { useUserStore } from '@/store/modules/user';
 import { useProcess } from '../hooks/useProcess';
 import dateUtil from '@/utils/dateUtil';
+import { removeBranch } from '@/api/process';
 
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
@@ -77,7 +83,8 @@ const flowMainData = computed(() => workFlowStore.flowMainData);
 
 const { removeNodeById, saveNode, updateNodeList } = useNode();
 const { getBranchByCardParentId, computedBranchStatus } = useNodeUtil();
-const { updateFlowTime } = useProcess();
+const { updateFlowTime, updateBranchUpdateTime, updateAllNodeUpdateTime } =
+  useProcess();
 
 const getScheduledStartTime = computed(() => {
   let time = flowMainData.value[0]?.scheduledStartTime;
@@ -92,6 +99,7 @@ const getScheduledEndTime = computed(() => {
     return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm');
   }
 });
+
 /**
  * 添加分支(非根节点), 时间需要更新，节点状态选择默认
  */
@@ -100,7 +108,6 @@ async function addBranch(preNode: any) {
   newBranch.preNodeId = preNode.id;
   const { success, info } = await saveNode(newBranch);
   if (!success) return;
-  newBranch.id = info[newBranch.fakeId];
   updateParentIdAndPreNodeId(newBranch, info);
   for (let i = 0; i < flowMainData.value.length; i++) {
     const element = flowMainData.value[i];
@@ -112,9 +119,12 @@ async function addBranch(preNode: any) {
   let backupFlow = cloneDeep(flowMainData.value);
   workFlowStore.computedTime();
   try {
-    const res = await updateNodeList(newBranch);
-    if (res?.success) return;
-    workFlowStore.setFlowMainData(backupFlow);
+    const { success, info } = await updateNodeList(newBranch);
+    if (success) {
+      updateBranchUpdateTime(newBranch, info);
+    } else {
+      workFlowStore.setFlowMainData(backupFlow);
+    }
   } catch (error) {
     workFlowStore.setFlowMainData(backupFlow);
   }
@@ -139,8 +149,11 @@ async function addSiblingBranch(branch: any) {
   workFlowStore.computedTime();
   branch.preNodeId = null;
   const res = await updateNodeList(branch);
-  if (res?.success) return;
-  workFlowStore.setFlowMainData(backupTree);
+  if (success) {
+    updateBranchUpdateTime(branch, info);
+  } else {
+    workFlowStore.setFlowMainData(backupTree);
+  }
 }
 
 /**
@@ -151,16 +164,25 @@ async function delBranch(group: any) {
     let element = flowMainData.value[i];
     if (element.id && element.id === group.parentId) {
       if (element.children.length < 3) {
-        /* 如果当前分支只有2个group,则清除节点 */
-        const success = await removeNodeById(group.parentId);
+        /* 如果当前分支只有2个group,则将剩下的一个转成card */
+        const branchId = group.parentId;
+        const otherGroup = element.children.find((e: any) => e.id !== group.id);
+        const saveCardIds = otherGroup.children.map((card: any) => card.id);
+        const { success } = await removeBranch({ branchId, saveCardIds });
         if (success) {
           flowMainData.value.splice(i, 1);
-          // 为空时，不需要计算更新时间
-          if (!flowMainData.value.length) break;
+          const cards = [];
+          for (let m = 0; m < otherGroup.children.length; m++) {
+            const card = otherGroup.children[m];
+            card.parentId = null;
+            cards.push(card);
+          }
+          flowMainData.value.splice(i, 0, ...cards);
           const cloneFlowMainData = cloneDeep(flowMainData.value);
           workFlowStore.computedTime();
-          const res = await updateNodeList(flowMainData.value);
-          if (res?.success) {
+          const { success, info } = await updateNodeList(flowMainData.value);
+          if (success) {
+            updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
             break;
           } else {
             workFlowStore.setFlowMainData(cloneFlowMainData);
@@ -179,8 +201,11 @@ async function delBranch(group: any) {
               const cloneFlowMainData = cloneDeep(flowMainData.value);
               computedBranchStatus(element);
               workFlowStore.computedTime();
-              const res = await updateNodeList(flowMainData.value);
-              if (res?.success) {
+              const { success, info } = await updateNodeList(
+                flowMainData.value
+              );
+              if (success) {
+                updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
                 break;
               } else {
                 workFlowStore.setFlowMainData(cloneFlowMainData);
@@ -204,7 +229,8 @@ async function addCard(card: any) {
   const { success, info } = await saveNode(newCard);
   if (!success) return;
   const fakeId = newCard.fakeId;
-  newCard.id = info[fakeId];
+  newCard.id = info[fakeId].id;
+  newCard.updateTime = info[fakeId].updateTime;
   let tree = flowMainData.value;
   const backupTree = cloneDeep(tree);
   addCardAction(tree, card.propsData, newCard);
@@ -216,15 +242,21 @@ async function addCard(card: any) {
     );
     computedBranchStatus(branch);
     workFlowStore.computedTime();
-    const res = await updateNodeList(branch);
-    if (res?.success) return;
-    workFlowStore.setFlowMainData(backupTree);
+    const { success, info } = await updateNodeList(branch);
+    if (success) {
+      updateBranchUpdateTime(branch, info);
+    } else {
+      workFlowStore.setFlowMainData(backupTree);
+    }
   } else {
     // 分支外部添加card, 不需要更新状态，需要更新时间，只更新当前节点
     workFlowStore.computedTime();
-    const res = await updateNodeList(newCard);
-    if (res?.success) return;
-    workFlowStore.setFlowMainData(backupTree);
+    const { success, info } = await updateNodeList(newCard);
+    if (success && info[newCard.fakeId]) {
+      newCard.updateTime = info[newCard.fakeId].updateTime;
+    } else {
+      workFlowStore.setFlowMainData(backupTree);
+    }
   }
 }
 function addCardAction(tree: any[], item: any, newIns: any) {
@@ -258,7 +290,7 @@ async function delCard(currentCard: any) {
     );
     computedBranchStatus(tempBranch);
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData);
-    const { success } = await updateNodeList(tempFlowMainDate);
+    const { success, info } = await updateNodeList(tempFlowMainDate);
     if (success) {
       const branch = getBranchByCardParentId(
         flowMainData.value,
@@ -266,12 +298,14 @@ async function delCard(currentCard: any) {
       );
       computedBranchStatus(branch);
       updateFlowTime(flowMainData.value);
+      updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
     }
   } else {
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData);
-    const { success } = await updateNodeList(tempFlowMainDate);
+    const { success, info } = await updateNodeList(tempFlowMainDate);
     if (success) {
       updateFlowTime(flowMainData.value);
+      updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
     }
   }
 }
@@ -300,7 +334,6 @@ const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
     node = createBranch();
     const { success, info } = await saveNode(node);
     if (!success) return;
-    node.id = info[node.fakeId];
     updateParentIdAndPreNodeId(node, info);
     newFlowMainData.unshift(node);
   } else {
@@ -309,32 +342,84 @@ const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
     const { success, info } = await saveNode(node);
     if (!success) return;
     const fakeId = node.fakeId;
-    node.id = info[fakeId];
+    node.id = info[fakeId].id;
+    node.updateTime = info[fakeId].updateTime;
     newFlowMainData.unshift(node);
   }
-  node.preNodeId = null;
   workFlowStore.setFlowMainData(newFlowMainData);
   workFlowStore.computedTime();
-  const res = await updateNodeList(node);
-  if (res?.success) return;
-  workFlowStore.setFlowMainData(backupFlowMainData);
+  const { success, info } = await updateNodeList([node]);
+  if (success && node.groupType === GroupTypeEnum.BRANCH) {
+    updateBranchUpdateTime(node, info);
+  } else if (
+    success &&
+    node.groupType === GroupTypeEnum.CARD &&
+    info[node.fakeId]
+  ) {
+    node.updateTime = info[node.fakeId].updateTime;
+  } else if (!success) {
+    workFlowStore.setFlowMainData(backupFlowMainData);
+  }
 };
 
 /**
- * 新建分支之后，更新parentId和preNodeId
+ * 新建或添加分支之后，更新parentId和preNodeId
  */
 function updateParentIdAndPreNodeId(node: any, info: any) {
+  if (info[node.fakeId]) {
+    node.id = info[node.fakeId].id;
+    node.updateTime = info[node.fakeId].updateTime;
+  }
   for (let i = 0; i < node.children.length; i++) {
     const group = node.children[i];
-    info[group.fakeId] && (group.id = info[group.fakeId]);
+    if (info[group.fakeId]?.id) {
+      group.id = info[group.fakeId].id;
+      group.updateTime = info[group.fakeId].updateTime;
+    }
     group.parentId = node.id;
     i && (group.preNodeId = node.children[i - 1].id);
     for (let j = 0; j < group.children.length; j++) {
       const card = group.children[j];
-      info[card.fakeId] && (card.id = info[card.fakeId]);
+      if (info[card.fakeId]?.id) {
+        card.id = info[card.fakeId].id;
+        card.updateTime = info[card.fakeId].updateTime;
+      }
       card.parentId = group.id;
       j && (card.preNodeId = group.children[j - 1].id);
     }
+  }
+}
+
+/**
+ * card 转branch
+ */
+async function cardToBranch(card: any) {
+  let findIndex = flowMainData.value.findIndex(
+    (node: any) => node.id === card.id
+  );
+  const promise = await removeNodeById(card.id);
+  if (promise && !promise.success) return;
+  flowMainData.value.splice(findIndex, 1);
+  let newBranch = createBranchByCard(card);
+  if (findIndex > 0) {
+    const preNode = flowMainData.value[findIndex - 1];
+    newBranch.preNodeId = preNode.id;
+  }
+  const { success, info } = await saveNode(newBranch);
+  if (!success) return;
+  updateParentIdAndPreNodeId(newBranch, info);
+  flowMainData.value.splice(findIndex, 0, newBranch);
+  let backupFlow = cloneDeep(flowMainData.value);
+  workFlowStore.computedTime();
+  try {
+    const { success, info } = await updateNodeList(flowMainData.value);
+    if (success) {
+      updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
+    } else {
+      workFlowStore.setFlowMainData(backupFlow);
+    }
+  } catch (error) {
+    workFlowStore.setFlowMainData(backupFlow);
   }
 }
 
@@ -354,6 +439,9 @@ onMounted(() => {
   EvenBus.$on('delCard', (card: any) => {
     delCard(card);
   });
+  EvenBus.$on('cardToBranch', (card: any) => {
+    cardToBranch(card);
+  });
 });
 onUnmounted(() => {
   document.body.style['cursor'] = 'default';
@@ -362,6 +450,7 @@ onUnmounted(() => {
   EvenBus.$off('delBranch');
   EvenBus.$off('addCard');
   EvenBus.$off('delCard');
+  EvenBus.$off('cardToBranch');
 });
 </script>
 

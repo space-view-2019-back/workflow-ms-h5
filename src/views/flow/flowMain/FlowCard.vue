@@ -1,139 +1,158 @@
 <template>
   <div class="flow-editor-node approval">
-    <div class="flow-editor-node-container" @click="handleCard">
-      <!-- 技术工作节点，矩形 -->
-      <div
-        class="larkflow-steps-rectangle-card"
-        :class="getClass(data.nodeStatus)"
-        v-if="data.nodeType === NodeOperateTypeEnum.TECHNOLOGY"
-      >
-        <el-icon
-          class="filter-close"
-          @click.stop="delCard"
-          v-if="user.isSYS_MANAGE"
-          ><Close
-        /></el-icon>
-        <div class="larkflow-card-content" v-if="perspectiveMode">
-          <div class="title">
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              :content="data.name"
-              placement="top-start"
-            >
-              <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
-            </el-tooltip>
-            <el-icon class="star" v-if="processNameType === 'star'">
-              <StarFilled />
-            </el-icon>
-            <div class="square" v-else-if="processNameType === 'square'"></div>
-            <div class="circle" v-else></div>
-          </div>
-          <div class="larkflow-card-content-row1">
-            <span>{{ formatTime(data.scheduledStartTime) }}</span>
-            <span>{{ formatTime(data.scheduledEndTime) }}</span>
-          </div>
-          <div class="larkflow-card-content-row2">
-            <span>{{ formatDuration(data.workDuration) }}</span>
-          </div>
-          <div class="larkflow-card-content-row3">
-            <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
-            <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
-          </div>
-        </div>
-        <div class="larkflow-card-content" v-else>
-          <div class="title">
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              :content="data.name"
-              placement="top-start"
-            >
-              <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
-            </el-tooltip>
-            <el-icon class="star" v-if="processNameType === 'star'"
-              ><StarFilled
-            /></el-icon>
-            <div class="square" v-else-if="processNameType === 'square'"></div>
-            <div class="circle" v-else></div>
-          </div>
-        </div>
-      </div>
-      <!-- 质量工作节点，椭圆 -->
-      <div
-        class="larkflow-steps-ellipse-card"
-        :class="getClass(data.nodeStatus)"
-        v-else-if="data.nodeType === NodeOperateTypeEnum.QUALITY"
-      >
-        <el-icon
-          class="filter-close"
-          @click.stop="delCard"
-          v-if="user.isSYS_MANAGE"
-          ><Close
-        /></el-icon>
-        <div class="larkflow-card-content" v-if="perspectiveMode">
-          <div class="title">
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              :content="data.name"
-              placement="top-start"
-            >
-              <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
-            </el-tooltip>
-            <el-icon class="star" v-if="processNameType === 'star'">
-              <StarFilled />
-            </el-icon>
-            <div class="square" v-else-if="processNameType === 'square'"></div>
-            <div class="circle" v-else></div>
-          </div>
-          <div class="larkflow-card-content-row1">
-            <span>{{ formatTime(data.scheduledStartTime) }}</span>
-            <span>{{ formatTime(data.scheduledEndTime) }}</span>
-          </div>
-          <div class="larkflow-card-content-row2">
-            <span>{{ formatDuration(data.workDuration) }}</span>
-          </div>
-          <div class="larkflow-card-content-row3">
-            <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
-            <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
-          </div>
-        </div>
-        <div class="larkflow-card-content" v-else>
-          <div class="larkflow-card-content-ellipse">
-            <el-tooltip
-              class="box-item"
-              effect="dark"
-              :content="data.name"
-              placement="top-start"
-            >
-              <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
-            </el-tooltip>
-            <div class="circle"></div>
-          </div>
-        </div>
-      </div>
-      <!-- 里程碑 -->
-      <div class="larkflow-steps-circular-card" v-else>
-        <el-icon
-          class="filter-close"
-          @click.stop="delCard"
-          v-if="user.isSYS_MANAGE"
-          ><Close
-        /></el-icon>
-        <div class="larkflow-card-content" v-if="true">
-          <el-tooltip
-            class="box-item"
-            effect="dark"
-            :content="data.name"
-            placement="top-start"
+    <el-popover
+      placement="right"
+      trigger="contextmenu"
+      popper-class="el-popover-card"
+    >
+      <template #reference>
+        <div class="flow-editor-node-container" @click="handleCard">
+          <!-- 技术工作节点，矩形 -->
+          <div
+            class="larkflow-steps-rectangle-card"
+            :class="getClass(data.nodeStatus)"
+            v-if="data.nodeType === NodeOperateTypeEnum.TECHNOLOGY"
           >
-            <span>{{ getAbbrName(data.name, 'circular') }}</span>
-          </el-tooltip>
+            <el-icon
+              class="filter-close"
+              @click.stop="delCard"
+              v-if="user.isSYS_MANAGE"
+              ><Close
+            /></el-icon>
+            <div class="larkflow-card-content" v-if="perspectiveMode">
+              <div class="title">
+                <el-tooltip
+                  class="box-item"
+                  effect="dark"
+                  :content="data.name"
+                  placement="top-start"
+                >
+                  <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
+                </el-tooltip>
+                <el-icon class="star" v-if="data.techGroupType === 'star'">
+                  <StarFilled />
+                </el-icon>
+                <div
+                  class="triangle"
+                  v-else-if="data.techGroupType === 'triangle'"
+                ></div>
+                <div class="square" v-else></div>
+              </div>
+              <div class="larkflow-card-content-row1">
+                <span>{{ formatTime(data.scheduledStartTime) }}</span>
+                <span>{{ formatTime(data.scheduledEndTime) }}</span>
+              </div>
+              <div class="larkflow-card-content-row2">
+                <span>{{ formatDuration(data.workDuration) }}</span>
+              </div>
+              <div class="larkflow-card-content-row3">
+                <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
+                <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
+              </div>
+            </div>
+            <div class="larkflow-card-content" v-else>
+              <div class="title">
+                <el-tooltip
+                  class="box-item"
+                  effect="dark"
+                  :content="data.name"
+                  placement="top-start"
+                >
+                  <span>{{ getAbbrName(data.name, 'rectangle') }}</span>
+                </el-tooltip>
+                <el-icon class="star" v-if="data.techGroupType === 'star'"
+                  ><StarFilled
+                /></el-icon>
+                <div
+                  class="square"
+                  v-else-if="data.techGroupType === 'square'"
+                ></div>
+                <div class="triangle" v-else></div>
+              </div>
+            </div>
+          </div>
+          <!-- 质量工作节点，椭圆 -->
+          <div
+            class="larkflow-steps-ellipse-card"
+            :class="getClass(data.nodeStatus)"
+            v-else-if="data.nodeType === NodeOperateTypeEnum.QUALITY"
+          >
+            <el-icon
+              class="filter-close"
+              @click.stop="delCard"
+              v-if="user.isSYS_MANAGE"
+              ><Close
+            /></el-icon>
+            <div class="larkflow-card-content" v-if="perspectiveMode">
+              <div class="title">
+                <el-tooltip
+                  class="box-item"
+                  effect="dark"
+                  :content="data.name"
+                  placement="top-start"
+                >
+                  <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
+                </el-tooltip>
+                <el-icon class="star" v-if="data.techGroupType === 'star'">
+                  <StarFilled />
+                </el-icon>
+                <div
+                  class="square"
+                  v-else-if="data.techGroupType === 'square'"
+                ></div>
+                <div class="triangle" v-else></div>
+              </div>
+              <div class="larkflow-card-content-row1">
+                <span>{{ formatTime(data.scheduledStartTime) }}</span>
+                <span>{{ formatTime(data.scheduledEndTime) }}</span>
+              </div>
+              <div class="larkflow-card-content-row2">
+                <span>{{ formatDuration(data.workDuration) }}</span>
+              </div>
+              <div class="larkflow-card-content-row3">
+                <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
+                <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
+              </div>
+            </div>
+            <div class="larkflow-card-content" v-else>
+              <div class="larkflow-card-content-ellipse">
+                <el-tooltip
+                  class="box-item"
+                  effect="dark"
+                  :content="data.name"
+                  placement="top-start"
+                >
+                  <span>{{ getAbbrName(data.name, 'ellipse') }}</span>
+                </el-tooltip>
+                <div class="triangle"></div>
+              </div>
+            </div>
+          </div>
+          <!-- 里程碑 -->
+          <div class="larkflow-steps-circular-card" v-else>
+            <el-icon
+              class="filter-close"
+              @click.stop="delCard"
+              v-if="user.isSYS_MANAGE"
+              ><Close
+            /></el-icon>
+            <div class="larkflow-card-content" v-if="true">
+              <el-tooltip
+                class="box-item"
+                effect="dark"
+                :content="data.name"
+                placement="top-start"
+              >
+                <span>{{ getAbbrName(data.name, 'circular') }}</span>
+              </el-tooltip>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-
+      </template>
+      <el-button type="primary" link class="to-branch" @click="cardToBranch"
+        >转为分支</el-button
+      >
+    </el-popover>
     <div class="bottom-v-line"></div>
     <!-- 主分支 -->
     <el-icon class="add-node-btn bottom-btn" v-if="user.isSYS_MANAGE"
@@ -161,7 +180,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, computed, watchEffect } from 'vue';
+import { computed } from 'vue';
 import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
@@ -173,13 +192,9 @@ import { useUserStore } from '@/store/modules/user';
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
-const defaultConfig = computed(() => workFlowStore.defaultConfig);
-
 const props = defineProps({
   data: { required: true, type: Object }
 });
-
-const processNameType = ref('square');
 
 /**
  * 获取缩写名称
@@ -233,17 +248,16 @@ const getClass = computed(() => (nodeStatus: StatusEnum) => {
 });
 
 // 判断模板责任专业组
-watchEffect(() => {
-  if (props.data.nodeType === 'quality') {
-    processNameType.value = 'triangle';
-  } else if (
-    props.data?.dutyUser?.techGroup === defaultConfig.value!.techGroup
-  ) {
-    processNameType.value = 'star';
-  } else {
-    processNameType.value = 'square';
-  }
-});
+// watchEffect(() => {
+//   let dutyUser = userIdInfoMaps.value[props.data?.dutyUser.id];
+//   if (props.data.nodeType === NodeTypeEnum.QUALITY) {
+//     props.data.techGroupType.value = 'triangle';
+//   } else if (dutyUser.techGroup.includes(defaultConfig.value!.techGroup)) {
+//     props.data.techGroupType.value = 'star';
+//   } else {
+//     props.data.techGroupType.value = 'square';
+//   }
+// });
 
 const formatTime = (time: string) => {
   return dateUtil.format(new Date(time), 'MM/dd HH:mm');
@@ -273,6 +287,13 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
     EvenBus.$emit('addCard', { propsData: props.data, nodeType: type });
   }
 }
+
+/**
+ * card转branch
+ */
+function cardToBranch() {
+  EvenBus.$emit('cardToBranch', props.data);
+}
 </script>
 <style lang="scss">
 .flow-card-el-popover {
@@ -289,9 +310,18 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
     }
   }
 }
+.el-popover-card {
+  padding: 6px !important;
+  .to-branch {
+    height: 28px;
+    width: 100%;
+    margin: 0;
+  }
+}
 </style>
 <style lang="scss" scoped>
 /* 删除卡片按钮 */
+
 .filter-close {
   position: absolute;
   right: 2px;
@@ -340,7 +370,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
     height: 12px;
     background-color: #000;
   }
-  .circle {
+  .triangle {
     position: relative;
     bottom: 4px;
     width: 0;

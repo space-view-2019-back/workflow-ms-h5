@@ -4,7 +4,8 @@ import {
   saveNodeApi,
   removeNodeApi,
   updateNodeListApi,
-  operationApi
+  operationApi,
+  getNodeUpdateTime
 } from '@/api/node';
 import { GroupTypeEnum, NodeTypeEnum, StatusEnum } from '../types';
 import { extractTree, flatTree } from '@/utils/arrayUtil';
@@ -52,12 +53,25 @@ export function useNode() {
     return { success, info };
   }
 
+  // 判断节点是否是最新的
+  async function isNodeLatest(
+    node: any
+  ): Promise<{ isLatest: boolean; updateTime: string } | undefined> {
+    const { id, updateTime: oldTime } = node;
+    const { success, info } = await getNodeUpdateTime(id);
+    if (success) {
+      let isLatest = info && info === oldTime;
+      return { isLatest, updateTime: info };
+    }
+  }
+
   return {
     saveOrUpdateNode,
     saveNode,
     removeNodeById,
     updateNodeList,
-    operation
+    operation,
+    isNodeLatest
   };
 }
 

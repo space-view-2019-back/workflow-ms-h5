@@ -25,7 +25,7 @@ export function listConstantRoutes() {
           icon: 'system',
           hidden: false,
           alwaysShow: false,
-          roles: ['sys_manage'],
+          roles: ['sys_manage', 'common_user'],
           keepAlive: true
         },
         children: [
@@ -38,7 +38,7 @@ export function listConstantRoutes() {
               icon: 'system',
               hidden: false,
               alwaysShow: false,
-              roles: ['sys_manage'],
+              roles: ['sys_manage', 'common_user'],
               keepAlive: true
             }
           }

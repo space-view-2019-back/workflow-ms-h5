@@ -11,7 +11,7 @@
       <HeaderSteps :nodeDetails="nodeDetails" />
     </template>
     <template #default>
-      <DrawerContent :nodeDetails="nodeDetails" />
+      <DrawerContent :nodeDetails="nodeDetails" @closeDrawer="closeDrawer" />
     </template>
   </el-drawer>
 </template>
@@ -33,6 +33,7 @@ const openDrawer = () => {
   workFlowStore.setDrawerOpen(true);
 };
 const closeDrawer = () => {
+  drawerVisible.value = false;
   workFlowStore.setDrawerOpen(false);
 };
 

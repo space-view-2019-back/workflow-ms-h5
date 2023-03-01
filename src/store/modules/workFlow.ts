@@ -4,7 +4,6 @@ import dateUtil from '@/utils/dateUtil';
 import { User } from '@/api/auth/types';
 import { SaveOrUpdateResult } from '@/api/process/types';
 import { GroupTypeEnum, StatusEnum } from '@/views/flow/types';
-import { fa } from 'element-plus/es/locale';
 
 interface State {
   perspectiveMode: boolean;
@@ -19,6 +18,9 @@ interface State {
   dutyUserList: User[]; // 责任人
   approverList: User[]; // 审核人
   isDrawerOpen: boolean;
+  userIdInfoMaps: {
+    [key: string]: User;
+  };
 }
 
 export const useWorkFlowStore = defineStore({
@@ -35,7 +37,8 @@ export const useWorkFlowStore = defineStore({
     nodeDelayList: [],
     dutyUserList: [],
     approverList: [],
-    isDrawerOpen: false
+    isDrawerOpen: false,
+    userIdInfoMaps: {}
   }),
   getters: {
     getFlowMainData(): any {
@@ -86,7 +89,9 @@ export const useWorkFlowStore = defineStore({
     setDrawerOpen(value: boolean) {
       this.isDrawerOpen = value;
     },
-
+    setUserIdInfoMaps(value: { [key: string]: User }) {
+      this.userIdInfoMaps = value;
+    },
     computedTime() {
       if (!this.defaultConfig) return;
       const startTime = this.defaultConfig.startTime;

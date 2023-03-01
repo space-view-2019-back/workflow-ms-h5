@@ -1,6 +1,7 @@
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import dateUtil from '@/utils/dateUtil';
 import { GroupTypeEnum } from '@/views/flow/types';
+import { getProcessById } from '@/api/process';
 
 const workFlowStore = useWorkFlowStore();
 
@@ -8,8 +9,79 @@ export function useProcess() {
   function updateFlowTime(flowMainData: any) {
     return computedTime(flowMainData);
   }
+  async function isProcessLatest(
+    processId: string
+  ): Promise<boolean | undefined> {
+    const { success, info } = await getProcessById(processId);
+    if (success) {
+      const newCreateTime = info.createTime;
+      const oldCreateTime = workFlowStore.defaultConfig?.createTime;
+      if (newCreateTime && oldCreateTime) {
+        return newCreateTime === oldCreateTime;
+      }
+    }
+  }
+  return {
+    updateFlowTime,
+    isProcessLatest,
+    updateBranchUpdateTime,
+    updateAllNodeUpdateTime
+  };
+}
 
-  return { updateFlowTime };
+/**
+ * 遍历分支，刷新updateTime
+ * @param branch 流程
+ * @param info fakeId和时间映射
+ */
+function updateBranchUpdateTime(branch: any, info: any) {
+  if (!branch || !info) return;
+  if (info[branch.fakeId]) {
+    branch.updateTime = info[branch.fakeId].updateTime;
+    if (branch.children?.length) {
+      for (let j = 0; j < branch.children.length; j++) {
+        const group = branch.children[j];
+        if (info[group.fakeId]) {
+          group.updateTime = info[group.fakeId].updateTime;
+          for (let k = 0; k < group.children.length; k++) {
+            const card = group.children[k];
+            if (info[card.fakeId]) {
+              card.updateTime = info[card.fakeId].updateTime;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
+ * 遍历所有节点，刷新updateTime
+ * @param flowMainData 流程
+ * @param info fakeId和时间映射
+ */
+function updateAllNodeUpdateTime(flowMainData: any, info: any) {
+  if (!flowMainData || !info) return;
+  for (let i = 0; i < flowMainData.length; i++) {
+    const node = flowMainData[i];
+    if (info[node.fakeId]) {
+      node.updateTime = info[node.fakeId].updateTime;
+      if (node.children?.length) {
+        for (let j = 0; j < node.children.length; j++) {
+          const group = node.children[j];
+          if (info[group.fakeId]) {
+            group.updateTime = info[group.fakeId].updateTime;
+            for (let k = 0; k < group.children.length; k++) {
+              const card = group.children[k];
+              if (info[card.fakeId]) {
+                card.updateTime = info[card.fakeId].updateTime;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 function computedTime(flowMainData: any) {

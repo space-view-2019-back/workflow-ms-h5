@@ -34,6 +34,15 @@ export enum NodeTypeEnum {
 }
 
 /**
+ * 专业组类型枚举
+ */
+export enum TechGroupTypeEnum {
+  TRIANGLE = 'triangle',
+  STAR = 'star',
+  SQUARE = 'square'
+}
+
+/**
  * 分组类型枚举
  */
 export enum GroupTypeEnum {
@@ -49,4 +58,3 @@ export enum RoleEnum {
   NODE_DUTY = 'node_duty', // 节点责任人
   COMMON = 'common_user' //
 }
-

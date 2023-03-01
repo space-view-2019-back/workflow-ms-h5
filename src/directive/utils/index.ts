@@ -45,7 +45,7 @@ export const dragscroll: Directive = {
           originalScrollTop - distanceY
         );
         // 由于我们的图片本身有点击效果，所以需要在鼠标拖动的时候将点击事件屏蔽掉
-        el.style['pointer-events'] = 'none';
+        // el.style['pointer-events'] = 'none';
         document.body.style['cursor'] = 'grabbing';
       };
       document.onmouseup = function () {
