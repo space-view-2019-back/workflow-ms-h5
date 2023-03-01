@@ -84,7 +84,11 @@
       align="center"
     >
       <template #default="{ row }">
-        <el-button link style="color: #0c419a" @click="copyFlow(row)"
+        <el-button
+          v-if="user.isSYS_MANAGE"
+          link
+          style="color: #0c419a"
+          @click="copyFlow(row)"
           >复制
         </el-button>
         <el-button
