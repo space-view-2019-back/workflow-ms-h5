@@ -5,9 +5,10 @@
       align="center"
       show-overflow
       :column-config="{ resizable: true }"
+      max-height="400"
       :data="props.enumList"
       :edit-config="{ trigger: 'dblclick', mode: 'cell' }"
-      :row-config="{ isHover: true, height: 60 }"
+      :row-config="{ isHover: true }"
     >
       <vxe-column type="seq" width="60"></vxe-column>
       <vxe-column field="name" title="名称" width="250"> </vxe-column>
@@ -20,7 +21,13 @@
               style="margin: 5px"
             >
               <EditTxt :value="item.label" :row="row" @onChange="editEnum" />
-              <span class="clear" v-if="showClear" @click="clearEnum(row, index)"> × </span>
+              <span
+                class="clear"
+                v-if="showClear"
+                @click="clearEnum(row, index)"
+              >
+                ×
+              </span>
             </el-tag>
           </div>
         </template>
@@ -69,7 +76,6 @@
 import {
   ref,
   defineProps,
-  defineEmits,
   withDefaults,
   onMounted,
   watch
@@ -114,11 +120,11 @@ const addEnum = (row: any) => {
 
 // 删除
 const clearEnum = (row: any, index: number) => {
-  row.value.splice(index, 1)
+  row.value.splice(index, 1);
   const query = JSON.parse(JSON.stringify(row));
   query.value = JSON.stringify(query.value);
   props.update(query, '删除');
-}
+};
 
 // 编辑
 const editEnum = async (n: string, before: string, row: any) => {
@@ -155,7 +161,7 @@ watch([() => addDialogVisible.value], () => {
   display: flex;
   flex-wrap: wrap;
   justify-content: left;
-  height: 60px;
+  max-height: 200px;
   overflow-y: auto;
   padding: 10px 0;
 }
@@ -167,5 +173,18 @@ watch([() => addDialogVisible.value], () => {
 ::v-deep(.clear) {
   color: #f56c6c;
   cursor: pointer;
+}
+
+::v-deep(.vxe-table--body-wrapper) {
+  tbody {
+    .vxe-body--column {
+      height: auto !important;
+      &:nth-child(3) {
+        .vxe-cell {
+          max-height: 200px;
+        }
+      }
+    }
+  }
 }
 </style>

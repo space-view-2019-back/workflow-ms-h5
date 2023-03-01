@@ -103,6 +103,8 @@ import { useWorkFlowStore } from '@/store/modules/workFlow';
 import AddEditForm from './AddEditForm.vue';
 import DictionaryTable from './DictionaryTable.vue';
 
+
+
 const query = reactive({
   role: null,
   status: null,
@@ -110,7 +112,7 @@ const query = reactive({
   username: null,
   nickname: null,
   isQueryDetail: true,
-  size: 10
+  size: localStorage.getItem('userListSize') || 10
 });
 
 const workFlow = useWorkFlowStore();
