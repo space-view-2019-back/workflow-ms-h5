@@ -1,6 +1,7 @@
 <template>
   <div>
     <vxe-table
+      stripe
       border="inner"
       show-overflow
       show-header-overflow
@@ -45,7 +46,7 @@
             <el-tag
               v-if="workFlow.roleList.find(item => item.value === row.role)"
               >{{
-                workFlow.roleList.find(item => item.value === row.role).label
+                workFlow.roleList.find(item => item.value === row.role)?.label
               }}</el-tag
             >
           </div>
@@ -151,7 +152,7 @@ const size = ref(10);
 const handleSizeChange = (pageSize: number) => {
   size.value = pageSize;
   queryData.value.size = size;
-  localStorage.setItem('userListSize', `${pageSize}`)
+  localStorage.setItem('userListSize', `${pageSize}`);
   getData(queryData.value);
 };
 const handleCurrentChange = (pageCurrent: number) => {
@@ -203,6 +204,9 @@ const userCancel = async (row: any) => {
 
 onMounted(() => {
   getHeight();
+  window.onresize = () => {
+    getHeight();
+  };
 });
 
 const tableHeight = ref(0);
@@ -234,5 +238,25 @@ onUnmounted(() => {
   align-items: center;
   height: 60px;
   overflow-y: auto;
+}
+::v-deep .row--stripe {
+  background-color: #f9fbff !important;
+}
+::v-deep .vxe-header--row {
+  background-color: #fff;
+  .vxe-cell--title {
+    color: #646466 !important;
+    font-weight: 400;
+  }
+}
+.el-tag--default {
+  color: rgba($color: #000000, $alpha: 0.38);
+  background-color: #fff;
+  border-color: rgba($color: #000000, $alpha: 0.38);
+}
+.el-tag--info {
+  color: #0c419a;
+  background-color: #fff;
+  border-color: #0c419a;
 }
 </style>

@@ -2,7 +2,7 @@
   .main-container {
     min-height: 100%;
     transition: margin-left 0.28s;
-    margin-left: $sideBarWidth;
+    margin-left: 0;
     position: relative;
   }
 
@@ -87,14 +87,14 @@
 
   .hideSidebar {
     .sidebar-container {
-      width: 54px !important;
+      width: 0px !important;
       .svg-icon {
         margin-right: 0px;
       }
     }
 
     .main-container {
-      margin-left: 54px;
+      margin-left: 0px;
     }
 
     .submenu-title-noDropdown {

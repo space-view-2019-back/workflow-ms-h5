@@ -8,7 +8,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/system/flow',
+    redirect: '/system',
     children: []
   },
 

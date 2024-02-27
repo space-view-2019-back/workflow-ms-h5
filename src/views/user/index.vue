@@ -12,6 +12,7 @@ import Search from './components/Search.vue';
 
 <style lang="scss" scoped>
 .user-manage {
-  padding: 10px;
+  padding: 4px;
+  height: 100%;
 }
 </style>

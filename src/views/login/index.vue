@@ -22,16 +22,12 @@
           type="text"
           tabindex="1"
           auto-complete="on"
-          @keyup.enter="getVerificationCode"
           clearable
         />
       </el-form-item>
       <div class="label">验证码</div>
       <el-form-item prop="smsCode" class="form-item-code">
         <div class="form-item-code-input">
-          <!-- <span class="svg-container">
-            <svg-icon icon-class="password" />
-          </span> -->
           <el-input
             :prefix-icon="Lock"
             ref="username"
@@ -322,22 +318,26 @@ $light_gray: #eee;
     max-width: 100%;
     overflow: hidden;
     .label {
-      font-size: 14px;
-      color: #fff;
+      font-family: '微软雅黑';
+      font-size: 16px;
+      color: #e1e1e6;
       margin-bottom: 8px;
     }
-    :deep(.el-input__wrapper) {
+    :deep(.el-input) {
       width: 100% !important;
       padding-left: 10px;
+      .el-input__wrapper {
+        width: calc(100% - 10px);
+        .el-input__inner {
+          color: #7c7c8a !important;
+        }
+      }
     }
     .el-form-item {
       height: 34px;
       border: 1px solid rgba(255, 255, 255, 0.1);
       background: #fff;
       border-radius: 5px;
-      .el-input__inner {
-        color: #333 !important;
-      }
     }
     .form-item-code {
       border: none;
@@ -382,6 +382,7 @@ $light_gray: #eee;
     }
   }
   .login-btn {
+    font-family: '黑体';
     margin-top: 6%;
     font-size: 16px;
     font-weight: 600;

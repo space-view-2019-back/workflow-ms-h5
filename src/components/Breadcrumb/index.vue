@@ -1,18 +1,26 @@
 <template>
   <el-breadcrumb
     separator-class="el-icon-arrow-right"
-    class="h-[50px] flex items-center"
+    class="h-[50px] flex items-center bg-[#0c419a] pl-8"
   >
     <transition-group name="breadcrumb">
       <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="item.path">
+        <!-- 最后一个 -->
         <span
           v-if="
             item.redirect === 'noredirect' || index === breadcrumbs.length - 1
           "
-          class="text-[#97a8be]"
+          class="text-[#ffffff] text-base"
           >{{ item.meta.title }}</span
         >
-        <a v-else @click.prevent="handleLink(item)"> {{ item.meta.title }} </a>
+        <!-- 非最后一个 -->
+        <a
+          v-else
+          class="text-[#ffffff] text-base"
+          @click.prevent="handleLink(item)"
+        >
+          {{ item.meta.title }}
+        </a>
       </el-breadcrumb-item>
     </transition-group>
   </el-breadcrumb>
@@ -38,14 +46,16 @@ function getBreadcrumb() {
     item => item.meta && item.meta.title
   );
   const first = matched[0];
-  if (!isDashboard(first)) {
-    matched = [
-      { path: '/dashboard', meta: { title: 'dashboard' } } as any
-    ].concat(matched);
-  }
-  breadcrumbs.value = matched.filter(item => {
-    return item.meta && item.meta.title && item.meta.breadcrumb !== false;
-  });
+  // if (!isDashboard(first)) {
+  //   matched = [
+  //     { path: '/dashboard', meta: { title: 'dashboard' } } as any
+  //   ].concat(matched);
+  // }
+  setTimeout(() => {
+    breadcrumbs.value = matched.filter(item => {
+      return item.meta && item.meta.title && item.meta.breadcrumb !== false;
+    });
+  }, 100);
 }
 
 function isDashboard(route: RouteLocationMatched) {

@@ -2,7 +2,7 @@
   <div class="search-bar-container">
     <el-form ref="ruleFormRef" :model="queryParams" :inline="true">
       <el-form-item class="title">
-        <span>查询条件：</span>
+        <span class="text-base font-bold">查询条件：</span>
       </el-form-item>
       <el-form-item label="型号" class="def-el-form-item">
         <el-select
@@ -114,14 +114,10 @@ watch(queryParams, newValue => {
 .search-bar-container {
   display: flex;
   justify-content: space-between;
-  padding: 16px 32px 0 16px;
-  margin-bottom: 10px;
-  border-radius: 5px;
-  border: 1px solid #ddd;
-  box-shadow: 2px 2px 4px #ccc;
+  margin: 16px 32px 10px 16px;
+  border-bottom: 1px solid #dadada;
   .title {
     margin-right: 10px;
-    font-weight: 700;
   }
   .def-el-input.el-input {
     :deep(.el-input__wrapper) {
@@ -139,7 +135,7 @@ watch(queryParams, newValue => {
       border-radius: 0;
     }
   }
-  :deep(.def-el-form-item) {
+  ::v-deep(.def-el-form-item) {
     position: relative;
     .el-form-item__label {
       position: absolute;

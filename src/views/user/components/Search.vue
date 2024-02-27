@@ -1,6 +1,10 @@
 <template>
   <div class="user-search">
     <el-form ref="ruleFormRef" :model="query" :inline="true">
+      <el-form-item class="title">
+        <span class="text-base font-bold">查询条件：</span>
+      </el-form-item>
+
       <el-form-item label="手机号" class="def-el-form-item">
         <el-input v-model="query.mobile" placeholder="输入手机号" clearable />
       </el-form-item>
@@ -10,13 +14,7 @@
       </el-form-item>
 
       <el-form-item label="角色" class="def-el-form-item">
-        <el-select
-          v-model="query.role"
-          class="m-2"
-          placeholder="选择角色"
-          size="large"
-          clearable
-        >
+        <el-select v-model="query.role" placeholder="选择角色" clearable>
           <el-option
             v-for="item in workFlow.roleList"
             :key="item.value"
@@ -27,13 +25,7 @@
       </el-form-item>
 
       <el-form-item label="状态" class="def-el-form-item">
-        <el-select
-          v-model="query.status"
-          class="m-2"
-          placeholder="选择状态"
-          size="large"
-          clearable
-        >
+        <el-select v-model="query.status" placeholder="选择状态" clearable>
           <el-option
             v-for="item in statusList"
             :key="item.label"
@@ -44,8 +36,16 @@
       </el-form-item>
     </el-form>
     <div class="total">
-      <el-button @click="showDictionaryDialog = true">字典配置</el-button>
-      <el-button @click="showAddUserDialog">添加用户</el-button>
+      <el-button
+        @click="showDictionaryDialog = true"
+        :icon="Plus"
+        plain
+        color="#0C419A"
+        >字典配置</el-button
+      >
+      <el-button @click="showAddUserDialog" :icon="Plus" plain color="#0C419A"
+        >添加用户</el-button
+      >
     </div>
   </div>
 
@@ -102,15 +102,14 @@ import { useOptions } from '@/views/flow/hooks/useOptionsList';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import AddEditForm from './AddEditForm.vue';
 import DictionaryTable from './DictionaryTable.vue';
-
-
+import { Plus } from '@element-plus/icons-vue';
 
 const query = reactive({
-  role: null,
-  status: null,
-  mobile: null,
-  username: null,
-  nickname: null,
+  role: '',
+  status: '',
+  mobile: '',
+  username: '',
+  nickname: '',
   isQueryDetail: true,
   size: localStorage.getItem('userListSize') || 10
 });
@@ -180,11 +179,29 @@ const userAddEditSuccess = () => {
 .user-search {
   display: flex;
   flex-wrap: wrap;
-  margin: 20px 0 0;
+  margin: 16px 32px 10px 16px;
+  border-bottom: 1px solid #dadada;
+
   .el-form {
+    .title {
+      margin-right: 10px;
+    }
     ::v-deep(.el-form-item__label) {
       height: 52px;
       line-height: 52px;
+    }
+    ::v-deep(.def-el-form-item) {
+      position: relative;
+      .el-form-item__label {
+        position: absolute;
+        z-index: 1;
+        left: 20px;
+        top: -2px;
+        height: 5px;
+        line-height: 5px;
+        background-color: #fff;
+        padding: 0 10px;
+      }
     }
   }
 

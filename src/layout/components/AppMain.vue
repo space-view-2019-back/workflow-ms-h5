@@ -18,25 +18,16 @@ const tagsViewStore = useTagsViewStore();
 
 <style lang="scss" scoped>
 .app-main {
-  /* 50= navbar  50  */
-  min-height: calc(100vh - 50px);
-  width: 100%;
+  /* 50= navbar  18=padding */
+  height: calc(100vh - 120px - 50px - 18px);
+  margin: 9px 15px;
+  box-shadow: 0px 0px 4px #aaa;
+  border-radius: 4px;
   position: relative;
   overflow: hidden;
 }
 
 .fixed-header + .app-main {
   padding-top: 50px;
-}
-
-.hasTagsView {
-  .app-main {
-    /* 84 = navbar + tags-view = 50 + 34 */
-    min-height: calc(100vh - 84px);
-  }
-
-  .fixed-header + .app-main {
-    padding-top: 84px;
-  }
 }
 </style>

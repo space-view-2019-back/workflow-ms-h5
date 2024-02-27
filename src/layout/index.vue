@@ -4,6 +4,7 @@ import { useWindowSize } from '@vueuse/core';
 import { AppMain, Navbar, Settings, TagsView } from './components/index';
 import Sidebar from './components/Sidebar/index.vue';
 import RightPanel from '@/components/RightPanel/index.vue';
+import Breadcrumb from '@/components/Breadcrumb/index.vue';
 
 import { DeviceType, useAppStore } from '@/store/modules/app';
 import { useSettingsStore } from '@/store/modules/settings';
@@ -62,12 +63,14 @@ function handleOutsideClick() {
       @click="handleOutsideClick"
     ></div>
 
-    <Sidebar class="sidebar-container" />
+    <!-- <Sidebar class="sidebar-container" /> -->
 
     <div :class="{ hasTagsView: showTagsView }" class="main-container">
       <div :class="{ 'fixed-header': fixedHeader }">
         <navbar />
-        <tags-view v-if="showTagsView" />
+        <!-- <tags-view v-if="showTagsView" /> -->
+        <!-- 面包屑导航栏 -->
+        <breadcrumb />
       </div>
 
       <!--主页面-->
@@ -90,11 +93,6 @@ function handleOutsideClick() {
   position: relative;
   height: 100%;
   width: 100%;
-
-  &.mobile.openSidebar {
-    position: fixed;
-    top: 0;
-  }
 }
 .drawer-bg {
   background: #000;

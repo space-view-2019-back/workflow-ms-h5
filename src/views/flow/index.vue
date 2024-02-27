@@ -91,7 +91,7 @@ onUnmounted(() => {
 .app-container {
   position: relative;
   padding: 4px;
-  height: calc(100vh - 84px) !important;
+  height: 100%;
   .el-switch {
     position: absolute;
     top: 20px;

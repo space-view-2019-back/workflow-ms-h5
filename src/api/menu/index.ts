@@ -21,10 +21,11 @@ export function listConstantRoutes() {
         component: 'Layout',
         redirect: '/system/flow',
         meta: {
-          title: '系统管理',
+          // title: '系统管理',
           icon: 'system',
           hidden: false,
           alwaysShow: false,
+          isFirstLevelMenu: false,
           roles: ['sys_manage', 'common_user'],
           keepAlive: true
         },
@@ -34,6 +35,8 @@ export function listConstantRoutes() {
             component: 'flow/index',
             name: 'flow',
             meta: {
+              isFirstLevelMenu: true,
+              jumpLink: '/system/flow',
               title: '流程管理',
               icon: 'system',
               hidden: false,
@@ -42,19 +45,6 @@ export function listConstantRoutes() {
               keepAlive: true
             }
           }
-          // {
-          //   path: 'cmenu',
-          //   component: 'system/menu/index',
-          //   name: 'cmenu',
-          //   meta: {
-          //     title: '菜单管理',
-          //     icon: 'menu',
-          //     hidden: false,
-          //     alwaysShow: false,
-          //     roles: ['ADMIN'],
-          //     keepAlive: true
-          //   }
-          // }
         ]
       },
       {
@@ -65,11 +55,12 @@ export function listConstantRoutes() {
           hidden: false,
           alwaysShow: false,
           roles: ['sys_manage'],
-          keepAlive: true
+          keepAlive: true,
+          isFirstLevelMenu: false
         },
         children: [
           {
-            path: '/user/index',
+            path: '/user',
             component: 'user/index',
             name: 'user',
             meta: {
@@ -78,7 +69,9 @@ export function listConstantRoutes() {
               hidden: false,
               alwaysShow: false,
               roles: ['sys_manage'],
-              keepAlive: true
+              keepAlive: true,
+              isFirstLevelMenu: true,
+              jumpLink: '/user'
             }
           }
         ]
