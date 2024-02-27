@@ -52,7 +52,14 @@
         </el-button>
       </el-form-item>
 
-      <el-form-item prop="username" v-if="false">
+      <div class="app-login">
+        <div class="dd" @click="toDDLogin">
+          <img src="@/assets/icons/dd.png" alt="钉钉登录" title="钉钉登录" />
+          钉钉登录
+        </div>
+      </div>
+
+      <!-- <el-form-item prop="username" v-if="false">
         <span class="svg-container">
           <svg-icon icon-class="user" />
         </span>
@@ -96,7 +103,7 @@
             />
           </span>
         </el-form-item>
-      </el-tooltip>
+      </el-tooltip> -->
 
       <el-button
         class="login-btn"
@@ -111,11 +118,12 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, toRefs, watch, nextTick } from 'vue';
+import { reactive, ref, toRefs, watch, nextTick, onMounted } from 'vue';
 
 // 组件依赖
 import { ElForm, ElInput, ElMessage } from 'element-plus';
 import router from '@/router';
+import { setToken } from '@/utils/auth';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import { Iphone, Lock } from '@element-plus/icons-vue';
 
@@ -125,6 +133,7 @@ import { useUserStore } from '@/store/modules/user';
 // API依赖
 import { useRoute } from 'vue-router';
 import { sendSmsCodeApi } from '@/api/auth';
+import { getDingLoginUrl } from '@/api/user/index';
 
 const logo = ref<string>(
   new URL(`@/assets/qxsj_white.png`, import.meta.url).href
@@ -268,6 +277,31 @@ function getOtherQuery(query: any) {
     return acc;
   }, {});
 }
+
+/**
+ * 钉钉登录
+ */
+onMounted(() => {
+  const { query } = route;
+  if (query.auth) {
+    const auth = query.auth as string;
+    const authData = decodeURIComponent(auth);
+    userStore.token = authData;
+    setToken(authData);
+    router.push({ path: state.redirect || '/', query: state.otherQuery });
+    state.loading = false;
+  } else {
+    localStorage.removeItem('accessToken');
+  }
+});
+const toDDLogin = async () => {
+  const res = await getDingLoginUrl();
+  if (res.success) {
+    const { href } = location;
+    //@ts-ignore
+    window.location.href = res.info + encodeURIComponent(href + '&auth=');
+  }
+};
 </script>
 
 <style lang="scss" scoped>
@@ -387,6 +421,22 @@ $light_gray: #eee;
     font-size: 16px;
     font-weight: 600;
     color: #07275c;
+  }
+}
+
+.app-login {
+  div {
+    display: flex;
+    align-items: center;
+    font-size: 2vh;
+    cursor: pointer;
+    font-weight: normal;
+    color: #fff;
+  }
+  img {
+    width: 1.6vw;
+    display: block;
+    margin-right: 5px;
   }
 }
 </style>

@@ -55,7 +55,10 @@ function getBreadcrumb() {
     breadcrumbs.value = matched.filter(item => {
       return item.meta && item.meta.title && item.meta.breadcrumb !== false;
     });
+  console.log(breadcrumbs.value, 'breadcrumbs.value');
   }, 100);
+
+  
 }
 
 function isDashboard(route: RouteLocationMatched) {

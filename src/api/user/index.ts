@@ -229,3 +229,13 @@ export function userLogout(data: any): Promise<BasicModel<UserInfo>> {
     data
   });
 }
+
+/**
+ * 钉钉登录
+ */
+export function getDingLoginUrl(): Promise<BasicModel<any[]>> {
+  return request({
+    url: "/user/getDingLoginUrl",
+    method: "GET",
+  })
+}

@@ -48,6 +48,37 @@ export function listConstantRoutes() {
         ]
       },
       {
+        path: '/workinghours',
+        component: 'Layout',
+        redirect: '/workinghours/filling',
+        meta: {
+          // title: '系统管理',
+          icon: 'system',
+          hidden: false,
+          alwaysShow: false,
+          isFirstLevelMenu: false,
+          roles: ['sys_manage', 'common_user'],
+          keepAlive: true
+        },
+        children: [
+          {
+            path: 'filling',
+            component: 'workingHoursFilling/index',
+            name: 'workinghours',
+            meta: {
+              isFirstLevelMenu: true,
+              jumpLink: '/workinghours/filling',
+              title: '工时填报',
+              icon: 'system',
+              hidden: false,
+              alwaysShow: false,
+              roles: ['sys_manage', 'common_user'],
+              keepAlive: true
+            }
+          }
+        ]
+      },
+      {
         path: '/user',
         component: 'Layout',
         meta: {
