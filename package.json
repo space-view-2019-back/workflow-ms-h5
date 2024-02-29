@@ -3,11 +3,36 @@
   "version": "1.2.0",
   "scripts": {
     "dev": "vite serve --mode development",
-    "build:prod": "vite build --mode production",
-    "serve": "vite preview",
-    "lint": "eslint src/**/*.{ts,js,vue} --fix",
+    "build": "vue-tsc && vite build",
+    "build:pre": "vue-tsc --noEmit && vite build --mode staging",
+    "build:prod": "vue-tsc --noEmit && vite build --mode production",
+    "preview": "vite preview",
     "prepare": "husky install",
-    "prettier": "prettier --write ."
+    "lint": "eslint \"src/**/*.{vue,js,ts}\" --fix",
+    "prettier-format": "prettier --write \"**/*.{js,cjs,ts,json,tsx,css,less,scss,vue,html,md}\"",
+    "lint:css": "stylelint **/*.{vue,css,sass,scss,less} --fix --allow-empty-input"
+  },
+  "lint-staged": {
+    "*.{js,ts}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{cjs,json}": [
+      "prettier --write"
+    ],
+    "*.html": [
+      "prettier --write",
+      "stylelint --fix --allow-empty-input"
+    ],
+    "*.vue": [
+      "eslint --fix",
+      "prettier --write",
+      "stylelint --fix --allow-empty-input"
+    ],
+    "*.{less,scss,css}": [
+      "stylelint --fix --allow-empty-input",
+      "prettier --write"
+    ]
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.0.10",
@@ -34,28 +59,41 @@
     "xe-utils": "^3.5.7"
   },
   "devDependencies": {
-    "@commitlint/cli": "^16.2.3",
-    "@commitlint/config-conventional": "^16.2.1",
-    "@types/node": "^16.11.7",
+    "@commitlint/cli": "^16.3.0",
+    "@commitlint/config-conventional": "^16.2.4",
+    "@types/eslint": "^8.56.5",
+    "@types/node": "^16.18.86",
     "@types/nprogress": "^0.2.0",
     "@types/path-browserify": "^1.0.0",
     "@types/qs": "^6.9.7",
-    "@typescript-eslint/eslint-plugin": "^5.19.0",
-    "@typescript-eslint/parser": "^5.19.0",
+    "@typescript-eslint/eslint-plugin": "^7.1.0",
+    "@typescript-eslint/parser": "^7.1.0",
     "@vitejs/plugin-vue": "^4.0.0",
-    "autoprefixer": "^10.4.13",
-    "eslint": "^8.14.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-prettier": "^4.0.0",
-    "eslint-plugin-vue": "^8.6.0",
+    "autoprefixer": "^10.4.17",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^8.10.0",
+    "eslint-import-resolver-alias": "^1.1.2",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-prettier": "^4.2.1",
+    "eslint-plugin-vue": "^9.22.0",
     "fast-glob": "^3.2.11",
     "husky": "^7.0.4",
-    "postcss": "^8.4.20",
-    "prettier": "^2.6.2",
+    "lint-staged": "^15.2.2",
+    "postcss": "^8.4.35",
+    "postcss-html": "^1.6.0",
+    "prettier": "^2.8.8",
+    "prettier-plugin-organize-imports": "^3.2.4",
+    "prettier-plugin-tailwindcss": "^0.5.11",
     "sass": "^1.53.0",
-    "tailwindcss": "^3.2.4",
-    "typescript": "^4.7.4",
+    "stylelint": "^16.2.1",
+    "stylelint-config-recommended-vue": "^1.5.0",
+    "stylelint-config-standard": "^36.0.0",
+    "tailwindcss": "^3.4.1",
+    "terser": "^5.28.1",
+    "typescript": "^4.9.5",
     "vite": "^4.0.3",
+    "vite-plugin-eslint": "^1.8.1",
+    "vite-plugin-stylelint": "^5.3.1",
     "vite-plugin-svg-icons": "^2.0.1",
     "vue-tsc": "^0.35.0"
   }

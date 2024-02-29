@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+#!/bin/sh
+# 当package.json或package-lock.json更改时，安装依赖
+changed_files="$(git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD)"
+check_run() {
+  echo "$changed_files" | grep --quiet "$1" && eval "$2"
+}
+
+# 检查package.json或package-lock.json是否更改，并运行pnpm install
+check_run package.json "pnpm install"
+check_run package-lock.json "pnpm install"
