@@ -9,9 +9,9 @@ export const createDefaultConfig = () => {
     squareDesc: '表示由项目办产保助理直接负责的产保工作项目。',
     triangleDesc:
       '表示跨专业组、跨部门的工作项目，原则上总体专业设计部内部的工作项目自行闭环，跨部门的工作项目由室 (中心) 专项调度，必要时由项目办计划助理协助。',
-    defaultPerson: 'ljc'
-  };
-};
+    defaultPerson: 'ljc',
+  }
+}
 
 export const createFlowMainData = () => {
   return [
@@ -52,14 +52,14 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-17 12:35:35',
               scheduledLastStartTime: '2023-01-15 10:35:35',
               scheduledLastEndTime: '2023-01-17 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 2 },
           scheduledStartTime: '2023-01-15 10:35:35',
           scheduledEndTime: '2023-01-17 12:35:35',
           scheduledLastStartTime: '2023-01-15 10:35:35',
-          scheduledLastEndTime: '2023-01-17 12:35:35'
+          scheduledLastEndTime: '2023-01-17 12:35:35',
         },
         {
           groupType: 'group',
@@ -84,16 +84,16 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-17 10:35:35',
               scheduledLastStartTime: '2023-01-15 10:35:35',
               scheduledLastEndTime: '2023-01-17 10:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 0 },
           scheduledStartTime: '2023-01-15 10:35:35',
           scheduledEndTime: '2023-01-17 10:35:35',
           scheduledLastStartTime: '2023-01-15 10:35:35',
-          scheduledLastEndTime: '2023-01-17 10:35:35'
-        }
-      ]
+          scheduledLastEndTime: '2023-01-17 10:35:35',
+        },
+      ],
     },
     {
       groupType: 'card',
@@ -111,7 +111,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-01-20 12:35:35',
       scheduledLastStartTime: '2023-01-17 12:35:35',
       scheduledLastEndTime: '2023-01-20 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'branch',
@@ -148,14 +148,14 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-22 12:35:35',
               scheduledLastStartTime: '2023-01-20 12:35:35',
               scheduledLastEndTime: '2023-01-22 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 0 },
           scheduledStartTime: '2023-01-20 12:35:35',
           scheduledEndTime: '2023-01-22 12:35:35',
           scheduledLastStartTime: '2023-01-20 12:35:35',
-          scheduledLastEndTime: '2023-01-22 12:35:35'
+          scheduledLastEndTime: '2023-01-22 12:35:35',
         },
         {
           groupType: 'group',
@@ -180,16 +180,16 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-24 12:35:35',
               scheduledLastStartTime: '2023-01-20 12:35:35',
               scheduledLastEndTime: '2023-01-24 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 4, hours: 0 },
           scheduledStartTime: '2023-01-20 12:35:35',
           scheduledEndTime: '2023-01-24 12:35:35',
           scheduledLastStartTime: '2023-01-20 12:35:35',
-          scheduledLastEndTime: '2023-01-24 12:35:35'
-        }
-      ]
+          scheduledLastEndTime: '2023-01-24 12:35:35',
+        },
+      ],
     },
     {
       groupType: 'branch',
@@ -228,15 +228,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-28 12:35:35',
               scheduledLastStartTime: '2023-01-24 12:35:35',
               scheduledLastEndTime: '2023-01-28 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 4, hours: 0 },
 
           scheduledStartTime: '2023-01-24 12:35:35',
           scheduledEndTime: '2023-01-28 12:35:35',
           scheduledLastStartTime: '2023-01-24 12:35:35',
-          scheduledLastEndTime: '2023-01-28 12:35:35'
+          scheduledLastEndTime: '2023-01-28 12:35:35',
         },
         {
           groupType: 'group',
@@ -262,7 +262,7 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-25 12:35:35',
               scheduledLastStartTime: '2023-01-24 12:35:35',
               scheduledLastEndTime: '2023-01-25 12:35:35',
-              children: []
+              children: [],
             },
             {
               groupType: 'card',
@@ -281,15 +281,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-26 13:35:35',
               scheduledLastStartTime: '2023-01-25 12:35:35',
               scheduledLastEndTime: '2023-01-26 13:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 1 },
 
           scheduledStartTime: '2023-01-24 12:35:35',
           scheduledEndTime: '2023-01-26 13:35:35',
           scheduledLastStartTime: '2023-01-24 12:35:35',
-          scheduledLastEndTime: '2023-01-26 13:35:35'
+          scheduledLastEndTime: '2023-01-26 13:35:35',
         },
         {
           groupType: 'group',
@@ -315,17 +315,17 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-01-27 12:35:35',
               scheduledLastStartTime: '2023-01-24 12:35:35',
               scheduledLastEndTime: '2023-01-27 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 3, hours: 0 },
 
           scheduledStartTime: '2023-01-24 12:35:35',
           scheduledEndTime: '2023-01-27 12:35:35',
           scheduledLastStartTime: '2023-01-24 12:35:35',
-          scheduledLastEndTime: '2023-01-27 12:35:35'
-        }
-      ]
+          scheduledLastEndTime: '2023-01-27 12:35:35',
+        },
+      ],
     },
     {
       groupType: 'card',
@@ -344,7 +344,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-01-28 12:35:35',
       scheduledLastStartTime: '2023-01-28 12:35:35',
       scheduledLastEndTime: '2023-01-28 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -363,7 +363,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-02-03 12:35:35',
       scheduledLastStartTime: '2023-01-28 12:35:35',
       scheduledLastEndTime: '2023-02-03 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'branch',
@@ -402,7 +402,7 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-09 12:35:35',
               scheduledLastStartTime: '2023-02-03 12:35:35',
               scheduledLastEndTime: '2023-02-09 12:35:35',
-              children: []
+              children: [],
             },
             {
               groupType: 'card',
@@ -421,15 +421,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-12 12:35:35',
               scheduledLastStartTime: '2023-02-09 12:35:35',
               scheduledLastEndTime: '2023-02-12 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 9, hours: 0 },
 
           scheduledStartTime: '2023-02-03 12:35:35',
           scheduledEndTime: '2023-02-12 12:35:35',
           scheduledLastStartTime: '2023-02-03 12:35:35',
-          scheduledLastEndTime: '2023-02-12 12:35:35'
+          scheduledLastEndTime: '2023-02-12 12:35:35',
         },
         {
           groupType: 'group',
@@ -455,17 +455,17 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-09 12:35:35',
               scheduledLastStartTime: '2023-02-03 12:35:35',
               scheduledLastEndTime: '2023-02-09 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 6, hours: 0 },
 
           scheduledStartTime: '2023-02-03 12:35:35',
           scheduledEndTime: '2023-02-09 12:35:35',
           scheduledLastStartTime: '2023-02-03 12:35:35',
-          scheduledLastEndTime: '2023-02-09 12:35:35'
-        }
-      ]
+          scheduledLastEndTime: '2023-02-09 12:35:35',
+        },
+      ],
     },
     {
       groupType: 'card',
@@ -484,7 +484,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-02-13 12:35:35',
       scheduledLastStartTime: '2023-02-12 12:35:35',
       scheduledLastEndTime: '2023-02-13 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'branch',
@@ -523,15 +523,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-16 12:35:35',
               scheduledLastStartTime: '2023-02-13 12:35:35',
               scheduledLastEndTime: '2023-02-16 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 3, hours: 0 },
 
           scheduledStartTime: '2023-02-13 12:35:35',
           scheduledEndTime: '2023-02-16 12:35:35',
           scheduledLastStartTime: '2023-02-13 12:35:35',
-          scheduledLastEndTime: '2023-02-16 12:35:35'
+          scheduledLastEndTime: '2023-02-16 12:35:35',
         },
         {
           groupType: 'group',
@@ -557,15 +557,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-15 12:35:35',
               scheduledLastStartTime: '2023-02-13 12:35:35',
               scheduledLastEndTime: '2023-02-15 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 0 },
 
           scheduledStartTime: '2023-02-13 12:35:35',
           scheduledEndTime: '2023-02-15 12:35:35',
           scheduledLastStartTime: '2023-02-13 12:35:35',
-          scheduledLastEndTime: '2023-02-15 12:35:35'
+          scheduledLastEndTime: '2023-02-15 12:35:35',
         },
         {
           groupType: 'group',
@@ -591,17 +591,17 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-14 12:35:35',
               scheduledLastStartTime: '2023-02-13 12:35:35',
               scheduledLastEndTime: '2023-02-14 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 1, hours: 0 },
 
           scheduledStartTime: '2023-02-13 12:35:35',
           scheduledEndTime: '2023-02-14 12:35:35',
           scheduledLastStartTime: '2023-02-13 12:35:35',
-          scheduledLastEndTime: '2023-02-14 12:35:35'
-        }
-      ]
+          scheduledLastEndTime: '2023-02-14 12:35:35',
+        },
+      ],
     },
     {
       groupType: 'card',
@@ -620,7 +620,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-02-18 12:35:35',
       scheduledLastStartTime: '2023-02-16 12:35:35',
       scheduledLastEndTime: '2023-02-18 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'branch',
@@ -659,15 +659,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-20 12:35:35',
               scheduledLastStartTime: '2023-02-18 12:35:35',
               scheduledLastEndTime: '2023-02-20 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 0 },
 
           scheduledStartTime: '2023-02-18 12:35:35',
           scheduledEndTime: '2023-02-20 12:35:35',
           scheduledLastStartTime: '2023-02-18 12:35:35',
-          scheduledLastEndTime: '2023-02-20 12:35:35'
+          scheduledLastEndTime: '2023-02-20 12:35:35',
         },
         {
           groupType: 'group',
@@ -693,15 +693,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-21 12:35:35',
               scheduledLastStartTime: '2023-02-18 12:35:35',
               scheduledLastEndTime: '2023-02-21 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 3, hours: 0 },
 
           scheduledStartTime: '2023-02-18 12:35:35',
           scheduledEndTime: '2023-02-21 12:35:35',
           scheduledLastStartTime: '2023-02-18 12:35:35',
-          scheduledLastEndTime: '2023-02-21 12:35:35'
+          scheduledLastEndTime: '2023-02-21 12:35:35',
         },
         {
           groupType: 'group',
@@ -727,15 +727,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-18 16:35:35',
               scheduledLastStartTime: '2023-02-18 12:35:35',
               scheduledLastEndTime: '2023-02-18 16:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 0, hours: 4 },
 
           scheduledStartTime: '2023-02-18 12:35:35',
           scheduledEndTime: '2023-02-18 16:35:35',
           scheduledLastStartTime: '2023-02-18 12:35:35',
-          scheduledLastEndTime: '2023-02-18 16:35:35'
+          scheduledLastEndTime: '2023-02-18 16:35:35',
         },
         {
           groupType: 'group',
@@ -761,15 +761,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-22 12:35:35',
               scheduledLastStartTime: '2023-02-18 12:35:35',
               scheduledLastEndTime: '2023-02-22 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 4, hours: 0 },
 
           scheduledStartTime: '2023-02-18 12:35:35',
           scheduledEndTime: '2023-02-22 12:35:35',
           scheduledLastStartTime: '2023-02-18 12:35:35',
-          scheduledLastEndTime: '2023-02-22 12:35:35'
+          scheduledLastEndTime: '2023-02-22 12:35:35',
         },
         {
           groupType: 'group',
@@ -795,15 +795,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-02-28 12:35:35',
               scheduledLastStartTime: '2023-02-18 12:35:35',
               scheduledLastEndTime: '2023-02-28 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 10, hours: 0 },
 
           scheduledStartTime: '2023-02-18 12:35:35',
           scheduledEndTime: '2023-02-28 12:35:35',
           scheduledLastStartTime: '2023-02-18 12:35:35',
-          scheduledLastEndTime: '2023-02-28 12:35:35'
+          scheduledLastEndTime: '2023-02-28 12:35:35',
         },
         {
           groupType: 'group',
@@ -829,17 +829,17 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-02 12:35:35',
               scheduledLastStartTime: '2023-02-18 12:35:35',
               scheduledLastEndTime: '2023-03-02 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 12, hours: 0 },
 
           scheduledStartTime: '2023-02-18 12:35:35',
           scheduledEndTime: '2023-03-02 12:35:35',
           scheduledLastStartTime: '2023-02-18 12:35:35',
-          scheduledLastEndTime: '2023-03-02 12:35:35'
-        }
-      ]
+          scheduledLastEndTime: '2023-03-02 12:35:35',
+        },
+      ],
     },
     {
       groupType: 'card',
@@ -858,7 +858,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-05 12:35:35',
       scheduledLastStartTime: '2023-03-02 12:35:35',
       scheduledLastEndTime: '2023-03-05 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'branch',
@@ -897,15 +897,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-07 12:35:35',
               scheduledLastStartTime: '2023-03-05 12:35:35',
               scheduledLastEndTime: '2023-03-07 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 0 },
 
           scheduledStartTime: '2023-03-05 12:35:35',
           scheduledEndTime: '2023-03-07 12:35:35',
           scheduledLastStartTime: '2023-03-05 12:35:35',
-          scheduledLastEndTime: '2023-03-07 12:35:35'
+          scheduledLastEndTime: '2023-03-07 12:35:35',
         },
         {
           groupType: 'group',
@@ -931,7 +931,7 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-06 12:35:35',
               scheduledLastStartTime: '2023-03-05 12:35:35',
               scheduledLastEndTime: '2023-03-06 12:35:35',
-              children: []
+              children: [],
             },
             {
               groupType: 'card',
@@ -950,15 +950,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-08 12:35:35',
               scheduledLastStartTime: '2023-03-06 12:35:35',
               scheduledLastEndTime: '2023-03-08 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 3, hours: 0 },
 
           scheduledStartTime: '2023-03-05 12:35:35',
           scheduledEndTime: '2023-03-08 12:35:35',
           scheduledLastStartTime: '2023-03-05 12:35:35',
-          scheduledLastEndTime: '2023-03-08 12:35:35'
+          scheduledLastEndTime: '2023-03-08 12:35:35',
         },
         {
           groupType: 'group',
@@ -984,7 +984,7 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-06 12:35:35',
               scheduledLastStartTime: '2023-03-05 12:35:35',
               scheduledLastEndTime: '2023-03-06 12:35:35',
-              children: []
+              children: [],
             },
             {
               groupType: 'card',
@@ -1003,15 +1003,15 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-08 12:35:35',
               scheduledLastStartTime: '2023-03-06 12:35:35',
               scheduledLastEndTime: '2023-03-08 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 3, hours: 0 },
 
           scheduledStartTime: '2023-03-05 12:35:35',
           scheduledEndTime: '2023-03-08 12:35:35',
           scheduledLastStartTime: '2023-03-05 12:35:35',
-          scheduledLastEndTime: '2023-03-08 12:35:35'
+          scheduledLastEndTime: '2023-03-08 12:35:35',
         },
         {
           groupType: 'group',
@@ -1037,7 +1037,7 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-06 12:35:35',
               scheduledLastStartTime: '2023-03-05 12:35:35',
               scheduledLastEndTime: '2023-03-06 12:35:35',
-              children: []
+              children: [],
             },
             {
               groupType: 'card',
@@ -1056,17 +1056,17 @@ export const createFlowMainData = () => {
               scheduledEndTime: '2023-03-07 12:35:35',
               scheduledLastStartTime: '2023-03-06 12:35:35',
               scheduledLastEndTime: '2023-03-07 12:35:35',
-              children: []
-            }
+              children: [],
+            },
           ],
           estimatedDuration: { days: 2, hours: 0 },
 
           scheduledStartTime: '2023-03-05 12:35:35',
           scheduledEndTime: '2023-03-07 12:35:35',
           scheduledLastStartTime: '2023-03-05 12:35:35',
-          scheduledLastEndTime: '2023-03-07 12:35:35'
-        }
-      ]
+          scheduledLastEndTime: '2023-03-07 12:35:35',
+        },
+      ],
     },
     {
       groupType: 'card',
@@ -1085,7 +1085,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-11 12:35:35',
       scheduledLastStartTime: '2023-03-08 12:35:35',
       scheduledLastEndTime: '2023-03-11 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1104,7 +1104,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-15 12:35:35',
       scheduledLastStartTime: '2023-03-11 12:35:35',
       scheduledLastEndTime: '2023-03-15 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1123,7 +1123,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-19 12:35:35',
       scheduledLastStartTime: '2023-03-15 12:35:35',
       scheduledLastEndTime: '2023-03-19 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1142,7 +1142,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-21 12:35:35',
       scheduledLastStartTime: '2023-03-19 12:35:35',
       scheduledLastEndTime: '2023-03-21 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1161,7 +1161,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-21 12:35:35',
       scheduledLastStartTime: '2023-03-21 12:35:35',
       scheduledLastEndTime: '2023-03-21 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1180,7 +1180,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-24 12:35:35',
       scheduledLastStartTime: '2023-03-21 12:35:35',
       scheduledLastEndTime: '2023-03-24 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1199,7 +1199,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-03-31 12:35:35',
       scheduledLastStartTime: '2023-03-24 12:35:35',
       scheduledLastEndTime: '2023-03-31 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1218,7 +1218,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-04-08 12:35:35',
       scheduledLastStartTime: '2023-03-31 12:35:35',
       scheduledLastEndTime: '2023-04-08 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1237,7 +1237,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-04-08 12:35:35',
       scheduledLastStartTime: '2023-04-08 12:35:35',
       scheduledLastEndTime: '2023-04-08 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1256,7 +1256,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-04-10 12:35:35',
       scheduledLastStartTime: '2023-04-08 12:35:35',
       scheduledLastEndTime: '2023-04-10 12:35:35',
-      children: []
+      children: [],
     },
     {
       groupType: 'card',
@@ -1275,7 +1275,7 @@ export const createFlowMainData = () => {
       scheduledEndTime: '2023-04-13 12:35:35',
       scheduledLastStartTime: '2023-04-10 12:35:35',
       scheduledLastEndTime: '2023-04-13 12:35:35',
-      children: []
-    }
-  ];
-};
+      children: [],
+    },
+  ]
+}

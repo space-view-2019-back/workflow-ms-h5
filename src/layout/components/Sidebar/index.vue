@@ -1,32 +1,32 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 
-import SidebarItem from './SidebarItem.vue';
-import Logo from './Logo.vue';
-import variables from '@/styles/variables.module.scss';
+import SidebarItem from './SidebarItem.vue'
+import Logo from './Logo.vue'
+import variables from '@/styles/variables.module.scss'
 
-import { useSettingsStore } from '@/store/modules/settings';
-import { usePermissionStore } from '@/store/modules/permission';
-import { useAppStore } from '@/store/modules/app';
-import { storeToRefs } from 'pinia';
+import { useSettingsStore } from '@/store/modules/settings'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useAppStore } from '@/store/modules/app'
+import { storeToRefs } from 'pinia'
 
-const settingsStore = useSettingsStore();
-const permissionStore = usePermissionStore();
-const appStore = useAppStore();
+const settingsStore = useSettingsStore()
+const permissionStore = usePermissionStore()
+const appStore = useAppStore()
 
-const { sidebarLogo } = storeToRefs(settingsStore);
-const route = useRoute();
+const { sidebarLogo } = storeToRefs(settingsStore)
+const route = useRoute()
 
-const isCollapse = computed(() => !appStore.sidebar.opened);
+const isCollapse = computed(() => !appStore.sidebar.opened)
 
 const activeMenu = computed<string>(() => {
-  const { meta, path } = route;
+  const { meta, path } = route
   if (meta?.activeMenu) {
-    return meta.activeMenu as string;
+    return meta.activeMenu as string
   }
-  return path;
-});
+  return path
+})
 </script>
 
 <template>
@@ -44,10 +44,10 @@ const activeMenu = computed<string>(() => {
         mode="vertical"
       >
         <sidebar-item
-          v-for="route in permissionStore.routes"
-          :item="route"
-          :key="route.path"
-          :base-path="route.path"
+          v-for="routeItem in permissionStore.routes"
+          :item="routeItem"
+          :key="routeItem.path"
+          :base-path="routeItem.path"
           :is-collapse="isCollapse"
         />
       </el-menu>

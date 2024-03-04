@@ -1,12 +1,12 @@
 interface DefaultSettings {
-  title: string;
-  showSettings: boolean;
-  tagsView: boolean;
-  fixedHeader: boolean;
-  sidebarLogo: boolean;
-  errorLog: string;
-  layout: string;
-  theme: string;
+  title: string
+  showSettings: boolean
+  tagsView: boolean
+  fixedHeader: boolean
+  sidebarLogo: boolean
+  errorLog: string
+  layout: string
+  theme: string
 }
 
 const defaultSettings: DefaultSettings = {
@@ -17,7 +17,7 @@ const defaultSettings: DefaultSettings = {
   sidebarLogo: true,
   errorLog: 'production',
   layout: 'left',
-  theme: 'light'
-};
+  theme: 'light',
+}
 
-export default defaultSettings;
+export default defaultSettings

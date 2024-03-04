@@ -1,4 +1,4 @@
-import type {Config} from 'tailwindcss'
+import type { Config } from 'tailwindcss'
 
 export default {
   darkMode: 'class',
@@ -6,7 +6,7 @@ export default {
   theme: {
     backgroundColor: (theme: any) => ({
       ...theme('colors'),
-      "sidebar-logo": '#2b2f3a'
+      'sidebar-logo': '#2b2f3a',
     }),
     extend: {
       width: {
@@ -22,5 +22,5 @@ export default {
       },
     },
   },
-  plugins: [require('@tailwindcss/container-queries')],
+  plugins: [],
 } satisfies Config

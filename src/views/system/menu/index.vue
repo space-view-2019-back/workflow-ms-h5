@@ -269,29 +269,29 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, onMounted, toRefs } from 'vue';
+import { onMounted, reactive, ref, toRefs } from 'vue'
 
-import { Search, Plus, Edit, Refresh, Delete } from '@element-plus/icons-vue';
-import { ElForm, ElMessage, ElMessageBox, ElPopover } from 'element-plus';
+import { Plus, Refresh, Search } from '@element-plus/icons-vue'
+import { ElForm, ElMessage, ElMessageBox, ElPopover } from 'element-plus'
 
-import { MenuQuery, MenuForm, Menu } from '@/api/menu/types';
+import { Menu, MenuForm, MenuQuery } from '@/api/menu/types'
 // API 依赖
 import {
-  listMenus,
-  getMenuDetail,
-  listMenuOptions,
   addMenu,
   deleteMenus,
-  updateMenu
-} from '@/api/menu';
+  getMenuDetail,
+  listMenuOptions,
+  listMenus,
+  updateMenu,
+} from '@/api/menu'
 
-import SvgIcon from '@/components/SvgIcon/index.vue';
-import IconSelect from '@/components/IconSelect/index.vue';
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import IconSelect from '@/components/IconSelect/index.vue'
 
-const emit = defineEmits(['menuClick']);
-const queryFormRef = ref(ElForm);
-const dataFormRef = ref(ElForm);
-const popoverRef = ref(ElPopover);
+const emit = defineEmits(['menuClick'])
+const queryFormRef = ref(ElForm)
+const dataFormRef = ref(ElForm)
+const popoverRef = ref(ElPopover)
 
 const state = reactive({
   loading: true,
@@ -310,7 +310,7 @@ const state = reactive({
     visible: 1,
     sort: 1,
     component: undefined,
-    type: 'MENU'
+    type: 'MENU',
   } as MenuForm,
   rules: {
     parentId: [{ required: true, message: '请选择顶级菜单', trigger: 'blur' }],
@@ -318,8 +318,8 @@ const state = reactive({
     type: [{ required: true, message: '请选择菜单类型', trigger: 'blur' }],
     path: [{ required: true, message: '请输入路由路径', trigger: 'blur' }],
     component: [
-      { required: true, message: '请输入组件完整路径', trigger: 'blur' }
-    ]
+      { required: true, message: '请输入组件完整路径', trigger: 'blur' },
+    ],
   },
   menuOptions: [] as OptionType[],
   currentRow: undefined,
@@ -327,9 +327,9 @@ const state = reactive({
   iconSelectVisible: false,
   cacheData: {
     menuType: '',
-    menuPath: ''
-  }
-});
+    menuPath: '',
+  },
+})
 
 const {
   loading,
@@ -340,71 +340,71 @@ const {
   rules,
   menuOptions,
   iconSelectVisible,
-  cacheData
-} = toRefs(state);
+  cacheData,
+} = toRefs(state)
 
 /**
  * 查询
  */
 function handleQuery() {
   // 重置父组件
-  emit('menuClick', null);
-  state.loading = true;
+  emit('menuClick', null)
+  state.loading = true
   listMenus(state.queryParams).then(({ data }) => {
-    state.menuList = data;
-    state.loading = false;
-  });
+    state.menuList = data
+    state.loading = false
+  })
 }
 
 /**
  * 加载菜单下拉树
  */
 async function loadMenuData() {
-  const menuOptions: any[] = [];
+  const menuOptions: any[] = []
   await listMenuOptions().then(({ data }) => {
-    const menuOption = { value: '0', label: '顶级菜单', children: data };
-    menuOptions.push(menuOption);
-    state.menuOptions = menuOptions;
-  });
+    const menuOption = { value: '0', label: '顶级菜单', children: data }
+    menuOptions.push(menuOption)
+    state.menuOptions = menuOptions
+  })
 }
 
 /**
  * 重置查询
  */
 function resetQuery() {
-  queryFormRef.value.resetFields();
-  handleQuery();
+  queryFormRef.value.resetFields()
+  handleQuery()
 }
 
 function handleRowClick(row: any) {
-  state.currentRow = JSON.parse(JSON.stringify(row));
-  emit('menuClick', row);
+  state.currentRow = JSON.parse(JSON.stringify(row))
+  emit('menuClick', row)
 }
 
 /**
  * 新增菜单打开
  */
 async function handleAdd(row: any) {
-  formData.value.id = undefined;
-  await loadMenuData();
+  formData.value.id = undefined
+  await loadMenuData()
   dialog.value = {
     title: '添加菜单',
-    visible: true
-  };
+    visible: true,
+  }
 
   if (row.id) {
     // 行点击新增
 
-    formData.value.parentId = row.id;
+    formData.value.parentId = row.id
   } else {
     // 工具栏新增
 
     if (state.currentRow) {
       // 选择行
-      formData.value.parentId = (state.currentRow as any).id;
+      formData.value.parentId = (state.currentRow as any).id
     } else {
       // 未选择行
-      formData.value.parentId = '0';
+      formData.value.parentId = '0'
     }
   }
 }
@@ -413,17 +413,17 @@ async function handleAdd(row: any) {
  * 编辑菜单
  */
 async function handleUpdate(row: MenuForm) {
-  await loadMenuData();
+  await loadMenuData()
   state.dialog = {
     title: '编辑菜单',
-    visible: true
-  };
-  const id = row.id as string;
+    visible: true,
+  }
+  const id = row.id as string
   getMenuDetail(id).then(({ data }) => {
-    state.formData = data;
-    cacheData.value.menuType = data.type;
-    cacheData.value.menuPath = data.path;
-  });
+    state.formData = data
+    cacheData.value.menuType = data.type
+    cacheData.value.menuPath = data.path
+  })
 }
 
 /**
@@ -431,9 +431,9 @@ async function handleUpdate(row: MenuForm) {
  */
 function handleMenuTypeChange(menuType: any) {
   if (menuType !== cacheData.value.menuType) {
-    formData.value.path = '';
+    formData.value.path = ''
   } else {
-    formData.value.path = cacheData.value.menuPath;
+    formData.value.path = cacheData.value.menuPath
   }
 }
 
@@ -445,19 +445,19 @@ function submitForm() {
     if (isValid) {
       if (state.formData.id) {
         updateMenu(state.formData.id, state.formData).then(() => {
-          ElMessage.success('修改成功');
-          cancel();
-          handleQuery();
-        });
+          ElMessage.success('修改成功')
+          cancel()
+          handleQuery()
+        })
       } else {
         addMenu(state.formData).then(() => {
-          ElMessage.success('新增成功');
-          cancel();
-          handleQuery();
-        });
+          ElMessage.success('新增成功')
+          cancel()
+          handleQuery()
+        })
       }
     }
-  });
+  })
 }
 
 /**
@@ -466,38 +466,38 @@ function submitForm() {
  * @param row
  */
 function handleDelete(row: any) {
-  const ids = [row.id || state.ids].join(',');
+  const ids = [row.id || state.ids].join(',')
   ElMessageBox.confirm('确认删除已选中的数据项?', '警告', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
-    type: 'warning'
+    type: 'warning',
   })
     .then(() => {
       deleteMenus(ids).then(() => {
-        ElMessage.success('删除成功');
-        handleQuery();
-      });
+        ElMessage.success('删除成功')
+        handleQuery()
+      })
     })
-    .catch(() => ElMessage.info('已取消删除'));
+    .catch(() => ElMessage.info('已取消删除'))
 }
 
 /**
  * 取消关闭弹窗
  */
 function cancel() {
-  dataFormRef.value.resetFields();
-  state.dialog.visible = false;
+  dataFormRef.value.resetFields()
+  state.dialog.visible = false
 }
 
 /**
  * 选择图标后事件
  */
 function selected(name: string) {
-  state.formData.icon = name;
-  state.iconSelectVisible = false;
+  state.formData.icon = name
+  state.iconSelectVisible = false
 }
 
 onMounted(() => {
-  handleQuery();
-});
+  handleQuery()
+})
 </script>

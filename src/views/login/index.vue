@@ -111,29 +111,29 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, toRefs, watch, nextTick } from 'vue';
+import { nextTick, reactive, ref, toRefs, watch } from 'vue'
 
 // 组件依赖
-import { ElForm, ElInput, ElMessage } from 'element-plus';
-import router from '@/router';
-import SvgIcon from '@/components/SvgIcon/index.vue';
-import { Iphone, Lock } from '@element-plus/icons-vue';
+import { ElForm, ElInput, ElMessage } from 'element-plus'
+import router from '@/router'
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import { Iphone, Lock } from '@element-plus/icons-vue'
 
 // 状态管理依赖
-import { useUserStore } from '@/store/modules/user';
+import { useUserStore } from '@/store/modules/user'
 
 // API依赖
-import { useRoute } from 'vue-router';
-import { sendSmsCodeApi } from '@/api/auth';
+import { useRoute } from 'vue-router'
+import { sendSmsCodeApi } from '@/api/auth'
 
 const logo = ref<string>(
   new URL(`@/assets/qxsj_white.png`, import.meta.url).href
-);
-const userStore = useUserStore();
-const route = useRoute();
+)
+const userStore = useUserStore()
+const route = useRoute()
 
-const loginFormRef = ref(ElForm);
-const passwordRef = ref(ElInput);
+const loginFormRef = ref(ElForm)
+const passwordRef = ref(ElInput)
 
 const state = reactive({
   redirect: '',
@@ -141,12 +141,14 @@ const state = reactive({
     mobile: '',
     smsCode: '',
     username: 'admin',
-    password: '123456'
+    password: '123456',
   },
   loginRules: {
     username: [{ required: true, trigger: 'blur' }],
     smsCode: [{ required: true, message: '请输入验证码', trigger: 'blur' }],
-    password: [{ required: true, trigger: 'blur', validator: validatePassword }]
+    password: [
+      { required: true, trigger: 'blur', validator: validatePassword },
+    ],
   },
   loading: false,
   passwordType: 'password',
@@ -154,14 +156,14 @@ const state = reactive({
   capslockTooltipDisabled: true,
   otherQuery: {},
   clientHeight: document.documentElement.clientHeight,
-  showDialog: false
-});
+  showDialog: false,
+})
 
 function validatePassword(rule: any, value: any, callback: any) {
   if (value.length < 6) {
-    callback(new Error('The password can not be less than 6 digits'));
+    callback(new Error('The password can not be less than 6 digits'))
   } else {
-    callback();
+    callback()
   }
 }
 
@@ -170,220 +172,233 @@ const {
   loginRules,
   loading,
   passwordType,
-  capslockTooltipDisabled
-} = toRefs(state);
+  capslockTooltipDisabled,
+} = toRefs(state)
 
 function checkCapslock(e: any) {
-  const { key } = e;
+  const { key } = e
   state.capslockTooltipDisabled =
-    key && key.length === 1 && key >= 'A' && key <= 'Z';
+    key && key.length === 1 && key >= 'A' && key <= 'Z'
 }
 
 function showPwd() {
   if (passwordType.value === 'password') {
-    passwordType.value = '';
+    passwordType.value = ''
   } else {
-    passwordType.value = 'password';
+    passwordType.value = 'password'
   }
   nextTick(() => {
-    passwordRef.value.focus();
-  });
+    passwordRef.value.focus()
+  })
 }
 
-const count = ref(60);
-const isCodeSent = ref(false);
-const smsCodeLoading = ref(false);
-let timer: number | undefined;
+const count = ref(60)
+const isCodeSent = ref(false)
+const smsCodeLoading = ref(false)
+let timer: number | undefined
 const getVerificationCode = async () => {
-  const { mobile } = state.loginData;
+  const { mobile } = state.loginData
   if (mobile.length !== 11) {
-    ElMessage.error('请输入11位手机号');
-    return;
+    ElMessage.error('请输入11位手机号')
+    return
   }
-  smsCodeLoading.value = true;
+  smsCodeLoading.value = true
   try {
-    const { success, info } = await sendSmsCodeApi({ mobile });
+    const { success, info } = await sendSmsCodeApi({ mobile })
     if (success) {
-      ElMessage.success(info || '验证码发送成功');
+      ElMessage.success(info || '验证码发送成功')
       if (!timer) {
-        count.value = 60;
-        isCodeSent.value = true;
+        count.value = 60
+        isCodeSent.value = true
         timer = setInterval(() => {
           if (count.value > 0 && count.value <= 60) {
-            count.value--;
+            count.value--
           } else {
-            isCodeSent.value = false;
-            clearInterval(timer);
-            timer = undefined;
+            isCodeSent.value = false
+            clearInterval(timer)
+            timer = undefined
           }
-        }, 1000);
+        }, 1000)
       }
     }
   } finally {
-    smsCodeLoading.value = false;
+    smsCodeLoading.value = false
   }
-};
+}
+
 /**
  *  登录
  */
 function handleLogin() {
   loginFormRef.value.validate(async (valid: boolean) => {
     if (valid) {
-      state.loading = true;
-      const { mobile, smsCode } = state.loginData;
+      state.loading = true
+      const { mobile, smsCode } = state.loginData
       userStore
         .loginByMobile({ mobile, smsCode })
         .then(() => {
-          router.push({ path: state.redirect || '/', query: state.otherQuery });
-          state.loading = false;
+          router.push({ path: state.redirect || '/', query: state.otherQuery })
+          state.loading = false
         })
         .catch(() => {
-          state.loading = false;
-        });
+          state.loading = false
+        })
     } else {
-      return false;
+      return false
     }
-  });
+  })
 }
 
 watch(
   route,
   () => {
-    const query = route.query;
+    const query = route.query
     if (query) {
-      state.redirect = query.redirect as string;
-      state.otherQuery = getOtherQuery(query);
+      state.redirect = query.redirect as string
+      state.otherQuery = getOtherQuery(query)
     }
   },
   {
-    immediate: true
+    immediate: true,
   }
-);
+)
 
 function getOtherQuery(query: any) {
   return Object.keys(query).reduce((acc: any, cur: any) => {
     if (cur !== 'redirect') {
-      acc[cur] = query[cur];
+      acc[cur] = query[cur]
     }
-    return acc;
-  }, {});
+    return acc
+  }, {})
 }
 </script>
 
 <style lang="scss" scoped>
 $bg: #07275c;
-$dark_gray: #889aa4;
-$light_gray: #eee;
+$dark-gray: #889aa4;
+$light-gray: #eee;
+
 .login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  background-color: $bg;
+
   .el-input {
     display: inline-block;
     width: 85%;
+
     :deep(.el-input__wrapper) {
       padding: 0;
       background: transparent;
       box-shadow: none;
     }
   }
-}
-.login-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100%;
-  width: 100%;
-  background-color: $bg;
-  overflow: hidden;
+
   .login-header {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 158px;
     width: 600px;
+    height: 158px;
     padding-bottom: 25px;
-    border-bottom: 2px solid #fff;
     margin-bottom: 3%;
+    border-bottom: 2px solid #fff;
+
     img {
       height: 120px;
     }
+
     .login-header-right {
       flex: 1;
       height: 100%;
       background-color: #ddd;
     }
   }
+
   .login-form {
     position: relative;
     width: 520px;
     max-width: 100%;
     overflow: hidden;
+
     .label {
-      font-family: '微软雅黑';
+      margin-bottom: 8px;
+      font-family: '微软雅黑', system-ui;
       font-size: 16px;
       color: #e1e1e6;
-      margin-bottom: 8px;
     }
+
     :deep(.el-input) {
       width: 100% !important;
       padding-left: 10px;
+
       .el-input__wrapper {
         width: calc(100% - 10px);
+
         .el-input__inner {
           color: #7c7c8a !important;
         }
       }
     }
+
     .el-form-item {
       height: 34px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
       background: #fff;
+      border: 1px solid rgb(255 255 255 / 10%);
       border-radius: 5px;
     }
+
     .form-item-code {
-      border: none;
       background: #fff;
+      border: none;
       border-radius: 5px;
 
       .form-item-code-input {
-        height: 100%;
-        flex: 1;
         display: flex;
+        flex: 1;
         align-items: center;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        height: 100%;
+        border: 1px solid rgb(255 255 255 / 10%);
       }
 
       .el-button {
-        color: #7c7c8a;
         height: 34px;
         margin-right: 12px;
+        color: #7c7c8a;
       }
     }
   }
 
   .show-pwd {
     position: absolute;
-    right: 10px;
     top: 7px;
+    right: 10px;
     font-size: 16px;
-    color: $dark_gray;
+    color: $dark-gray;
     cursor: pointer;
     user-select: none;
   }
 
   .captcha {
     position: absolute;
-    right: 0;
     top: 0;
+    right: 0;
 
     img {
       height: 42px;
-      cursor: pointer;
       vertical-align: middle;
+      cursor: pointer;
     }
   }
+
   .login-btn {
-    font-family: '黑体';
     margin-top: 6%;
+    font-family: '黑体', system-ui;
     font-size: 16px;
     font-weight: 600;
     color: #07275c;

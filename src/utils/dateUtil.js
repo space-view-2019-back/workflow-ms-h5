@@ -1,17 +1,18 @@
-import { cloneDeep } from 'lodash';
+import { cloneDeep } from 'lodash-es'
+
 export default {
   /**
    * 格式化时间戳
    */
   formatTimeStamp(stamp) {
-    let date = new Date(parseInt(stamp));
-    let fullYear = date.getFullYear();
-    let month = (date.getMonth() + 1).toString().padStart(2, '0');
-    let day = date.getDate().toString().padStart(2, '0');
-    let hours = date.getHours().toString().padStart(2, '0');
-    let minutes = date.getMinutes().toString().padStart(2, '0');
-    let seconds = date.getSeconds().toString().padStart(2, '0');
-    return `${fullYear}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    let date = new Date(parseInt(stamp))
+    let fullYear = date.getFullYear()
+    let month = (date.getMonth() + 1).toString().padStart(2, '0')
+    let day = date.getDate().toString().padStart(2, '0')
+    let hours = date.getHours().toString().padStart(2, '0')
+    let minutes = date.getMinutes().toString().padStart(2, '0')
+    let seconds = date.getSeconds().toString().padStart(2, '0')
+    return `${fullYear}-${month}-${day} ${hours}:${minutes}:${seconds}`
   },
   /**
    * 将 Date 转化为指定格式的String
@@ -29,13 +30,13 @@ export default {
       'm+': date.getMinutes(), // 分
       's+': date.getSeconds(), // 秒
       'q+': Math.floor((date.getMonth() + 3) / 3), // 季度
-      S: date.getMilliseconds() // 毫秒
-    };
+      S: date.getMilliseconds(), // 毫秒
+    }
     if (/(y+)/.test(format)) {
       format = format.replace(
         RegExp.$1,
         (date.getFullYear() + '').substr(4 - RegExp.$1.length)
-      );
+      )
     }
     for (let k in o) {
       if (new RegExp('(' + k + ')').test(format)) {
@@ -44,16 +45,16 @@ export default {
           RegExp.$1.length === 1
             ? o[k]
             : ('00' + o[k]).substr(('' + o[k]).length)
-        );
+        )
       }
     }
-    return format;
+    return format
   },
   /**
    * 将时间格式化成yyyy-MM-dd HH:mm:ss
    */
   formatByDefault(date) {
-    return this.format(date, 'yyyy-MM-dd HH:mm:ss');
+    return this.format(date, 'yyyy-MM-dd HH:mm:ss')
   },
   /**
    * 判断两个时间是否有交集
@@ -65,30 +66,30 @@ export default {
       !(n1 instanceof Date) ||
       !(n2 instanceof Date)
     ) {
-      return;
+      return
     }
 
     if (s1 >= n1 && s1 <= n2) {
-      return true;
+      return true
     }
 
     if (s2 >= n1 && s2 <= n2) {
-      return true;
+      return true
     }
 
-    return s1 <= n1 && s2 >= n2;
+    return s1 <= n1 && s2 >= n2
   },
   /**
    * 获取当前时间
    */
   getCurrentTime() {
-    return this.format(new Date(), 'yyyy-MM-dd HH:mm:ss');
+    return this.format(new Date(), 'yyyy-MM-dd HH:mm:ss')
   },
   /**
    * 获取某天开始时间
    */
   getStartOfDay(dateStr) {
-    return new Date(new Date(new Date(dateStr).toLocaleDateString()).getTime());
+    return new Date(new Date(new Date(dateStr).toLocaleDateString()).getTime())
   },
   /**
    * 获取某天开始时间
@@ -98,21 +99,21 @@ export default {
       new Date(new Date(dateStr).toLocaleDateString()).getTime() +
         24 * 60 * 60 * 1000 -
         1
-    );
+    )
   },
   /**
    * 加n天
    */
   plusDay(date, dayToPlus) {
-    let cloneDate = new Date(cloneDeep(date));
-    cloneDate = cloneDate.setDate(cloneDate.getDate() + dayToPlus);
-    return new Date(cloneDate);
+    let cloneDate = new Date(cloneDeep(date))
+    cloneDate = cloneDate.setDate(cloneDate.getDate() + dayToPlus)
+    return new Date(cloneDate)
   },
   /**
    * 减n天
    */
   minusDay(date, dayToMinus) {
-    return this.plusDay(date, dayToMinus * -1);
+    return this.plusDay(date, dayToMinus * -1)
   },
   /**
    * 加n秒
@@ -122,17 +123,17 @@ export default {
    */
   plusSecond(date, secToPlus, outputType = 'object') {
     if (!['string', 'object'].includes(outputType)) {
-      throw new Error(`不存在的输出类型${outputType}`);
+      throw new Error(`不存在的输出类型${outputType}`)
     }
 
     if (typeof date === 'string') {
-      date = new Date(date);
+      date = new Date(date)
     }
-    let resultDate = new Date(date.getTime() + secToPlus * 1000);
+    let resultDate = new Date(date.getTime() + secToPlus * 1000)
     if (outputType === 'object') {
-      return resultDate;
+      return resultDate
     } else if (outputType === 'string') {
-      return this.formatByDefault(resultDate);
+      return this.formatByDefault(resultDate)
     }
   },
   /**
@@ -147,28 +148,28 @@ export default {
    *             days   - 天
    */
   duration(date1, date2, type = 'seconds') {
-    date1 = new Date(date1);
-    date2 = new Date(date2);
+    date1 = new Date(date1)
+    date2 = new Date(date2)
     let durationMap = {
       millis: 1,
       seconds: 1000,
       minutes: 60 * 1000,
       hours: 60 * 60 * 1000,
-      days: 24 * 60 * 60 * 1000
-    };
-    let typeTag = durationMap[type];
-    if (!typeTag) {
-      throw new Error('传入差值类型错误！');
+      days: 24 * 60 * 60 * 1000,
     }
-    return Math.floor((date2.getTime() - date1.getTime()) / typeTag);
+    let typeTag = durationMap[type]
+    if (!typeTag) {
+      throw new Error('传入差值类型错误！')
+    }
+    return Math.floor((date2.getTime() - date1.getTime()) / typeTag)
   },
   /**
    * 获取星期几
    */
   getDayOfWeek() {
-    const weekArray = ['日', '一', '二', '三', '四', '五', '六'];
-    const day = new Date().getDay();
-    const str = '星期' + weekArray[day];
-    return str;
-  }
-};
+    const weekArray = ['日', '一', '二', '三', '四', '五', '六']
+    const day = new Date().getDay()
+    const str = '星期' + weekArray[day]
+    return str
+  },
+}

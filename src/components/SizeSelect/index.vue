@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ref } from 'vue'
+import { ElMessage } from 'element-plus'
 
-import { useAppStore } from '@/store/modules/app';
-import SvgIcon from '@/components/SvgIcon/index.vue';
+import { useAppStore } from '@/store/modules/app'
+import SvgIcon from '@/components/SvgIcon/index.vue'
 
-const appStore = useAppStore();
+const appStore = useAppStore()
 
 const sizeOptions = ref([
   { label: '默认', value: 'default' },
   { label: '大型', value: 'large' },
-  { label: '小型', value: 'small' }
-]);
+  { label: '小型', value: 'small' },
+])
 
 function handleSizeChange(size: string) {
-  appStore.changeSize(size);
-  ElMessage.success('切换布局大小成功');
+  appStore.changeSize(size)
+  ElMessage.success('切换布局大小成功')
 }
 </script>
 
 <template>
   <el-dropdown trigger="click" @command="handleSizeChange">
-    <div class="cursor-pointerw-[40px] h-[50px] leading-[50px] text-center">
+    <div class="cursor-pointerw-[40px] h-[50px] text-center leading-[50px]">
       <svg-icon icon-class="size" />
     </div>
     <template #dropdown>

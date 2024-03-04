@@ -1,7 +1,7 @@
 <template>
   <div
     @click="toggleClick"
-    class="px-[15px] hover:bg-gray-50 cursor-pointer h-[50px] leading-[50px]"
+    class="h-[50px] cursor-pointer px-[15px] leading-[50px] hover:bg-gray-50"
   >
     <svg
       :class="{ 'is-active': isActive }"
@@ -21,14 +21,14 @@ defineProps({
   isActive: {
     required: true,
     type: Boolean,
-    default: false
-  }
-});
+    default: false,
+  },
+})
 
-const emit = defineEmits(['toggleClick']);
+const emit = defineEmits(['toggleClick'])
 
 function toggleClick() {
-  emit('toggleClick');
+  emit('toggleClick')
 }
 </script>
 

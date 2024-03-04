@@ -1,15 +1,15 @@
-import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
+import request from '@/utils/request'
+import { AxiosPromise } from 'axios'
 import {
+  BasicModel,
+  changeUserStatusQuery,
+  saveOrUpdateQuery,
   UserForm,
   UserInfo,
+  UserList,
   UserPageResult,
   UserQuery,
-  BasicModel,
-  UserList,
-  saveOrUpdateQuery,
-  changeUserStatusQuery
-} from './types';
+} from './types'
 
 /**
  * 登录成功后获取用户信息（昵称、头像、权限集合和角色集合）
@@ -17,8 +17,8 @@ import {
 export function getUserInfo(): AxiosPromise<UserInfo> {
   return request({
     url: '/api/v1/users/me',
-    method: 'get'
-  });
+    method: 'get',
+  })
 }
 
 /**
@@ -32,8 +32,8 @@ export function listUserPages(
   return request({
     url: '/api/v1/users/pages',
     method: 'get',
-    params: queryParams
-  });
+    params: queryParams,
+  })
 }
 
 /**
@@ -44,8 +44,8 @@ export function listUserPages(
 export function getUserForm(userId: number): AxiosPromise<UserForm> {
   return request({
     url: '/api/v1/users/' + userId + '/form',
-    method: 'get'
-  });
+    method: 'get',
+  })
 }
 
 /**
@@ -57,8 +57,8 @@ export function addUser(data: any) {
   return request({
     url: '/api/v1/users',
     method: 'post',
-    data: data
-  });
+    data: data,
+  })
 }
 
 /**
@@ -71,8 +71,8 @@ export function updateUser(id: number, data: UserForm) {
   return request({
     url: '/api/v1/users/' + id,
     method: 'put',
-    data: data
-  });
+    data: data,
+  })
 }
 
 /**
@@ -85,8 +85,8 @@ export function updateUserStatus(id: number, status: number) {
   return request({
     url: '/api/v1/users/' + id + '/status',
     method: 'patch',
-    params: { status: status }
-  });
+    params: { status: status },
+  })
 }
 
 /**
@@ -99,8 +99,8 @@ export function updateUserPassword(id: number, password: string) {
   return request({
     url: '/api/v1/users/' + id + '/password',
     method: 'patch',
-    params: { password: password }
-  });
+    params: { password: password },
+  })
 }
 
 /**
@@ -111,8 +111,8 @@ export function updateUserPassword(id: number, password: string) {
 export function deleteUsers(ids: string) {
   return request({
     url: '/api/v1/users/' + ids,
-    method: 'delete'
-  });
+    method: 'delete',
+  })
 }
 
 /**
@@ -124,8 +124,8 @@ export function downloadTemplate() {
   return request({
     url: '/api/v1/users/template',
     method: 'get',
-    responseType: 'arraybuffer'
-  });
+    responseType: 'arraybuffer',
+  })
 }
 
 /**
@@ -139,8 +139,8 @@ export function exportUser(queryParams: UserQuery) {
     url: '/api/v1/users/_export',
     method: 'get',
     params: queryParams,
-    responseType: 'arraybuffer'
-  });
+    responseType: 'arraybuffer',
+  })
 }
 
 /**
@@ -149,18 +149,18 @@ export function exportUser(queryParams: UserQuery) {
  * @param file
  */
 export function importUser(deptId: number, roleIds: string, file: File) {
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('deptId', deptId.toString());
-  formData.append('roleIds', roleIds);
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('deptId', deptId.toString())
+  formData.append('roleIds', roleIds)
   return request({
     url: '/api/v1/users/_import',
     method: 'post',
     data: formData,
     headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  });
+      'Content-Type': 'multipart/form-data',
+    },
+  })
 }
 
 /**
@@ -171,9 +171,9 @@ export function getUserInfos(): Promise<BasicModel<UserInfo>> {
     url: '/user/getUserInfo',
     method: 'POST',
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -184,10 +184,10 @@ export function getUserList(data: any): Promise<BasicModel<UserList>> {
     url: '/user/getUserList',
     method: 'POST',
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
+      'content-type': 'application/json;charset=UTF-8',
     },
-    data
-  });
+    data,
+  })
 }
 
 // 添加/编辑用户
@@ -198,10 +198,10 @@ export function saveOrUpdate(
     url: '/user/saveOrUpdate',
     method: 'POST',
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
+      'content-type': 'application/json;charset=UTF-8',
     },
-    data
-  });
+    data,
+  })
 }
 
 // 修改用户状态
@@ -212,10 +212,10 @@ export function changeUserStatus(
     url: '/user/changeUserStatus',
     method: 'POST',
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
+      'content-type': 'application/json;charset=UTF-8',
     },
-    data
-  });
+    data,
+  })
 }
 
 // 注销用户
@@ -224,8 +224,8 @@ export function userLogout(data: any): Promise<BasicModel<UserInfo>> {
     url: '/user/userLogout',
     method: 'POST',
     headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
     },
-    data
-  });
+    data,
+  })
 }

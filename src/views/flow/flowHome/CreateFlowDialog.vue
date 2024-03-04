@@ -93,83 +93,80 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
-import { ElMessage, FormInstance, FormRules } from 'element-plus';
-import EvenBus from '@/utils/eventbus';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import { getUserListApi } from '@/api/auth';
-import { saveOrUpdate, copyProcess } from '@/api/process';
-import { User } from '@/api/auth/types';
-import { RoleEnum } from '../types';
-import { SaveOrUpdateResult } from '@/api/process/types';
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { ElMessage, FormInstance, FormRules } from 'element-plus'
+import EvenBus from '@/utils/eventbus'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import { copyProcess, saveOrUpdate } from '@/api/process'
+import { SaveOrUpdateResult } from '@/api/process/types'
 
-const workFlowStore = useWorkFlowStore();
+const workFlowStore = useWorkFlowStore()
 
-const mode = ref<'create' | 'modify' | 'copy'>('create');
-const getMode = computed(() => {
+const mode = ref<'create' | 'modify' | 'copy'>('create')
+const getMode = () => {
   if (mode.value === 'create') {
-    return '流程创建';
+    return '流程创建'
   } else if (mode.value === 'modify') {
-    return '编辑流程';
+    return '编辑流程'
   } else if (mode.value === 'copy') {
-    return '复制流程';
+    return '复制流程'
   }
-});
+}
 
-const dialogFormVisible = ref(false);
-const ruleFormRef = ref<FormInstance>();
+const dialogFormVisible = ref(false)
+const ruleFormRef = ref<FormInstance>()
 const rules = reactive<FormRules>({
   style: [
     {
       required: true,
       message: '请选择型号',
-      trigger: 'change'
-    }
+      trigger: 'change',
+    },
   ],
   techGroup: [
     {
       required: true,
       message: '请选择专业组',
-      trigger: 'change'
-    }
+      trigger: 'change',
+    },
   ],
   name: [
     { required: true, message: '请输入流程名称', trigger: 'blur' },
-    { min: 1, max: 20, message: '1-20字之内', trigger: 'blur' }
+    { min: 1, max: 20, message: '1-20字之内', trigger: 'blur' },
   ],
   startTime: [
     {
       type: 'date',
       required: true,
       message: '请选择开始时间',
-      trigger: 'change'
-    }
+      trigger: 'change',
+    },
   ],
   starDesc: [
     { required: true, message: '请输入说明', trigger: 'blur' },
-    { min: 1, max: 999, message: '1-999字之内', trigger: 'blur' }
+    { min: 1, max: 999, message: '1-999字之内', trigger: 'blur' },
   ],
   squareDesc: [
     { required: true, message: '请输入说明', trigger: 'blur' },
-    { min: 1, max: 999, message: '1-999字之内', trigger: 'blur' }
+    { min: 1, max: 999, message: '1-999字之内', trigger: 'blur' },
   ],
   triangleDesc: [
     { required: true, message: '请输入说明', trigger: 'blur' },
-    { min: 1, max: 999, message: '1-999字之内', trigger: 'blur' }
+    { min: 1, max: 999, message: '1-999字之内', trigger: 'blur' },
   ],
   defApplyUserId: [
     {
       required: true,
       message: '请选择默认审核人',
-      trigger: 'change'
-    }
-  ]
-});
+      trigger: 'change',
+    },
+  ],
+})
 
 /**
  * 型号可选
  */
-const modelOptions = computed(() => workFlowStore.styleList);
+const modelOptions = computed(() => workFlowStore.styleList)
 const form = ref<Partial<SaveOrUpdateResult>>({
   style: '',
   techGroup: '', //专业组
@@ -180,13 +177,13 @@ const form = ref<Partial<SaveOrUpdateResult>>({
   squareDesc: '表示由项目办产保助理直接负责的产保工作项目。',
   triangleDesc:
     '表示跨专业组、跨部门的工作项目，原则上总体专业设计部内部的工作项目自行闭环，跨部门的工作项目由室 (中心) 专项调度，必要时由项目办计划助理协助。',
-  defApplyUserId: ''
-});
+  defApplyUserId: '',
+})
 
 /**
  * 专业组
  */
-const proGroupOptions = computed(() => workFlowStore.userGroupList);
+const proGroupOptions = computed(() => workFlowStore.userGroupList)
 // const changeProGroup = async () => {
 //   const params = {
 //     size: 1000,
@@ -205,7 +202,7 @@ const proGroupOptions = computed(() => workFlowStore.userGroupList);
 /**
  * 审核人
  */
-const approverList = computed(() => workFlowStore.approverList);
+const approverList = computed(() => workFlowStore.approverList)
 // const approverList = ref<User[]>([]);
 // (async function getApproverList() {
 //   let { success, info } = await getUserListApi({
@@ -222,69 +219,69 @@ const approverList = computed(() => workFlowStore.approverList);
 /**
  * 创建或编辑流程
  */
-const loading = ref(false);
+const loading = ref(false)
 const handleConfirm = async (formEl: FormInstance | undefined) => {
-  if (!formEl) return;
+  if (!formEl) return
   formEl.validate(async (valid, fields) => {
     if (valid) {
-      loading.value = true;
+      loading.value = true
       try {
         if (mode.value === 'create' || mode.value === 'modify') {
-          mode.value === 'create' && delete form.value['id'];
-          const { success, info } = await saveOrUpdate(form.value);
-          if (!success) return;
-          workFlowStore.setInitState();
+          mode.value === 'create' && delete form.value['id']
+          const { success, info } = await saveOrUpdate(form.value)
+          if (!success) return
+          workFlowStore.setInitState()
           if (mode.value === 'create') {
-            ElMessage.success('创建成功');
-            EvenBus.$emit('goWorkFlow', info);
+            ElMessage.success('创建成功')
+            EvenBus.$emit('goWorkFlow', info)
           } else {
-            ElMessage.success('修改成功');
+            ElMessage.success('修改成功')
           }
         } else if (mode.value === 'copy') {
-          const sourceId = form.value['id'];
-          delete form.value['id'];
+          const sourceId = form.value['id']
+          delete form.value['id']
           const { success } = await copyProcess({
             ...form.value,
-            sourceId
-          });
-          if (!success) return;
-          workFlowStore.setInitState();
-          ElMessage.success('复制成功');
+            sourceId,
+          })
+          if (!success) return
+          workFlowStore.setInitState()
+          ElMessage.success('复制成功')
         }
-        EvenBus.$emit('queryTable', null);
-        dialogFormVisible.value = false;
+        EvenBus.$emit('queryTable', null)
+        dialogFormVisible.value = false
       } finally {
-        loading.value = false;
+        loading.value = false
       }
     } else {
-      console.log('error submit!', fields);
+      console.log('error submit!', fields)
     }
-  });
-};
+  })
+}
 
 interface Process {
-  row?: SaveOrUpdateResult;
-  mode: 'create' | 'modify' | 'copy';
+  row?: SaveOrUpdateResult
+  mode: 'create' | 'modify' | 'copy'
 }
 
 onMounted(() => {
   EvenBus.$on('openCreateFlowDialog', (value: Process) => {
     if (value.mode === 'create') {
-      mode.value = 'create';
+      mode.value = 'create'
     } else if (value.mode === 'modify') {
-      mode.value = 'modify';
-      form.value = { ...value.row };
+      mode.value = 'modify'
+      form.value = { ...value.row }
     } else if (value.mode === 'copy') {
-      mode.value = 'copy';
-      value.row!.style = [];
-      form.value = { ...value.row };
+      mode.value = 'copy'
+      value.row!.style = []
+      form.value = { ...value.row }
     }
-    dialogFormVisible.value = true;
-  });
-});
+    dialogFormVisible.value = true
+  })
+})
 onUnmounted(() => {
-  EvenBus.$off('openCreateFlowDialog');
-});
+  EvenBus.$off('openCreateFlowDialog')
+})
 </script>
 <style lang="scss">
 .create-flow-dialog {
@@ -297,9 +294,11 @@ onUnmounted(() => {
 .el-button--text {
   margin-right: 15px;
 }
+
 .el-select {
   width: 100%;
 }
+
 :deep(.el-input) {
   width: 100% !important;
 }

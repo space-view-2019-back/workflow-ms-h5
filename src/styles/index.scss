@@ -1,6 +1,6 @@
-@import 'src/styles/variables.module';
-@import 'src/styles/element-plus';
-@import './sidebar.scss';
+@import 'variables.module';
+@import 'element-plus';
+@import 'sidebar';
 @import 'tailwind.css';
 
 html,
@@ -27,8 +27,8 @@ body,
 .search {
   padding: 18px 0 0 10px;
   margin-bottom: 10px;
-  border-radius: 5px;
   border: 1px solid #ddd;
+  border-radius: 5px;
   box-shadow: 6px 2px 6px #ccc;
 }
 

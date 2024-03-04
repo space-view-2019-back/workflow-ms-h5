@@ -14,7 +14,8 @@
                 <el-icon
                   class="add-node-btn bottom-btn"
                   v-if="user.isSYS_MANAGE"
-                  ><CirclePlus />
+                >
+                  <CirclePlus />
                   <div class="expand-bottom-btn"></div>
                   <div class="bottom-btn-hover">
                     <div
@@ -56,77 +57,76 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import FlowEditorNode from './FlowEditorNode.vue';
+import { computed, onMounted, onUnmounted } from 'vue'
+import FlowEditorNode from './FlowEditorNode.vue'
 import {
+  createBranch,
+  createBranchByCard,
   createCard,
   createGroup,
-  createBranch,
-  createBranchByCard
-} from '../hooks';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import { cloneDeep } from 'lodash';
-import { CirclePlus } from '@element-plus/icons-vue';
-import SvgIcon from '@/components/SvgIcon/index.vue';
-import EvenBus from '@/utils/eventbus';
-import { GroupTypeEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types';
-import { useNode, useNodeUtil } from '../hooks/useNode';
-import { useUserStore } from '@/store/modules/user';
-import { useProcess } from '../hooks/useProcess';
-import dateUtil from '@/utils/dateUtil';
-import { removeBranch } from '@/api/process';
+} from '../hooks'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import { cloneDeep } from 'lodash-es'
+import { CirclePlus } from '@element-plus/icons-vue'
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import EvenBus from '@/utils/eventbus'
+import { GroupTypeEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
+import { useNode, useNodeUtil } from '../hooks/useNode'
+import { useUserStore } from '@/store/modules/user'
+import { useProcess } from '../hooks/useProcess'
+import dateUtil from '@/utils/dateUtil'
+import { removeBranch } from '@/api/process'
 
-const workFlowStore = useWorkFlowStore();
-const user = useUserStore();
+const workFlowStore = useWorkFlowStore()
+const user = useUserStore()
 
-const flowMainData = computed(() => workFlowStore.flowMainData);
+const flowMainData = computed(() => workFlowStore.flowMainData)
 
-const { removeNodeById, saveNode, updateNodeList } = useNode();
-const { getBranchByCardParentId, computedBranchStatus } = useNodeUtil();
+const { removeNodeById, saveNode, updateNodeList } = useNode()
+const { getBranchByCardParentId, computedBranchStatus } = useNodeUtil()
 const { updateFlowTime, updateBranchUpdateTime, updateAllNodeUpdateTime } =
-  useProcess();
+  useProcess()
 
-const getScheduledStartTime = computed(() => {
-  let time = flowMainData.value[0]?.scheduledStartTime;
+const getScheduledStartTime = () => {
+  let time = flowMainData.value[0]?.scheduledStartTime
   if (time) {
-    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm');
+    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm')
   }
-});
-const getScheduledEndTime = computed(() => {
-  let time =
-    flowMainData.value[flowMainData.value.length - 1]?.scheduledEndTime;
+}
+const getScheduledEndTime = () => {
+  let time = flowMainData.value[flowMainData.value.length - 1]?.scheduledEndTime
   if (time) {
-    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm');
+    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm')
   }
-});
+}
 
 /**
  * 添加分支(非根节点), 时间需要更新，节点状态选择默认
  */
 async function addBranch(preNode: any) {
-  let newBranch = createBranch();
-  newBranch.preNodeId = preNode.id;
-  const { success, info } = await saveNode(newBranch);
-  if (!success) return;
-  updateParentIdAndPreNodeId(newBranch, info);
+  let newBranch = createBranch()
+  newBranch.preNodeId = preNode.id
+  const { success, info } = await saveNode(newBranch)
+  if (!success) return
+  updateParentIdAndPreNodeId(newBranch, info)
   for (let i = 0; i < flowMainData.value.length; i++) {
-    const element = flowMainData.value[i];
+    const element = flowMainData.value[i]
     if (element.id === preNode.id) {
-      flowMainData.value.splice(i + 1, 0, newBranch);
-      break;
+      flowMainData.value.splice(i + 1, 0, newBranch)
+      break
     }
   }
-  let backupFlow = cloneDeep(flowMainData.value);
-  workFlowStore.computedTime();
+  let backupFlow = cloneDeep(flowMainData.value)
+  workFlowStore.computedTime()
   try {
-    const { success, info } = await updateNodeList(newBranch);
+    const { success, info } = await updateNodeList(newBranch)
     if (success) {
-      updateBranchUpdateTime(newBranch, info);
+      updateBranchUpdateTime(newBranch, info)
     } else {
-      workFlowStore.setFlowMainData(backupFlow);
+      workFlowStore.setFlowMainData(backupFlow)
     }
   } catch (error) {
-    workFlowStore.setFlowMainData(backupFlow);
+    workFlowStore.setFlowMainData(backupFlow)
   }
 }
 
@@ -134,25 +134,25 @@ async function addBranch(preNode: any) {
  * 添加同级分支
  */
 async function addSiblingBranch(branch: any) {
-  let newGroup = createGroup();
-  let cloneBranch = cloneDeep(branch);
-  newGroup.parentId = branch.id;
-  newGroup.preNodeId = branch.children[branch.children.length - 1].id;
-  cloneBranch.children.push(newGroup);
-  const { success, info } = await saveNode(newGroup);
-  if (!success) return;
-  branch.children.push(newGroup);
-  updateParentIdAndPreNodeId(branch, info);
+  let newGroup = createGroup()
+  let cloneBranch = cloneDeep(branch)
+  newGroup.parentId = branch.id
+  newGroup.preNodeId = branch.children[branch.children.length - 1].id
+  cloneBranch.children.push(newGroup)
+  let { success, info } = await saveNode(newGroup)
+  if (!success) return
+  branch.children.push(newGroup)
+  updateParentIdAndPreNodeId(branch, info)
   /* 重新计算状态分支状态 */
-  const backupTree = cloneDeep(workFlowStore.flowMainData);
-  computedBranchStatus(branch);
-  workFlowStore.computedTime();
-  branch.preNodeId = null;
-  const res = await updateNodeList(branch);
+  const backupTree = cloneDeep(workFlowStore.flowMainData)
+  computedBranchStatus(branch)
+  workFlowStore.computedTime()
+  branch.preNodeId = null
+  success = (await updateNodeList(branch)).success
   if (success) {
-    updateBranchUpdateTime(branch, info);
+    updateBranchUpdateTime(branch, info)
   } else {
-    workFlowStore.setFlowMainData(backupTree);
+    workFlowStore.setFlowMainData(backupTree)
   }
 }
 
@@ -161,56 +161,54 @@ async function addSiblingBranch(branch: any) {
  */
 async function delBranch(group: any) {
   for (let i = 0; i < flowMainData.value.length; i++) {
-    let element = flowMainData.value[i];
+    let element = flowMainData.value[i]
     if (element.id && element.id === group.parentId) {
       if (element.children.length < 3) {
         /* 如果当前分支只有2个group,则将剩下的一个转成card */
-        const branchId = group.parentId;
-        const otherGroup = element.children.find((e: any) => e.id !== group.id);
-        const saveCardIds = otherGroup.children.map((card: any) => card.id);
-        const { success } = await removeBranch({ branchId, saveCardIds });
+        const branchId = group.parentId
+        const otherGroup = element.children.find((e: any) => e.id !== group.id)
+        const saveCardIds = otherGroup.children.map((card: any) => card.id)
+        const { success } = await removeBranch({ branchId, saveCardIds })
         if (success) {
-          flowMainData.value.splice(i, 1);
-          const cards = [];
+          flowMainData.value.splice(i, 1)
+          const cards = []
           for (let m = 0; m < otherGroup.children.length; m++) {
-            const card = otherGroup.children[m];
-            card.parentId = null;
-            cards.push(card);
+            const card = otherGroup.children[m]
+            card.parentId = null
+            cards.push(card)
           }
-          flowMainData.value.splice(i, 0, ...cards);
-          const cloneFlowMainData = cloneDeep(flowMainData.value);
-          workFlowStore.computedTime();
-          const { success, info } = await updateNodeList(flowMainData.value);
+          flowMainData.value.splice(i, 0, ...cards)
+          const cloneFlowMainData = cloneDeep(flowMainData.value)
+          workFlowStore.computedTime()
+          const { success, info } = await updateNodeList(flowMainData.value)
           if (success) {
-            updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
-            break;
+            updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
+            break
           } else {
-            workFlowStore.setFlowMainData(cloneFlowMainData);
+            workFlowStore.setFlowMainData(cloneFlowMainData)
           }
-          break;
+          break
         }
       } else {
         /* 如果当前分支只有3个及以上group,则清除当前group */
         for (let j = 0; j < element.children.length; j++) {
-          const e = element.children[j];
+          const e = element.children[j]
           if (e.id && e.id === group.id) {
-            const success = await removeNodeById(group.id);
+            const success = await removeNodeById(group.id)
             if (success) {
-              element.children.splice(j, 1);
+              element.children.splice(j, 1)
 
-              const cloneFlowMainData = cloneDeep(flowMainData.value);
-              computedBranchStatus(element);
-              workFlowStore.computedTime();
-              const { success, info } = await updateNodeList(
-                flowMainData.value
-              );
+              const cloneFlowMainData = cloneDeep(flowMainData.value)
+              computedBranchStatus(element)
+              workFlowStore.computedTime()
+              const { success, info } = await updateNodeList(flowMainData.value)
               if (success) {
-                updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
-                break;
+                updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
+                break
               } else {
-                workFlowStore.setFlowMainData(cloneFlowMainData);
+                workFlowStore.setFlowMainData(cloneFlowMainData)
               }
-              break;
+              break
             }
           }
         }
@@ -223,51 +221,49 @@ async function delBranch(group: any) {
  * 添加操作（非根节点）
  */
 async function addCard(card: any) {
-  const newCard = createCard(card.nodeType);
-  newCard.preNodeId = card.propsData.id;
-  newCard.parentId = card.propsData.parentId;
-  const { success, info } = await saveNode(newCard);
-  if (!success) return;
-  const fakeId = newCard.fakeId;
-  newCard.id = info[fakeId].id;
-  newCard.updateTime = info[fakeId].updateTime;
-  let tree = flowMainData.value;
-  const backupTree = cloneDeep(tree);
-  addCardAction(tree, card.propsData, newCard);
+  const newCard = createCard(card.nodeType)
+  newCard.preNodeId = card.propsData.id
+  newCard.parentId = card.propsData.parentId
+  const { success, info } = await saveNode(newCard)
+  if (!success) return
+  const fakeId = newCard.fakeId
+  newCard.id = info[fakeId].id
+  newCard.updateTime = info[fakeId].updateTime
+  let tree = flowMainData.value
+  const backupTree = cloneDeep(tree)
+  addCardAction(tree, card.propsData, newCard)
   if (newCard.parentId) {
     // 分支内部加card, 分支的状态需要重新计算，时间需要重新计算，分支需要更新
-    const branch = getBranchByCardParentId(
-      flowMainData.value,
-      newCard.parentId
-    );
-    computedBranchStatus(branch);
-    workFlowStore.computedTime();
-    const { success, info } = await updateNodeList(branch);
+    const branch = getBranchByCardParentId(flowMainData.value, newCard.parentId)
+    computedBranchStatus(branch)
+    workFlowStore.computedTime()
+    const { success, info } = await updateNodeList(branch)
     if (success) {
-      updateBranchUpdateTime(branch, info);
+      updateBranchUpdateTime(branch, info)
     } else {
-      workFlowStore.setFlowMainData(backupTree);
+      workFlowStore.setFlowMainData(backupTree)
     }
   } else {
     // 分支外部添加card, 不需要更新状态，需要更新时间，只更新当前节点
-    workFlowStore.computedTime();
-    const { success, info } = await updateNodeList(newCard);
+    workFlowStore.computedTime()
+    const { success, info } = await updateNodeList(newCard)
     if (success && info[newCard.fakeId]) {
-      newCard.updateTime = info[newCard.fakeId].updateTime;
+      newCard.updateTime = info[newCard.fakeId].updateTime
     } else {
-      workFlowStore.setFlowMainData(backupTree);
+      workFlowStore.setFlowMainData(backupTree)
     }
   }
 }
+
 function addCardAction(tree: any[], item: any, newIns: any) {
-  let size = tree.length;
+  let size = tree.length
   for (let i = 0; i < size; i++) {
-    let element = tree[i];
+    let element = tree[i]
     if (element.id === item.id) {
-      tree.splice(i + 1, 0, newIns);
-      break;
+      tree.splice(i + 1, 0, newIns)
+      break
     } else if (element.children.length) {
-      addCardAction(element.children, item, newIns);
+      addCardAction(element.children, item, newIns)
     }
   }
 }
@@ -276,48 +272,49 @@ function addCardAction(tree: any[], item: any, newIns: any) {
  * 删除操作
  */
 async function delCard(currentCard: any) {
-  const success = await removeNodeById(currentCard.id);
-  if (!success) return;
-  let tree = flowMainData.value;
-  delCardAction(tree, currentCard);
-  if (workFlowStore.flowMainData.length === 0) return;
-  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
+  const success = await removeNodeById(currentCard.id)
+  if (!success) return
+  let tree = flowMainData.value
+  delCardAction(tree, currentCard)
+  if (workFlowStore.flowMainData.length === 0) return
+  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
   if (currentCard.parentId) {
     /* 分支内部删除，需要重新计算分支状态 */
     const tempBranch = getBranchByCardParentId(
       cloneFlowMainData,
       currentCard.parentId
-    );
-    computedBranchStatus(tempBranch);
-    const tempFlowMainDate = updateFlowTime(cloneFlowMainData);
-    const { success, info } = await updateNodeList(tempFlowMainDate);
+    )
+    computedBranchStatus(tempBranch)
+    const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
+    const { success, info } = await updateNodeList(tempFlowMainDate)
     if (success) {
       const branch = getBranchByCardParentId(
         flowMainData.value,
         currentCard.parentId
-      );
-      computedBranchStatus(branch);
-      updateFlowTime(flowMainData.value);
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
+      )
+      computedBranchStatus(branch)
+      updateFlowTime(flowMainData.value)
+      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
     }
   } else {
-    const tempFlowMainDate = updateFlowTime(cloneFlowMainData);
-    const { success, info } = await updateNodeList(tempFlowMainDate);
+    const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
+    const { success, info } = await updateNodeList(tempFlowMainDate)
     if (success) {
-      updateFlowTime(flowMainData.value);
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
+      updateFlowTime(flowMainData.value)
+      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
     }
   }
 }
+
 function delCardAction(tree: any[], item: any) {
-  let size = tree.length;
+  let size = tree.length
   for (let i = 0; i < size; i++) {
-    let element = tree[i];
+    let element = tree[i]
     if (element.id === item.id) {
-      tree.splice(i, 1);
-      break;
+      tree.splice(i, 1)
+      break
     } else if (element.children.length) {
-      delCardAction(element.children, item);
+      delCardAction(element.children, item)
     }
   }
 }
@@ -326,66 +323,66 @@ function delCardAction(tree: any[], item: any) {
  * 根节点添加分支或操作
  */
 const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
-  let backupFlowMainData = cloneDeep(flowMainData.value);
-  let newFlowMainData = cloneDeep(flowMainData.value);
-  let node = null;
+  let backupFlowMainData = cloneDeep(flowMainData.value)
+  let newFlowMainData = cloneDeep(flowMainData.value)
+  let node = null
   if (type === NodeOperateTypeEnum.BRANCH) {
     // 根节点添加分支时，遍历计算时间，但是不需要计算状态，按照默认即可
-    node = createBranch();
-    const { success, info } = await saveNode(node);
-    if (!success) return;
-    updateParentIdAndPreNodeId(node, info);
-    newFlowMainData.unshift(node);
+    node = createBranch()
+    const { success, info } = await saveNode(node)
+    if (!success) return
+    updateParentIdAndPreNodeId(node, info)
+    newFlowMainData.unshift(node)
   } else {
     // 根节点添加操作时，遍历计算时间，但是不需要计算状态，按照默认即可
-    node = createCard(type as unknown as NodeTypeEnum);
-    const { success, info } = await saveNode(node);
-    if (!success) return;
-    const fakeId = node.fakeId;
-    node.id = info[fakeId].id;
-    node.updateTime = info[fakeId].updateTime;
-    newFlowMainData.unshift(node);
+    node = createCard(type as unknown as NodeTypeEnum)
+    const { success, info } = await saveNode(node)
+    if (!success) return
+    const fakeId = node.fakeId
+    node.id = info[fakeId].id
+    node.updateTime = info[fakeId].updateTime
+    newFlowMainData.unshift(node)
   }
-  workFlowStore.setFlowMainData(newFlowMainData);
-  workFlowStore.computedTime();
-  const { success, info } = await updateNodeList([node]);
+  workFlowStore.setFlowMainData(newFlowMainData)
+  workFlowStore.computedTime()
+  const { success, info } = await updateNodeList([node])
   if (success && node.groupType === GroupTypeEnum.BRANCH) {
-    updateBranchUpdateTime(node, info);
+    updateBranchUpdateTime(node, info)
   } else if (
     success &&
     node.groupType === GroupTypeEnum.CARD &&
     info[node.fakeId]
   ) {
-    node.updateTime = info[node.fakeId].updateTime;
+    node.updateTime = info[node.fakeId].updateTime
   } else if (!success) {
-    workFlowStore.setFlowMainData(backupFlowMainData);
+    workFlowStore.setFlowMainData(backupFlowMainData)
   }
-};
+}
 
 /**
  * 新建或添加分支之后，更新parentId和preNodeId
  */
 function updateParentIdAndPreNodeId(node: any, info: any) {
   if (info[node.fakeId]) {
-    node.id = info[node.fakeId].id;
-    node.updateTime = info[node.fakeId].updateTime;
+    node.id = info[node.fakeId].id
+    node.updateTime = info[node.fakeId].updateTime
   }
   for (let i = 0; i < node.children.length; i++) {
-    const group = node.children[i];
+    const group = node.children[i]
     if (info[group.fakeId]?.id) {
-      group.id = info[group.fakeId].id;
-      group.updateTime = info[group.fakeId].updateTime;
+      group.id = info[group.fakeId].id
+      group.updateTime = info[group.fakeId].updateTime
     }
-    group.parentId = node.id;
-    i && (group.preNodeId = node.children[i - 1].id);
+    group.parentId = node.id
+    i && (group.preNodeId = node.children[i - 1].id)
     for (let j = 0; j < group.children.length; j++) {
-      const card = group.children[j];
+      const card = group.children[j]
       if (info[card.fakeId]?.id) {
-        card.id = info[card.fakeId].id;
-        card.updateTime = info[card.fakeId].updateTime;
+        card.id = info[card.fakeId].id
+        card.updateTime = info[card.fakeId].updateTime
       }
-      card.parentId = group.id;
-      j && (card.preNodeId = group.children[j - 1].id);
+      card.parentId = group.id
+      j && (card.preNodeId = group.children[j - 1].id)
     }
   }
 }
@@ -396,79 +393,82 @@ function updateParentIdAndPreNodeId(node: any, info: any) {
 async function cardToBranch(card: any) {
   let findIndex = flowMainData.value.findIndex(
     (node: any) => node.id === card.id
-  );
-  const promise = await removeNodeById(card.id);
-  if (promise && !promise.success) return;
-  flowMainData.value.splice(findIndex, 1);
-  let newBranch = createBranchByCard(card);
+  )
+  const promise = await removeNodeById(card.id)
+  if (promise && !promise.success) return
+  flowMainData.value.splice(findIndex, 1)
+  let newBranch = createBranchByCard(card)
   if (findIndex > 0) {
-    const preNode = flowMainData.value[findIndex - 1];
-    newBranch.preNodeId = preNode.id;
+    const preNode = flowMainData.value[findIndex - 1]
+    newBranch.preNodeId = preNode.id
   }
-  const { success, info } = await saveNode(newBranch);
-  if (!success) return;
-  updateParentIdAndPreNodeId(newBranch, info);
-  flowMainData.value.splice(findIndex, 0, newBranch);
-  let backupFlow = cloneDeep(flowMainData.value);
-  workFlowStore.computedTime();
+  const { success, info } = await saveNode(newBranch)
+  if (!success) return
+  updateParentIdAndPreNodeId(newBranch, info)
+  flowMainData.value.splice(findIndex, 0, newBranch)
+  let backupFlow = cloneDeep(flowMainData.value)
+  workFlowStore.computedTime()
   try {
-    const { success, info } = await updateNodeList(flowMainData.value);
+    const { success, info } = await updateNodeList(flowMainData.value)
     if (success) {
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info);
+      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
     } else {
-      workFlowStore.setFlowMainData(backupFlow);
+      workFlowStore.setFlowMainData(backupFlow)
     }
   } catch (error) {
-    workFlowStore.setFlowMainData(backupFlow);
+    workFlowStore.setFlowMainData(backupFlow)
   }
 }
 
 onMounted(() => {
   EvenBus.$on('addSiblingBranch', (branch: any) => {
-    addSiblingBranch(branch);
-  });
+    addSiblingBranch(branch)
+  })
   EvenBus.$on('addBranch', (branch: any) => {
-    addBranch(branch);
-  });
+    addBranch(branch)
+  })
   EvenBus.$on('delBranch', (group: any) => {
-    delBranch(group);
-  });
+    delBranch(group)
+  })
   EvenBus.$on('addCard', (branch: any) => {
-    addCard(branch);
-  });
+    addCard(branch)
+  })
   EvenBus.$on('delCard', (card: any) => {
-    delCard(card);
-  });
+    delCard(card)
+  })
   EvenBus.$on('cardToBranch', (card: any) => {
-    cardToBranch(card);
-  });
-});
+    cardToBranch(card)
+  })
+})
 onUnmounted(() => {
-  document.body.style['cursor'] = 'default';
-  EvenBus.$off('addSiblingBranch');
-  EvenBus.$off('addBranch');
-  EvenBus.$off('delBranch');
-  EvenBus.$off('addCard');
-  EvenBus.$off('delCard');
-  EvenBus.$off('cardToBranch');
-});
+  document.body.style['cursor'] = 'default'
+  EvenBus.$off('addSiblingBranch')
+  EvenBus.$off('addBranch')
+  EvenBus.$off('delBranch')
+  EvenBus.$off('addCard')
+  EvenBus.$off('delCard')
+  EvenBus.$off('cardToBranch')
+})
 </script>
 
 <style lang="scss">
 .flow-container {
   height: 100%;
+
   /* 重置和保存 */
   .flow-btns {
     position: fixed;
     left: 230px;
     z-index: 999;
   }
+
   .root-node-wrap {
-    min-width: 10000px;
-    min-height: 6000px;
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 10000px;
+    min-height: 6000px;
+
     // height: 100%;
     .flow-editor-node {
       margin: 0 auto;
@@ -483,6 +483,7 @@ onUnmounted(() => {
         flex-direction: column;
         align-items: center;
         padding: 0 20px;
+
         // min-height: 100%;
       }
 
@@ -490,64 +491,72 @@ onUnmounted(() => {
         display: flex;
         flex-direction: column;
         align-items: center;
+
         .larkflow-path-startnode {
+          position: relative;
           display: flex;
           flex-direction: column;
           align-items: center;
-          margin-top: 20px;
-          height: 118px;
           width: 310px;
-          position: relative;
+          height: 118px;
+          margin-top: 20px;
           text-align: center;
+
           .larkflow-path-startnode-text {
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-width: 100px;
             padding: 6px 10px;
-            box-sizing: border-box;
-            text-align: center;
-            border-radius: 4px;
-            background-color: #409eff;
-            color: #fff;
             font-size: 14px;
+            color: #fff;
+            text-align: center;
+            background-color: #409eff;
+            border-radius: 4px;
           }
+
           .larkflow-path-startnode-bottom-line {
             position: relative;
             flex: 1;
             width: 2px;
             background-color: #c2c5cc;
+
             &-btn {
-              display: inline-block;
               position: absolute;
-              width: 40px;
               top: 30%;
-              transform: translateX(-50%);
               z-index: 9;
+              display: inline-block;
+              width: 40px;
+              transform: translateX(-50%);
+
               .add-node-btn {
                 font-size: 27px;
                 color: #3370ff;
-                border-radius: 50%;
-                background-color: #fff;
                 cursor: pointer;
-              }
-              .bottom-btn-hover {
                 background-color: #fff;
-                display: none;
+                border-radius: 50%;
+              }
+
+              .bottom-btn-hover {
                 position: absolute;
-                padding: 10px;
-                left: 34px;
                 top: -22px;
-                border-radius: 8px;
+                left: 34px;
                 z-index: 999;
-                box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.075);
+                display: none;
+                padding: 10px;
+                background-color: #fff;
+                border-radius: 8px;
+                box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
+
                 div {
                   display: flex;
-                  align-items: center;
                   flex-direction: column;
+                  align-items: center;
                   width: 76px;
                   padding: 4px;
                   border-radius: 4px;
+
                   span {
                     display: block;
                     height: 22px;
@@ -555,44 +564,51 @@ onUnmounted(() => {
                     font-size: 14px;
                     font-style: normal;
                   }
+
                   .flow-icon {
                     width: 1em;
                     height: 1em;
+                    overflow: hidden;
                     vertical-align: -0.15em;
                     fill: #1677ff;
-                    overflow: hidden;
                   }
                 }
+
                 & > div:hover {
                   background-color: #4d82ff33;
                 }
-                &:after {
-                  content: '';
+
+                &::after {
                   position: absolute;
-                  background-color: #fff;
+                  top: 28px;
+                  left: -3px;
+                  z-index: -1;
                   width: 10px;
                   height: 10px;
+                  content: '';
+                  background-color: #fff;
                   border-top: solid 4px #fff;
                   border-right: solid 4px #fff;
                   transform: rotate(-135deg);
-                  left: -3px;
-                  top: 28px;
-                  z-index: -1;
                 }
               }
+
               .bottom-btn {
                 position: relative;
+
                 &:hover .bottom-btn-hover {
                   display: flex !important;
                   justify-content: space-between;
                 }
               }
+
               .expand-bottom-btn {
                 position: absolute;
                 top: 0;
                 left: 0;
                 width: 35px;
                 height: 35px;
+
                 &:hover + .bottom-btn .bottom-btn-hover {
                   display: flex !important;
                   justify-content: space-between;
@@ -601,19 +617,20 @@ onUnmounted(() => {
             }
           }
         }
+
         .larkflow-path-endnode {
+          position: relative;
+          box-sizing: border-box;
           display: flex;
           flex-direction: column;
           align-items: center;
           min-width: 100px;
           padding: 6px 10px;
-          box-sizing: border-box;
-          text-align: center;
-          border-radius: 4px;
-          background-color: #409eff;
-          color: #fff;
           font-size: 14px;
-          position: relative;
+          color: #fff;
+          text-align: center;
+          background-color: #409eff;
+          border-radius: 4px;
         }
       }
 
@@ -623,70 +640,76 @@ onUnmounted(() => {
         .add-node-btn {
           font-size: 27px;
           color: #3370ff;
-          border-radius: 50%;
-          background-color: #fff;
           cursor: pointer;
+          background-color: #fff;
+          border-radius: 50%;
         }
 
         .bottom-line-mask,
         .top-line-mask {
-          display: block;
           position: absolute;
+          display: block;
           width: 50%;
           height: 4px;
           background-color: #f5f6f7;
         }
 
         &.approval {
-          height: 188px;
-          width: 280px;
           position: relative;
+          width: 280px;
+          height: 188px;
+
           .flow-editor-node-container {
             position: absolute;
             top: 0;
             left: 50%;
+            z-index: 2;
             width: 260px;
+
             // height: 158px;
             transform: translateX(-50%);
-            z-index: 2;
+
             // border: 1px solid #111;
             .larkflow-steps-rectangle-card {
+              position: relative;
               width: 260px;
               height: 100px;
-              border-radius: 4px;
-              background-color: #ffffff;
               padding: 2px 6px;
-              position: relative;
-              border: 1px solid #aaa;
-              transition: all 0.3s;
               cursor: pointer;
+              background-color: #fff;
+              border: 1px solid #aaa;
+              border-radius: 4px;
+              transition: all 0.3s;
             }
+
             .larkflow-steps-ellipse-card {
+              position: relative;
               width: 260px;
               height: 115px;
-              border-radius: 50%;
-              background-color: #ffffff;
               padding: 16px;
               padding-top: 22px;
-              position: relative;
-              border: 1px solid #aaa;
-              transition: all 0.3s;
+
               // overflow: auto;
               cursor: pointer;
+              background-color: #fff;
+              border: 1px solid #aaa;
+              border-radius: 50%;
+              transition: all 0.3s;
             }
+
             .larkflow-steps-circular-card {
               position: relative;
               left: 50%;
-              transform: translateX(-50%);
               width: 120px;
               height: 120px;
-              border-radius: 50%;
-              background-color: #2a82e4;
               padding: 16px;
               padding-top: 22px;
-              border: 1px solid #aaa;
-              transition: all 0.3s;
               cursor: pointer;
+              background-color: #2a82e4;
+              border: 1px solid #aaa;
+              border-radius: 50%;
+              transition: all 0.3s;
+              transform: translateX(-50%);
 
               .larkflow-card-content {
                 text-align: center;
@@ -695,21 +718,21 @@ onUnmounted(() => {
           }
 
           .bottom-v-line {
-            height: 218px;
             position: absolute;
             bottom: 0;
             left: 50%;
-            transform: translateX(-50%);
             width: 2px;
+            height: 218px;
             background-color: #c2c5cc;
+            transform: translateX(-50%);
           }
 
           .add-node-btn {
             position: absolute;
             bottom: 30px;
             left: 50%;
-            transform: translateX(-50%);
             z-index: 9;
+            transform: translateX(-50%);
           }
         }
 
@@ -724,9 +747,9 @@ onUnmounted(() => {
 
           > .top-h-line {
             height: 2px;
-            background-color: #c2c5cc;
             margin-top: 13px;
             margin-bottom: -15px;
+            background-color: #c2c5cc;
           }
 
           > .bottom-h-line {
@@ -735,22 +758,22 @@ onUnmounted(() => {
           }
 
           > .bottom-v-line {
-            height: 60px;
-            width: 2px;
-            background-color: #c2c5cc;
             align-self: center;
+            width: 2px;
+            height: 60px;
+            background-color: #c2c5cc;
           }
 
           .add-branch {
+            z-index: 1;
             align-self: center;
             margin-bottom: 16px;
-            z-index: 1;
           }
 
           > .add-node-btn {
+            align-self: center;
             margin-top: -43px;
             margin-bottom: 15px;
-            align-self: center;
           }
 
           .flow-editor-node.branch:first-child > .top-line-mask {
@@ -769,15 +792,15 @@ onUnmounted(() => {
           }
 
           .flow-editor-node.branch:last-child > .bottom-line-mask {
-            bottom: -2px;
             right: 0;
+            bottom: -2px;
           }
 
           .flow-editor-node.branch > .bottom-v-line {
             display: block;
+            flex-grow: 1;
             width: 2px;
             background-color: #c2c5cc;
-            flex-grow: 1;
           }
         }
 
@@ -790,53 +813,53 @@ onUnmounted(() => {
             position: absolute;
             top: 0;
             left: 0;
-            width: 310px;
             z-index: 2;
-
+            width: 310px;
             background: #fff;
 
             .node-condition {
+              position: relative;
               width: 310px;
               height: 100px;
-              position: relative;
 
               .larkflow-filter-container {
                 box-sizing: border-box;
                 padding: 20px 34px 20px 16px;
-                border-radius: 8px;
-                border: 1px solid transparent;
-                box-shadow: 0 4px 16px 0 rgba(31, 35, 41, 0.1);
-                background-color: #ffffff;
                 cursor: pointer;
+                background-color: #fff;
+                border: 1px solid transparent;
+                border-radius: 8px;
+                box-shadow: 0 4px 16px 0 rgb(31 35 41 / 10%);
                 transition: border-color 0.3s;
               }
 
               .node-condition-con {
                 height: 60px;
+                overflow: hidden;
                 font-size: 14px;
                 line-height: 20px;
                 color: #1f2329;
-                overflow: hidden;
               }
 
               .filter-close {
+                position: absolute;
+                top: 16px;
+                right: 16px;
                 width: 14px;
                 height: 14px;
                 font-size: 18px;
                 line-height: 13px;
-                cursor: pointer;
-                position: absolute;
-                right: 16px;
-                top: 16px;
                 color: #646a73;
+                cursor: pointer;
                 transition: 0.3s opacity;
               }
 
               .node-condition-con-empty {
                 display: flex;
                 flex-direction: column;
-                justify-content: center;
                 align-items: center;
+                justify-content: center;
+
                 .node-condition-con-empty-btn {
                   margin-top: 8px;
                 }
@@ -845,12 +868,11 @@ onUnmounted(() => {
           }
 
           .bottom-v-line {
-            height: 160px;
-
             position: absolute;
             bottom: 0;
             left: 154px;
             width: 2px;
+            height: 160px;
             background-color: #c2c5cc;
           }
 
@@ -863,10 +885,10 @@ onUnmounted(() => {
 
         &.branch {
           & > .top-v-line {
-            display: block;
             position: absolute;
             top: -31px;
             left: calc(50% - 1px);
+            display: block;
             width: 2px;
             height: 31px;
             background-color: #c2c5cc;
@@ -890,17 +912,19 @@ onUnmounted(() => {
         flex-direction: column;
         width: 200px;
         border-radius: 8px;
+
         .guanbi {
+          position: absolute;
+          top: 16px;
+          right: 16px;
           width: 14px;
           height: 14px;
           font-size: 13px;
           line-height: 13px;
+          color: #fff;
           cursor: pointer;
-          position: absolute;
-          right: 16px;
-          top: 16px;
-          color: #ffffff;
           transition: 0.3s opacity;
+
           .el-icon-close {
             font-size: 18px;
           }

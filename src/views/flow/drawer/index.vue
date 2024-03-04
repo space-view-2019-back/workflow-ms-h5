@@ -8,57 +8,59 @@
     @close="closeDrawer"
   >
     <template #header>
-      <HeaderSteps :nodeDetails="nodeDetails" />
+      <HeaderSteps :node-details="nodeDetails" />
     </template>
     <template #default>
-      <DrawerContent :nodeDetails="nodeDetails" @closeDrawer="closeDrawer" />
+      <DrawerContent :node-details="nodeDetails" @close-drawer="closeDrawer" />
     </template>
   </el-drawer>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, onUnmounted } from 'vue';
-import DrawerContent from './DrawerContent.vue';
-import HeaderSteps from './HeaderSteps.vue';
-import EvenBus from '@/utils/eventbus';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
+import { onMounted, onUnmounted, ref } from 'vue'
+import DrawerContent from './DrawerContent.vue'
+import HeaderSteps from './HeaderSteps.vue'
+import EvenBus from '@/utils/eventbus'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
 
-const workFlowStore = useWorkFlowStore();
+const workFlowStore = useWorkFlowStore()
 
-const drawerVisible = ref(false);
+const drawerVisible = ref(false)
 
-const nodeDetails = ref({});
+const nodeDetails = ref({})
 
 const openDrawer = () => {
-  workFlowStore.setDrawerOpen(true);
-};
+  workFlowStore.setDrawerOpen(true)
+}
 const closeDrawer = () => {
-  drawerVisible.value = false;
-  workFlowStore.setDrawerOpen(false);
-};
+  drawerVisible.value = false
+  workFlowStore.setDrawerOpen(false)
+}
 
 onMounted(() => {
   EvenBus.$on('showDrawer', (data: any) => {
-    nodeDetails.value = data;
-    drawerVisible.value = true;
-    const flowMain = document.getElementsByClassName('flow-main')[0];
-    (flowMain as HTMLElement).style['cursor'] = 'default';
-  });
-});
+    nodeDetails.value = data
+    drawerVisible.value = true
+    const flowMain = document.getElementsByClassName('flow-main')[0]
+    ;(flowMain as HTMLElement).style['cursor'] = 'default'
+  })
+})
 
 onUnmounted(() => {
-  EvenBus.$off('showDrawer');
-});
+  EvenBus.$off('showDrawer')
+})
 </script>
 <style lang="scss">
 .flow-main-el-drawer {
   .el-drawer {
     width: 600px !important;
+
     .el-drawer__header {
       padding: 0;
-      margin-bottom: 0px;
+      margin-bottom: 0;
     }
   }
+
   .el-drawer__close-btn {
     position: relative;
     top: 30px;

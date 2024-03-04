@@ -1,17 +1,17 @@
-import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
+import request from '@/utils/request'
+import { AxiosPromise } from 'axios'
 import {
   BasicModel,
-  LoginData,
-  SendSmsCode,
-  TokenResult,
-  VerifyCode,
-  SendSmsCodeResult,
   LoginByMobile,
   LoginByMobileApiResult,
+  LoginData,
+  SendSmsCode,
+  SendSmsCodeResult,
+  TokenResult,
   UserList,
-  UserListResult
-} from './types';
+  UserListResult,
+  VerifyCode,
+} from './types'
 
 /**
  *
@@ -22,8 +22,8 @@ export function loginApi(data: LoginData): AxiosPromise<TokenResult> {
   return request({
     url: '/api/v1/auth/login',
     method: 'post',
-    params: data
-  });
+    params: data,
+  })
 }
 
 /**
@@ -34,9 +34,9 @@ export function logoutApi() {
     url: '/user/logout',
     method: 'POST',
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -45,8 +45,8 @@ export function logoutApi() {
 export function getCaptcha(): AxiosPromise<VerifyCode> {
   return request({
     url: '/captcha?t=' + new Date().getTime().toString(),
-    method: 'get'
-  });
+    method: 'get',
+  })
 }
 
 /**
@@ -58,9 +58,9 @@ export function sendSmsCodeApi(data: SendSmsCode): Promise<SendSmsCodeResult> {
     method: 'post',
     data,
     headers: {
-      'Content-type': 'multipart/form-data;charset=UTF-8'
-    }
-  });
+      'Content-type': 'multipart/form-data;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -74,9 +74,9 @@ export function loginByMobileApi(
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -90,7 +90,7 @@ export function getUserListApi(
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }

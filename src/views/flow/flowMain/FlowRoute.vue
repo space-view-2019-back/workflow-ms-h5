@@ -45,26 +45,26 @@
   </div>
 </template>
 <script setup lang="ts">
-import FlowBranch from './FlowBranch.vue';
-import { CirclePlus } from '@element-plus/icons-vue';
-import SvgIcon from '@/components/SvgIcon/index.vue';
-import EvenBus from '@/utils/eventbus';
-import { useUserStore } from '@/store/modules/user';
-import { NodeOperateTypeEnum } from '../types';
+import FlowBranch from './FlowBranch.vue'
+import { CirclePlus } from '@element-plus/icons-vue'
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import EvenBus from '@/utils/eventbus'
+import { useUserStore } from '@/store/modules/user'
+import { NodeOperateTypeEnum } from '../types'
 
 const props = defineProps({
-  data: { type: Object }
-});
+  data: { type: Object },
+})
 
-const user = useUserStore();
+const user = useUserStore()
 function addBranch() {
-  EvenBus.$emit('addSiblingBranch', props.data);
+  EvenBus.$emit('addSiblingBranch', props.data)
 }
 function addBranchOrCard(type: NodeOperateTypeEnum) {
   if (type === NodeOperateTypeEnum.BRANCH) {
-    EvenBus.$emit('addBranch', props.data);
+    EvenBus.$emit('addBranch', props.data)
   } else {
-    EvenBus.$emit('addCard', { propsData: props.data, nodeType: type });
+    EvenBus.$emit('addCard', { propsData: props.data, nodeType: type })
   }
 }
 </script>
@@ -72,23 +72,26 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 .add-node-btn {
   z-index: 9;
 }
+
 .add-node-btn-con {
-  background-color: #fff;
-  display: none;
   position: absolute;
-  padding: 10px;
-  left: 34px;
   top: -12px;
-  border-radius: 4px;
+  left: 34px;
   z-index: 9;
-  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.075);
+  display: none;
+  padding: 10px;
+  background-color: #fff;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
+
   div {
     display: flex;
-    align-items: center;
     flex-direction: column;
+    align-items: center;
     width: 76px;
     padding: 4px;
     border-radius: 4px;
+
     span {
       display: block;
       height: 22px;
@@ -96,52 +99,60 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
       font-size: 14px;
       font-style: normal;
     }
+
     .flow-icon {
       width: 1em;
       height: 1em;
+      overflow: hidden;
       vertical-align: -0.15em;
       fill: #1677ff;
-      overflow: hidden;
     }
   }
+
   & > div:hover {
     background-color: #4d82ff33;
   }
-  &:after {
-    content: '';
+
+  &::after {
     position: absolute;
-    background-color: #fff;
+    top: 18px;
+    left: -3px;
+    z-index: -1;
     width: 10px;
     height: 10px;
+    content: '';
+    background-color: #fff;
     border-top: solid 4px #fff;
     border-right: solid 4px #fff;
     transform: rotate(-135deg);
-    left: -3px;
-    top: 18px;
-    z-index: -1;
   }
 }
+
 .bottom-btn {
   position: relative;
+
   &:hover .add-node-btn-con {
     display: flex !important;
     justify-content: space-between;
   }
 }
+
 .expand-bottom-btn {
   position: absolute;
   top: 0;
   left: 0;
   width: 35px;
   height: 35px;
+
   &:hover + .bottom-btn .add-node-btn-con {
     display: flex !important;
     justify-content: space-between;
   }
 }
+
 .add-branch {
-  padding: 7px 15px;
   width: 80px;
   height: 28px;
+  padding: 7px 15px;
 }
 </style>
