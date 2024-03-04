@@ -79,6 +79,10 @@ service.interceptors.response.use(
         });
       }
     }
+    ElMessage({
+      message: error.message || '系统出错',
+      type: 'error'
+    });
     return Promise.reject(error.message);
   }
 );

@@ -13,6 +13,14 @@ export enum StatusEnum {
 /**
  * 节点操作类型
  */
+export enum AccessStatusEnum {
+  NO_ACCESS, // 不接入
+  ACCESS // 接入
+}
+
+/**
+ * 节点操作类型
+ */
 export enum NodeOperateTypeEnum {
   TECHNOLOGY = 1,
   QUALITY = 2,
@@ -28,6 +36,7 @@ export type statusWarningKeys = 1 | 2 | 3 | 4;
  * 节点类型枚举
  */
 export enum NodeTypeEnum {
+  DEFAULT = -1,
   TECHNOLOGY = 1,
   QUALITY = 2,
   MILEPOST = 3

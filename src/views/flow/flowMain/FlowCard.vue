@@ -11,7 +11,7 @@
           <div
             class="larkflow-steps-rectangle-card"
             :class="getClass(data.nodeStatus)"
-            v-if="data.nodeType === NodeOperateTypeEnum.TECHNOLOGY"
+            v-if="data.nodeType === NodeTypeEnum.TECHNOLOGY"
           >
             <el-icon
               class="filter-close"
@@ -75,7 +75,7 @@
           <div
             class="larkflow-steps-ellipse-card"
             :class="getClass(data.nodeStatus)"
-            v-else-if="data.nodeType === NodeOperateTypeEnum.QUALITY"
+            v-else-if="data.nodeType === NodeTypeEnum.QUALITY"
           >
             <el-icon
               class="filter-close"
@@ -160,15 +160,15 @@
       <div class="expand-bottom-btn"></div>
       <div class="bottom-btn-hover">
         <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
-          <svg-icon icon-class="operate" />
+          <svg-icon icon-class="setting" />
           <span>技术节点</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
-          <svg-icon icon-class="operate" />
+          <svg-icon icon-class="security2" />
           <span>质量节点</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
-          <svg-icon icon-class="operate" />
+          <svg-icon icon-class="milestone" />
           <span>里程碑</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
@@ -185,15 +185,17 @@ import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue';
 import SvgIcon from '@/components/SvgIcon/index.vue';
 import EvenBus from '@/utils/eventbus';
 import dateUtil from '@/utils/dateUtil';
-import { NodeOperateTypeEnum, StatusEnum } from '../types';
+import { NodeOperateTypeEnum, NodeTypeEnum, StatusEnum } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useUserStore } from '@/store/modules/user';
+import { PropType } from 'vue';
+import { Card } from '../hooks';
 
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
 const props = defineProps({
-  data: { required: true, type: Object }
+  data: { required: true, type: Object as PropType<Card> }
 });
 
 /**
@@ -263,9 +265,9 @@ const formatTime = (time: string) => {
   return dateUtil.format(new Date(time), 'MM/dd HH:mm');
 };
 
-const formatDuration = (workDuration: number) => {
-  let days = Math.floor(workDuration / 24);
-  let hours = workDuration % 24;
+const formatDuration = (workDuration: number | string) => {
+  let days = Math.floor(Number(workDuration) / 24);
+  let hours = Number(workDuration) % 24;
   return `${days}天${hours}小时`;
 };
 
@@ -424,6 +426,7 @@ function cardToBranch() {
       padding: 0 4px;
       font-size: 14px;
       font-style: normal;
+      color: #5a5b6a;
     }
     .flow-icon {
       width: 1em;

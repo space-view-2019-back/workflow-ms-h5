@@ -1,3 +1,5 @@
+import { TechGroupTypeEnum } from '@/views/flow/types';
+
 /**
  * 基础返回信息
  */
@@ -12,17 +14,25 @@ export interface BasicModel<T> {
  * 保存或更新流程
  */
 export interface saveOrUpdate {
-  defApplyUserId: string;
+  defApplyUserId: any;
   id?: string;
   name: string;
+  holidayCfg: Array<HolidayEnum>;
+  joinUseNodeId?: string;
   startTime: string;
   style: string | Array<string>;
-  techGroup: string;
+  techGroup: TechGroupTypeEnum;
   starDesc: string;
   squareDesc: string;
   triangleDesc: string;
 }
 
+export enum HolidayEnum {
+  WorkDay, // 工作日
+  Holiday, // j节假日
+  Weekend, // 双休日
+  CompensatoryDay // 调休日
+}
 /**
  * 保存或更新流程结果
  */

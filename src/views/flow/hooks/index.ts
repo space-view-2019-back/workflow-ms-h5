@@ -3,7 +3,8 @@ import {
   NodeTypeEnum,
   GroupTypeEnum,
   StatusEnum,
-  TechGroupTypeEnum
+  TechGroupTypeEnum,
+  AccessStatusEnum
 } from '../types';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useNodeUtil } from '../hooks/useNode';
@@ -193,7 +194,19 @@ export const createModelOptions = () => {
 /**
  * 创建空责任人
  */
-export const createEmptyUser = () => {
+export interface User {
+  createTime: string;
+  id: number | string | null;
+  lastLoginLog?: any;
+  mobile: string;
+  nickname: string;
+  onLine: boolean;
+  role: string;
+  status: string;
+  techGroup: string;
+  username: string;
+}
+export const createEmptyUser = (): User => {
   return {
     createTime: '',
     id: null,
@@ -206,7 +219,6 @@ export const createEmptyUser = () => {
     mobile: '',
     nickname: '',
     onLine: false,
-    password: '',
     role: '',
     status: '',
     techGroup: '',
@@ -216,14 +228,39 @@ export const createEmptyUser = () => {
 /**
  * 创建指令
  */
-export const createCard = (nodeType?: NodeTypeEnum): any => {
+export interface Card {
+  groupType: GroupTypeEnum;
+  nodeType: NodeTypeEnum;
+  processId: string | undefined;
+  fakeId: string;
+  parentId: string | null;
+  nodeStatus: StatusEnum;
+  name: string;
+  dutyUser: any;
+  approveUser: any;
+  description: string;
+  workDuration: number | string;
+  preNodeId: null | string;
+  scheduledStartTime: string;
+  scheduledEndTime: string;
+  scheduledLastStartTime: string;
+  scheduledLastEndTime: string;
+  actualStartTime: string;
+  actualEndTime: string;
+  accessStatus: AccessStatusEnum;
+  techGroupType: TechGroupTypeEnum;
+  id?: string;
+  updateTime?: string;
+  children: any[];
+}
+export const createCard = (nodeType?: NodeTypeEnum): Card => {
   return {
     groupType: GroupTypeEnum.CARD,
     nodeType: nodeType || NodeTypeEnum.TECHNOLOGY,
     processId: workFlowStore.defaultConfig?.id,
     fakeId: getSnowFlakeId(),
     parentId: null,
-    nodeStatus: 1,
+    nodeStatus: StatusEnum.UN_START,
     name: '',
     dutyUser: createEmptyUser(),
     approveUser: createEmptyUser(),
@@ -236,17 +273,33 @@ export const createCard = (nodeType?: NodeTypeEnum): any => {
     scheduledLastEndTime: '',
     actualStartTime: '',
     actualEndTime: '',
-    children: [],
-    techGroupType: TechGroupTypeEnum.SQUARE
+    accessStatus: AccessStatusEnum.ACCESS,
+    techGroupType: TechGroupTypeEnum.SQUARE,
+    children: []
   };
 };
 
 /**
  * 创建group
  */
-export const createGroup = (card?: any) => {
+export interface Group {
+  groupType: GroupTypeEnum;
+  nodeStatus: 1 | 4;
+  nodeType: NodeTypeEnum;
+  processId?: string;
+  fakeId: string;
+  parentId: string;
+  preNodeId: string | null;
+  children: Card[];
+  workDuration: number | string;
+  scheduledStartTime: string;
+  scheduledEndTime: string;
+  scheduledLastStartTime: string;
+  scheduledLastEndTime: string;
+}
+export const createGroup = (card?: Card): Group => {
   const newIns = card || createCard();
-  const newGroup: any = {
+  const newGroup: Group = {
     groupType: GroupTypeEnum.GROUP,
     nodeStatus: 1, // 只有两种状态，1 和 4
     nodeType: 1,
@@ -269,8 +322,24 @@ export const createGroup = (card?: any) => {
 /**
  * @returns 创建分支
  */
-export const createBranch = () => {
-  const newBranch: any = {
+export interface Branch {
+  groupType: GroupTypeEnum;
+  nodeStatus: 1 | 4;
+  nodeType: 1;
+  processId?: string;
+  id: string;
+  fakeId: string;
+  parentId: string;
+  preNodeId?: string | null;
+  workDuration: number | string;
+  scheduledStartTime: string;
+  scheduledEndTime: string;
+  scheduledLastStartTime: string;
+  scheduledLastEndTime: string;
+  children: Group[];
+}
+export const createBranch = (): Branch => {
+  const newBranch: Branch = {
     groupType: GroupTypeEnum.BRANCH,
     nodeStatus: 1, // 只有两种状态，1 和 4
     nodeType: 1,

@@ -20,15 +20,15 @@
                     <div
                       @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
                     >
-                      <svg-icon icon-class="operate" />
+                      <svg-icon icon-class="setting" />
                       <span>技术节点</span>
                     </div>
                     <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
-                      <svg-icon icon-class="operate" />
+                      <svg-icon icon-class="security2" />
                       <span>质量节点</span>
                     </div>
                     <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
-                      <svg-icon icon-class="operate" />
+                      <svg-icon icon-class="milestone" />
                       <span>里程碑</span>
                     </div>
                     <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
@@ -62,7 +62,9 @@ import {
   createCard,
   createGroup,
   createBranch,
-  createBranchByCard
+  createBranchByCard,
+  Card,
+  Branch
 } from '../hooks';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { cloneDeep } from 'lodash';
@@ -75,6 +77,7 @@ import { useUserStore } from '@/store/modules/user';
 import { useProcess } from '../hooks/useProcess';
 import dateUtil from '@/utils/dateUtil';
 import { removeBranch } from '@/api/process';
+import { ElMessage } from 'element-plus';
 
 const workFlowStore = useWorkFlowStore();
 const user = useUserStore();
@@ -103,7 +106,7 @@ const getScheduledEndTime = computed(() => {
 /**
  * 添加分支(非根节点), 时间需要更新，节点状态选择默认
  */
-async function addBranch(preNode: any) {
+async function addBranch(preNode: Card | Branch) {
   let newBranch = createBranch();
   newBranch.preNodeId = preNode.id;
   const { success, info } = await saveNode(newBranch);
@@ -222,52 +225,48 @@ async function delBranch(group: any) {
 /**
  * 添加操作（非根节点）
  */
-async function addCard(card: any) {
+async function addCard(card: { propsData: Card; nodeType: NodeTypeEnum }) {
   const newCard = createCard(card.nodeType);
-  newCard.preNodeId = card.propsData.id;
+  newCard.preNodeId = card.propsData.id!;
   newCard.parentId = card.propsData.parentId;
+  const cloneFlowMainData = cloneDeep(flowMainData.value);
+  addCardAction(cloneFlowMainData, card.propsData, newCard);
+  updateFlowTime(cloneFlowMainData); // 计算开始时间和结束时间
   const { success, info } = await saveNode(newCard);
-  if (!success) return;
   const fakeId = newCard.fakeId;
   newCard.id = info[fakeId].id;
   newCard.updateTime = info[fakeId].updateTime;
-  let tree = flowMainData.value;
-  const backupTree = cloneDeep(tree);
-  addCardAction(tree, card.propsData, newCard);
+  if (!success) return;
   if (newCard.parentId) {
-    // 分支内部加card, 分支的状态需要重新计算，时间需要重新计算，分支需要更新
-    const branch = getBranchByCardParentId(
-      flowMainData.value,
-      newCard.parentId
-    );
+    // 分支内部加card, 分支的状态需要重新计算，分支的时间需要重新计算，分支需要更新
+    const branch = getBranchByCardParentId(cloneFlowMainData, newCard.parentId);
     computedBranchStatus(branch);
-    workFlowStore.computedTime();
-    const { success, info } = await updateNodeList(branch);
-    if (success) {
-      updateBranchUpdateTime(branch, info);
-    } else {
-      workFlowStore.setFlowMainData(backupTree);
+    const promise = await updateNodeList(branch);
+    if (promise.success) {
+      updateBranchUpdateTime(branch, promise.info);
     }
   } else {
-    // 分支外部添加card, 不需要更新状态，需要更新时间，只更新当前节点
-    workFlowStore.computedTime();
-    const { success, info } = await updateNodeList(newCard);
-    if (success && info[newCard.fakeId]) {
-      newCard.updateTime = info[newCard.fakeId].updateTime;
-    } else {
-      workFlowStore.setFlowMainData(backupTree);
-    }
+    // 分支外部添加card, 只更新当前节点，其他全部不动
   }
+  workFlowStore.setFlowMainData(cloneFlowMainData);
 }
-function addCardAction(tree: any[], item: any, newIns: any) {
+/**
+ * 把新增的newTarget(可能是分支)插入到target位置的后面
+ *
+ */
+function addCardAction(
+  tree: any[],
+  target: Card | Branch,
+  newTarget: Card | Branch
+) {
   let size = tree.length;
   for (let i = 0; i < size; i++) {
     let element = tree[i];
-    if (element.id === item.id) {
-      tree.splice(i + 1, 0, newIns);
+    if (element.id === target.id) {
+      tree.splice(i + 1, 0, newTarget);
       break;
     } else if (element.children.length) {
-      addCardAction(element.children, item, newIns);
+      addCardAction(element.children, target, newTarget);
     }
   }
 }
@@ -554,12 +553,12 @@ onUnmounted(() => {
                     padding: 0 4px;
                     font-size: 14px;
                     font-style: normal;
+                    color: #5a5b6a;
                   }
                   .flow-icon {
                     width: 1em;
                     height: 1em;
                     vertical-align: -0.15em;
-                    fill: #1677ff;
                     overflow: hidden;
                   }
                 }

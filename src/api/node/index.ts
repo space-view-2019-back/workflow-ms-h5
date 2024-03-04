@@ -1,6 +1,7 @@
 import request from '@/utils/request';
 import qs from 'qs';
 import { BasicModel, Operation, NodeLogsType } from './types';
+import { AccessStatusEnum } from '@/views/flow/types';
 
 /**
  * 获取流程节点列表
@@ -112,6 +113,26 @@ export function getNodeUpdateTime(id: string): Promise<BasicModel<any>> {
     data: qs.stringify({ processNodeId: id }, { arrayFormat: 'brackets' }),
     headers: {
       'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    }
+  });
+}
+
+/**
+ * 设置节点的接入状态
+ */
+export function setNodeAccessApi(
+  accessStatus: AccessStatusEnum,
+  nodeId: string
+): Promise<BasicModel<any>> {
+  return request({
+    url: '/processNode/setNodeAccess',
+    method: 'post',
+    data: {
+      accessStatus,
+      nodeId
+    },
+    headers: {
+      'content-type': 'application/json;charset=UTF-8'
     }
   });
 }

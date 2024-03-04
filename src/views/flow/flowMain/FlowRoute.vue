@@ -25,15 +25,15 @@
       <div class="expand-bottom-btn"></div>
       <div class="add-node-btn-con">
         <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
-          <svg-icon icon-class="operate" />
+          <svg-icon icon-class="setting" />
           <span>技术节点</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
-          <svg-icon icon-class="operate" />
+          <svg-icon icon-class="security2" />
           <span>质量节点</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
-          <svg-icon icon-class="operate" />
+          <svg-icon icon-class="milestone" />
           <span>里程碑</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
@@ -95,6 +95,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
       padding: 0 4px;
       font-size: 14px;
       font-style: normal;
+      color: #5a5b6a;
     }
     .flow-icon {
       width: 1em;

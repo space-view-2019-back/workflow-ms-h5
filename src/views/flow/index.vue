@@ -92,11 +92,6 @@ onUnmounted(() => {
   position: relative;
   padding: 4px;
   height: 100%;
-  .el-switch {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-  }
   .flow-main {
     position: relative;
     padding: 12px;

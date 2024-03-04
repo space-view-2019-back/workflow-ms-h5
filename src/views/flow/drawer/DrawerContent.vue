@@ -189,6 +189,18 @@
         }}</span>
       </el-form-item>
       <el-form-item
+        label="是否接入："
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+      >
+        <el-switch
+          :model-value="form.accessStatus"
+          :active-value="AccessStatusEnum.ACCESS"
+          :inactive-value="AccessStatusEnum.NO_ACCESS"
+          @change="changeAccessStatus"
+          v-loading="accessStatusLoading"
+        ></el-switch>
+      </el-form-item>
+      <el-form-item
         label="关联子流程："
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
@@ -294,14 +306,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed, PropType } from 'vue';
 import { StarFilled, Top, Bottom } from '@element-plus/icons-vue';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
 import { useUserStore } from '@/store/modules/user';
 import {
   useMaps,
   judgePreviousNodeCompletedOrNot,
-  createEmptyUser
+  createEmptyUser,
+  Card
 } from '../hooks';
 import dateUtil from '@/utils/dateUtil';
 import {
@@ -310,7 +323,8 @@ import {
   statusWarningKeys,
   StatusEnum,
   TechGroupTypeEnum,
-  GroupTypeEnum
+  GroupTypeEnum,
+  AccessStatusEnum
 } from '../types';
 import { ElMessage } from 'element-plus';
 import { User } from '@/api/auth/types';
@@ -319,7 +333,7 @@ import { useNode, useNodeUtil } from '../hooks/useNode';
 import { useProcess } from '../hooks/useProcess';
 import { cloneDeep } from 'lodash-es';
 import NodeLogs from './NodeLogs.vue';
-import { getNodeLogsApi } from '@/api/node';
+import { getNodeLogsApi, setNodeAccessApi } from '@/api/node';
 import { NodeLogsType } from '@/api/node/types';
 import { getNodeListApi } from '@/api/node';
 
@@ -331,7 +345,7 @@ const { updateFlowTime, updateBranchUpdateTime, updateAllNodeUpdateTime } =
 const { computedBranchStatus, getCardAndBranchByCardId } = useNodeUtil();
 
 const props = defineProps({
-  nodeDetails: { required: true, type: Object }
+  nodeDetails: { required: true, type: Object as PropType<Card> }
 });
 
 const { statusLabelMaps, statusButtonMaps, statusWarningButtonMaps } =
@@ -395,7 +409,7 @@ const handleNodeStatus = async () => {
       const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
       const { branch, card } = getCardAndBranchByCardId(
         cloneFlowMainData,
-        props.nodeDetails.id
+        props.nodeDetails.id!
       );
       // tempNode结果可能跟为card或branch
       const tempNode = await changeStatus(card, true, branch);
@@ -409,7 +423,7 @@ const handleNodeStatus = async () => {
 
         const { branch } = getCardAndBranchByCardId(
           workFlowStore.flowMainData,
-          props.nodeDetails.id
+          props.nodeDetails.id!
         );
         const node = await changeStatus(props.nodeDetails, true, branch);
         const { success: listSuccess, info: updateInfo } = await updateNodeList(
@@ -422,7 +436,7 @@ const handleNodeStatus = async () => {
           props.nodeDetails.updateTime = updateInfo[card.fakeId].updateTime;
         }
         ElMessage.success('状态更新成功');
-        getNodeLogs(props.nodeDetails.id);
+        getNodeLogs(props.nodeDetails.id!);
       } else if (
         props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
         props.nodeDetails.nodeStatus === StatusEnum.START ||
@@ -539,10 +553,17 @@ const dutyUserList = computed(() => workFlowStore.dutyUserList);
 const defaultConfig = computed(() => workFlowStore.defaultConfig);
 const userIdInfoMaps = computed(() => workFlowStore.userIdInfoMaps);
 
-const form = ref({
-  nodeType: -1, // 类型
-  techGroup: '', // 流程的专业组
-  name: '' // 名称
+interface FormType {
+  nodeType: NodeTypeEnum;
+  techGroup: TechGroupTypeEnum;
+  name: string;
+  accessStatus: AccessStatusEnum;
+}
+const form = ref<FormType>({
+  nodeType: NodeTypeEnum.DEFAULT, // 类型
+  techGroup: TechGroupTypeEnum.SQUARE, // 流程的专业组
+  name: '', // 名称
+  accessStatus: AccessStatusEnum.ACCESS // 接入状态 1-接入 0-不接入
 });
 
 const currentDutyUser = ref({
@@ -581,7 +602,7 @@ const initForm = (newValue: any) => {
   }
 
   // 回显工期
-  let workDuration = props.nodeDetails.workDuration || 0;
+  let workDuration = Number(props.nodeDetails.workDuration || 0);
   estimatedDuration.value.days = Math.floor(workDuration / 24);
   estimatedDuration.value.hours = workDuration % 24;
 
@@ -599,6 +620,7 @@ const initForm = (newValue: any) => {
   form.value.nodeType = newValue.nodeType;
   form.value.techGroup = defaultConfig.value!.techGroup;
   form.value.name = props.nodeDetails.name;
+  form.value.accessStatus = props.nodeDetails.accessStatus;
 
   // 当前责任人备份
   const dutyUser = userIdInfoMaps.value[props.nodeDetails.dutyUser.id];
@@ -625,6 +647,22 @@ const changeProcessName = async (value: string) => {
   }
 };
 
+/**
+ * 修改接入状态
+ */
+const accessStatusLoading = ref(false);
+const changeAccessStatus = async (accessStatus: AccessStatusEnum) => {
+  accessStatusLoading.value = true;
+  const nodeId = props.nodeDetails.id!;
+  const { success } = await setNodeAccessApi(accessStatus, nodeId);
+  if (success) {
+    form.value.accessStatus = accessStatus;
+    props.nodeDetails.accessStatus = accessStatus;
+    ElMessage.success('接入状态更新成功');
+  }
+  accessStatusLoading.value = false;
+};
+
 const changeSubType = async (value: NodeTypeEnum) => {
   const promise = await isNodeLatest(props.nodeDetails);
   if (promise && !promise.isLatest) {
@@ -634,11 +672,11 @@ const changeSubType = async (value: NodeTypeEnum) => {
   const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
   const { branch, card } = getCardAndBranchByCardId(
     cloneFlowMainData,
-    props.nodeDetails.id
+    props.nodeDetails.id!
   );
   const { branch: branchRaw } = getCardAndBranchByCardId(
     workFlowStore.flowMainData,
-    props.nodeDetails.id
+    props.nodeDetails.id!
   );
 
   card.nodeType = value;
@@ -668,7 +706,7 @@ const changeSubType = async (value: NodeTypeEnum) => {
       if (success) {
         const { branch } = getCardAndBranchByCardId(
           workFlowStore.flowMainData,
-          props.nodeDetails.id
+          props.nodeDetails.id!
         );
         updateBranchUpdateTime(branch, info);
         computedBranchStatus(branch);
@@ -819,7 +857,7 @@ const changeWorkDuration = async (
     const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData);
     const { card } = getCardAndBranchByCardId(
       cloneFlowMainData,
-      props.nodeDetails.id
+      props.nodeDetails.id!
     );
     let workDuration = 0;
     if (type === 'day') {
@@ -915,7 +953,7 @@ const delay = async () => {
  * 日志
  */
 const nodeLogs = ref<NodeLogsType[]>([]);
-const getNodeLogs = async (id: string) => {
+const getNodeLogs = async (id: string | undefined) => {
   if (!id) return;
   const { success, info } = await getNodeLogsApi(id);
   if (success) {
@@ -981,7 +1019,7 @@ watch(
   newValue => {
     if (!backupId.value || backupId.value !== props.nodeDetails.id) {
       initForm(newValue);
-      backupId.value = props.nodeDetails.id;
+      backupId.value = props.nodeDetails.id!;
     }
   },
   { deep: true, immediate: true }
@@ -998,6 +1036,9 @@ watch(
     margin-left: 20px;
   }
   .el-form {
+    :deep(.el-form-item__label) {
+      color: #000;
+    }
     .el-select {
       width: 100%;
     }

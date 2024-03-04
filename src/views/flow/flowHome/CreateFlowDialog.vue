@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-model="dialogFormVisible"
-    width="540"
+    width="550"
     :title="getMode"
     class="create-flow-dialog"
   >
@@ -12,70 +12,83 @@
       :label-width="115"
       label-position="left"
     >
-      <el-form-item label="型号：" prop="style">
-        <el-select
-          v-model="form.style"
-          placeholder="请选择型号"
-          :multiple="mode === 'copy'"
-          filterable
-        >
-          <el-option
-            v-for="item in modelOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="专业组：" prop="techGroup">
-        <el-select
-          v-model="form.techGroup"
-          placeholder="请选择专业组"
-          filterable
-        >
-          <el-option
-            v-for="item in proGroupOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
+      <BaseSelect
+        v-model="form.style"
+        label="型号："
+        propName="style"
+        :options="modelOptions"
+        placeholder="请选择型号"
+        :multiple="mode === 'copy'"
+      />
+      <BaseSelect
+        v-model="form.techGroup"
+        label="专业组："
+        propName="techGroup"
+        :options="proGroupOptions"
+        placeholder="请选择专业组"
+      />
       <el-form-item label="流程名称：" prop="name">
-        <el-input v-model="form.name" clearable />
-      </el-form-item>
-      <el-form-item label="开始时间：" prop="startTime">
-        <el-date-picker
-          v-model="form.startTime"
-          type="datetime"
-          placeholder="请选择开始时间"
-          format="YYYY/MM/DD HH:mm"
-          value-format="YYYY-MM-DD HH:mm:ss"
+        <el-input
+          class="el-input-Warning"
+          :suffix-icon="WarningFilled"
+          v-model="form.name"
+          clearable
         />
       </el-form-item>
+      <el-form-item label="是否包含假期" prop="">
+        <el-checkbox-group
+          v-model="form.holidayCfg"
+          class="el-checkbox-group-vacation"
+        >
+          <el-checkbox :label="HolidayEnum.Holiday" border>节假日</el-checkbox>
+          <el-checkbox :label="HolidayEnum.Weekend" border>周末</el-checkbox>
+        </el-checkbox-group>
+      </el-form-item>
+      <el-form-item label="开始时间：" prop="startTime">
+        <div class="startTime">
+          <el-date-picker
+            v-model="form.startTime"
+            type="datetime"
+            placeholder="请选择开始时间"
+            format="YYYY/MM/DD HH:mm"
+            value-format="YYYY-MM-DD HH:mm:ss"
+          />
+          <el-icon class="datetime-suffix-icon">
+            <WarningFilled />
+          </el-icon>
+        </div>
+      </el-form-item>
       <el-form-item label="★ 说明：" prop="starDesc">
-        <el-input v-model="form.starDesc" clearable />
+        <el-input
+          v-model="form.starDesc"
+          clearable
+          class="el-input-Warning"
+          :suffix-icon="WarningFilled"
+        />
       </el-form-item>
       <el-form-item label="■ 说明：" prop="squareDesc">
-        <el-input v-model="form.squareDesc" clearable />
+        <el-input
+          v-model="form.squareDesc"
+          clearable
+          class="el-input-Warning"
+          :suffix-icon="WarningFilled"
+        />
       </el-form-item>
       <el-form-item label="▲ 说明：" prop="triangleDesc">
-        <el-input v-model="form.triangleDesc" clearable />
+        <el-input
+          v-model="form.triangleDesc"
+          clearable
+          class="el-input-Warning"
+          :suffix-icon="WarningFilled"
+        />
       </el-form-item>
-      <el-form-item label="默认审核人：" prop="defApplyUserId">
-        <el-select
-          v-model="form.defApplyUserId"
-          placeholder="请选择默认审核人"
-          filterable
-        >
-          <el-option
-            v-for="item in approverList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
+      <BaseSelect
+        v-model="form.defApplyUserId"
+        label="默认审核人："
+        propName="defApplyUserId"
+        :options="getApproverList"
+        placeholder="请选择默认审核人"
+      />
     </el-form>
     <template #footer>
       <span class="dialog-footer">
@@ -93,7 +106,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { ElMessage, FormInstance, FormRules } from 'element-plus';
 import EvenBus from '@/utils/eventbus';
 import { useWorkFlowStore } from '@/store/modules/workFlow';
@@ -101,14 +114,16 @@ import { getUserListApi } from '@/api/auth';
 import { saveOrUpdate, copyProcess } from '@/api/process';
 import { User } from '@/api/auth/types';
 import { RoleEnum } from '../types';
-import { SaveOrUpdateResult } from '@/api/process/types';
+import { HolidayEnum, SaveOrUpdateResult } from '@/api/process/types';
+import BaseSelect from '@/components/Form/BaseSelect.vue';
+import { WarningFilled } from '@element-plus/icons-vue';
 
 const workFlowStore = useWorkFlowStore();
 
 const mode = ref<'create' | 'modify' | 'copy'>('create');
 const getMode = computed(() => {
   if (mode.value === 'create') {
-    return '流程创建';
+    return '创建流程';
   } else if (mode.value === 'modify') {
     return '编辑流程';
   } else if (mode.value === 'copy') {
@@ -174,6 +189,7 @@ const form = ref<Partial<SaveOrUpdateResult>>({
   style: '',
   techGroup: '', //专业组
   name: '',
+  holidayCfg: [],
   startTime: '',
   starDesc:
     '表示由本专业组设计师负责的工作项目，项目办产保助理参与并给予标准规范上的指导，对输出结果进行审查，形成产保审查记录。',
@@ -205,7 +221,14 @@ const proGroupOptions = computed(() => workFlowStore.userGroupList);
 /**
  * 审核人
  */
-const approverList = computed(() => workFlowStore.approverList);
+const getApproverList = computed(() => {
+  return workFlowStore.approverList.map(e => {
+    return {
+      label: e.nickname,
+      value: e.id
+    };
+  });
+});
 // const approverList = ref<User[]>([]);
 // (async function getApproverList() {
 //   let { success, info } = await getUserListApi({
@@ -288,12 +311,106 @@ onUnmounted(() => {
 </script>
 <style lang="scss">
 .create-flow-dialog {
+  .el-dialog__title {
+    font-weight: 600 !important;
+    font-size: 14px;
+    font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
+  }
   .el-dialog__body {
-    padding: 30px 60px !important;
+    padding: 30px !important;
+    .el-form-item {
+      .el-input-Warning {
+        .el-input__wrapper {
+          .el-input__suffix {
+            .el-input__icon {
+              display: none;
+            }
+            .el-input__clear {
+              display: none;
+            }
+          }
+          &:hover .el-input__suffix {
+            // display: inline-flex;
+            .el-input__clear {
+              display: inline-flex;
+            }
+          }
+        }
+      }
+      &.is-error {
+        .el-input-Warning {
+          .el-input__suffix {
+            .el-input__icon {
+              display: inline-flex;
+              color: #f56c6c;
+            }
+          }
+        }
+      }
+      .startTime {
+        position: relative;
+        width: 100%;
+        .el-input__wrapper {
+          .el-input__suffix {
+            .el-icon.clear-icon {
+              display: none;
+            }
+          }
+          &:hover .el-input__suffix {
+            .el-icon.clear-icon {
+              display: flex;
+            }
+          }
+        }
+        .datetime-suffix-icon {
+          display: none;
+          position: absolute;
+          right: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+        }
+      }
+      &.is-error {
+        .startTime {
+          position: relative;
+          width: 100%;
+          .el-input__wrapper {
+            .el-input__suffix {
+              .el-icon.clear-icon {
+                display: none;
+              }
+            }
+            &:hover .el-input__suffix {
+              .el-icon.clear-icon {
+                display: flex;
+                margin-right: 18px;
+              }
+            }
+          }
+          .datetime-suffix-icon {
+            display: inline-block;
+            color: #f56c6c;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+          }
+        }
+      }
+    }
   }
 }
 </style>
 <style lang="scss" scoped>
+.el-checkbox-group-vacation {
+  .el-checkbox {
+    margin-right: 10px;
+    &:last-of-type {
+      margin-right: 0;
+      padding: 0 16px;
+    }
+  }
+}
 .el-button--text {
   margin-right: 15px;
 }
