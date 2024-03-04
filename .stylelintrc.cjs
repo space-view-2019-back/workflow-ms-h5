@@ -1,13 +1,20 @@
 module.exports = {
   extends: [
-    'stylelint-config-standard', // 仅标准配置
-    'stylelint-config-recommended-vue', // Vue专用配置
+    'stylelint-config-standard-scss', // SCSS专用的标准配置
+    'stylelint-config-recommended-scss', // 推荐的SCSS配置
+    'stylelint-config-recommended-vue/scss', // Vue专用配置
+    'stylelint-config-recess-order', // CSS进行排序
   ],
   // 指定不同文件对应的解析器
   overrides: [
     {
       files: ['**/*.{vue,html}'],
       customSyntax: 'postcss-html',
+    },
+    {
+      files: ['*.scss', '**/*.scss'],
+      customSyntax: 'postcss-scss',
+      extends: ['stylelint-config-recommended-scss'],
     },
   ],
   // 自定义规则
@@ -29,7 +36,22 @@ module.exports = {
     'property-no-unknown': [
       true,
       {
-        ignoreProperties: ['menuBg', 'menuText', 'menuActiveText'],
+        ignoreProperties: [],
+      },
+    ],
+    // 允许未知规则
+    'at-rule-no-unknown': [
+      true,
+      {
+        // 设置允许@apply、@use、@include、@tailwind
+        ignoreAtRules: ['apply', 'use', 'include', 'mixin', 'tailwind'],
+      },
+    ],
+    'scss/at-rule-no-unknown': [
+      true,
+      {
+        // 设置允许@mixin、@tailwind
+        ignoreAtRules: ['mixin', 'tailwind'],
       },
     ],
   },

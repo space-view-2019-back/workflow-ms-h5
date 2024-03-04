@@ -4,11 +4,7 @@
     "target": "ESNext",
     "useDefineForClassFields": true,
     "module": "ESNext",
-    "lib": [
-      "ESNext",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     /* 打包器模式 */
     "moduleResolution": "node",
@@ -20,17 +16,12 @@
     /* 源码映射与模块操作 */
     "sourceMap": true,
     "esModuleInterop": true,
-    "types": [
-      "vite/client",
-      "element-plus/global"
-    ],
+    "types": ["vite/client", "element-plus/global"],
     "allowJs": true,
     "noImplicitAny": false,
     "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "src/*"
-      ]
+      "@/*": ["src/*"]
     },
     /* 代码质量检查 */
     "strict": true,
@@ -50,11 +41,7 @@
     "vite.config.ts",
     "tailwind.config.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.js"
-  ],
+  "exclude": ["node_modules", "dist", "**/*.js"],
   "references": [
     {
       "path": "./tsconfig.node.json"
