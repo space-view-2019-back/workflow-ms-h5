@@ -1,7 +1,12 @@
 import { useUserStoreHook } from '@/store/modules/user'
 import { getToken } from '@/utils/auth'
-import axios, { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import axios, {
+  AxiosRequestConfig,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import qs from 'qs'
 
 // 创建 axios 实例
 const service = axios.create({
@@ -87,5 +92,100 @@ service.interceptors.response.use(
   }
 )
 
+interface Http {
+  get<T>(
+    url: string,
+    params?: object,
+    config?: AxiosRequestConfig
+  ): Promise<AxiosResponse<T>>
+  post<T>(
+    url: string,
+    data?: object,
+    config?: AxiosRequestConfig
+  ): Promise<AxiosResponse<T>>
+  postForm<T>(
+    url: string,
+    data?: object,
+    config?: AxiosRequestConfig
+  ): Promise<AxiosResponse<T>>
+  upload<T>(
+    url: string,
+    data: FormData,
+    paramsMap?: object | null
+  ): Promise<AxiosResponse<T>>
+}
+
+const http: Http = {
+  get(url, params = {}, config = {}) {
+    return new Promise((resolve, reject) => {
+      service
+        .get(url, { params, ...config })
+        .then((res) => {
+          resolve(res)
+        })
+        .catch((err) => {
+          reject(err)
+        })
+    })
+  },
+  post(url, params = {}, config = {}) {
+    return new Promise((resolve, reject) => {
+      service
+        .post(url, JSON.stringify(params), {
+          ...config,
+          headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        })
+        .then((res) => {
+          resolve(res)
+        })
+        .catch((err) => {
+          reject(err)
+        })
+    })
+  },
+  postForm(url, params = {}, config = {}) {
+    return new Promise((resolve, reject) => {
+      service
+        .post(url, qs.stringify(params, { arrayFormat: 'repeat' }), {
+          ...config,
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          },
+        })
+        .then((res) => {
+          resolve(res)
+        })
+        .catch((err) => {
+          reject(err)
+        })
+    })
+  },
+  upload(url: string, file, paramsMap = null) {
+    /* 上传时可携带参数 */
+    if (paramsMap) {
+      url = url + '?'
+      Object.keys(paramsMap).forEach((key: string) => {
+        url += `${encodeURIComponent(key)}=${encodeURIComponent(
+          paramsMap[key]
+        )}&`
+      })
+      url = url.substring(0, url.length - 1)
+    }
+
+    return new Promise((resolve, reject) => {
+      service
+        .post(url, file, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        })
+        .then((res) => {
+          resolve(res)
+        })
+        .catch((err) => {
+          reject(err)
+        })
+    })
+  },
+}
+
 // 导出 axios 实例
-export default service
+export default http

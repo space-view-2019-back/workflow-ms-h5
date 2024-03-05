@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 
-import { loginApi, loginByMobileApi, logoutApi } from '@/api/auth'
-import { LoginByMobileData, LoginData } from '@/api/auth/types'
+import { loginByMobileApi, logoutApi } from '@/api/auth'
+import { LoginByMobileData } from '@/api/auth/types'
 import { getUserInfos } from '@/api/user'
 import { UserInfo } from '@/api/user/types'
 import { resetRouter } from '@/router'
@@ -25,23 +25,6 @@ export const useUserStore = defineStore('user', () => {
   const isSYS_MANAGE = ref<boolean>(false)
 
   // actions
-
-  // 登录
-  function login(loginData: LoginData) {
-    return new Promise<void>((resolve, reject) => {
-      loginApi(loginData)
-        .then((response) => {
-          const { accessToken } = response.data
-          token.value = accessToken
-          setToken(accessToken)
-          resolve()
-        })
-        .catch((error) => {
-          reject(error)
-        })
-    })
-  }
-
   // 登录
   function loginByMobile(loginData: LoginByMobileData) {
     return new Promise<void>((resolve, reject) => {
@@ -59,29 +42,6 @@ export const useUserStore = defineStore('user', () => {
         })
     })
   }
-
-  // 获取信息(用户昵称、头像、角色集合、权限集合)
-  // function getInfo() {
-  //   return new Promise<UserInfo>((resolve, reject) => {
-  //     getUserInfo()
-  //       .then(({ data }) => {
-  //         if (!data) {
-  //           return reject('Verification failed, please Login again.');
-  //         }
-  //         if (!data.roles || data.roles.length <= 0) {
-  //           reject('getUserInfo: roles must be a non-null array!');
-  //         }
-  //         nickname.value = data.nickname;
-  //         avatar.value = data.avatar;
-  //         roles.value = data.roles;
-  //         perms.value = data.perms;
-  //         resolve(data);
-  //       })
-  //       .catch(error => {
-  //         reject(error);
-  //       });
-  //   });
-  // }
 
   // 获取信息(用户昵称、头像、角色集合、权限集合)
   function getInfos() {
@@ -155,7 +115,6 @@ export const useUserStore = defineStore('user', () => {
     techGroup,
     username,
     isSYS_MANAGE,
-    login,
     loginByMobile,
     getInfos,
     logout,
