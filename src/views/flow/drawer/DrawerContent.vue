@@ -307,36 +307,35 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, PropType } from 'vue'
-import { StarFilled, Top, Bottom } from '@element-plus/icons-vue'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
-import { useUserStore } from '@/store/modules/user'
-import {
-  judgePreviousNodeCompletedOrNot,
-  createEmptyUser,
-  Card,
-  useMaps,
-} from '../hooks'
-import dateUtil from '@/utils/dateUtil'
-import {
-  NodeTypeEnum,
-  StatusEnum,
-  statusKeys,
-  statusWarningKeys,
-  TechGroupTypeEnum,
-  GroupTypeEnum,
-  AccessStatusEnum,
-} from '../types'
-import { ElMessage } from 'element-plus'
 import { User } from '@/api/auth/types'
 import { getServerTimeApi } from '@/api/basic'
+import { getNodeListApi, getNodeLogsApi, setNodeAccessApi } from '@/api/node'
+import { NodeLogsType } from '@/api/node/types'
+import { useUserStore } from '@/store/modules/user'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import dateUtil from '@/utils/dateUtil'
+import { Bottom, StarFilled, Top } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { cloneDeep } from 'lodash-es'
+import { PropType, computed, ref, watch } from 'vue'
+import {
+  Card,
+  createEmptyUser,
+  judgePreviousNodeCompletedOrNot,
+  useMaps,
+} from '../hooks'
 import { useNode, useNodeUtil } from '../hooks/useNode'
 import { useProcess } from '../hooks/useProcess'
-import { cloneDeep } from 'lodash-es'
+import {
+  AccessStatusEnum,
+  GroupTypeEnum,
+  NodeTypeEnum,
+  StatusEnum,
+  TechGroupTypeEnum,
+  statusKeys,
+  statusWarningKeys,
+} from '../types'
 import NodeLogs from './NodeLogs.vue'
-import { getNodeLogsApi, setNodeAccessApi } from '@/api/node'
-import { NodeLogsType } from '@/api/node/types'
-import { getNodeListApi } from '@/api/node'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
@@ -895,11 +894,15 @@ const changeWorkDuration = async (
     } else {
       workDuration = estimatedDuration.value.days * 24 + (value || 0)
     }
-    // card!.workDuration = workDuration
+    card!.workDuration = workDuration
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
     const { success, info } = await updateNodeList(tempFlowMainDate)
     if (success) {
-      card!.workDuration = workDuration
+      const { card: cardRef } = getCardAndBranchByCardId(
+        workFlowStore.flowMainData,
+        props.nodeDetails.id!
+      )
+      cardRef!.workDuration = workDuration
       if (type === 'day') {
         estimatedDuration.value.days = value || 0
       } else {
