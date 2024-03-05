@@ -4,46 +4,26 @@
       <el-form-item class="title">
         <span class="text-base font-bold">查询条件：</span>
       </el-form-item>
-      <el-form-item label="型号" class="def-el-form-item">
-        <el-select
+      <el-form-item class="def-el-form-item">
+        <select-with-floating-label
           v-model="queryParams.style"
-          placeholder="请选择型号"
-          filterable
-          clearable
-        >
-          <el-option
-            v-for="item in modelOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+          label="型号"
+          :options="modelOptions"
+        />
       </el-form-item>
-      <el-form-item label="专业组" class="def-el-form-item">
-        <el-select
+      <el-form-item class="def-el-form-item">
+        <select-with-floating-label
           v-model="queryParams.techGroup"
-          placeholder="请选择专业组"
-          filterable
-          clearable
-        >
-          <el-option
-            v-for="item in proGroupOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+          label="专业组"
+          :options="proGroupOptions"
+        />
       </el-form-item>
-      <el-form-item label="状态" class="def-el-form-item">
-        <el-select
+      <el-form-item class="def-el-form-item">
+        <select-with-floating-label
           v-model="queryParams.status"
-          placeholder="请选择状态"
-          clearable
-        >
-          <el-option :key="1" label="未启动" :value="1" />
-          <el-option :key="2" label="已启动" :value="2" />
-          <el-option :key="4" label="已完成" :value="4" />
-        </el-select>
+          label="状态"
+          :options="statusOptions"
+        />
       </el-form-item>
     </el-form>
     <div class="bar-right">
@@ -67,12 +47,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch } from 'vue'
-import type { FormInstance } from 'element-plus'
-import { Plus, Search } from '@element-plus/icons-vue'
-import EvenBus from '@/utils/eventbus'
+import SelectWithFloatingLabel from '@/components/Form/SelectWithFloatingLabel.vue'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
+import EvenBus from '@/utils/eventbus'
+import { Plus, Search } from '@element-plus/icons-vue'
+import type { FormInstance } from 'element-plus'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
@@ -88,6 +69,12 @@ const queryParams = reactive({
 })
 
 const modelOptions = computed(() => workFlowStore.styleList)
+
+const statusOptions = computed(() => [
+  { label: '未启动', value: 1 },
+  { label: '已启动', value: 2 },
+  { label: '已完成', value: 4 },
+])
 
 /**
  * 创建流程
@@ -139,19 +126,9 @@ watch(queryParams, (newValue) => {
     }
   }
 
-  ::v-deep(.def-el-form-item) {
+  :deep(.def-el-form-item) {
     position: relative;
-
-    .el-form-item__label {
-      position: absolute;
-      top: -2px;
-      left: 20px;
-      z-index: 1;
-      height: 5px;
-      padding: 0 10px;
-      line-height: 5px;
-      background-color: #fff;
-    }
+    width: 158px;
   }
 
   .bar-right {
