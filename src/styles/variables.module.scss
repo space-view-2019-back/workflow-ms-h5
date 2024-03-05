@@ -1,25 +1,23 @@
 // sidebar
-$menuText: #bfcbd9;
-$menuActiveText: #409eff;
-$subMenuActiveText: #f4f4f5;
-
-$menuBg: #304156;
-$menuHover: #263445;
-
-$subMenuBg: #1f2d3d;
-$subMenuHover: #001528;
-
-$sideBarWidth: 0px;
+$menu-text: #bfcbd9;
+$menu-active-text: #409eff;
+$sub-menu-active-text: #f4f4f5;
+$menu-bg: #304156;
+$menu-hover: #263445;
+$sub-menu-bg: #1f2d3d;
+$sub-menu-hover: #001528;
+$side-bar-width: 0;
 
 // the :export directive is the magic sauce for webpack
 // https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass
+/* stylelint-disable property-no-unknown */
 :export {
-  menuText: $menuText;
-  menuActiveText: $menuActiveText;
-  subMenuActiveText: $subMenuActiveText;
-  menuBg: $menuBg;
-  menuHover: $menuHover;
-  subMenuBg: $subMenuBg;
-  subMenuHover: $subMenuHover;
-  sideBarWidth: $sideBarWidth;
+  menuText: $menu-text;
+  menuActiveText: $menu-active-text;
+  subMenuActiveText: $sub-menu-active-text;
+  menuBg: $menu-bg;
+  menuHover: $menu-hover;
+  subMenuBg: $sub-menu-bg;
+  subMenuHover: $sub-menu-hover;
+  sideBarWidth: $side-bar-width;
 }

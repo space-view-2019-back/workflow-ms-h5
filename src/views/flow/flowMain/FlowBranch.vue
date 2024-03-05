@@ -6,7 +6,7 @@
       <FlowCardInBranch
         v-for="item in data?.children"
         :data="item"
-        :branchData="data"
+        :branch-data="data"
         :key="item.fakeId"
       />
     </div>
@@ -15,10 +15,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import FlowCardInBranch from './FlowCardInBranch.vue';
+import FlowCardInBranch from './FlowCardInBranch.vue'
 
 defineProps({
-  data: { required: true, type: Object }
-});
+  data: { required: true, type: Object },
+})
 </script>
 <style lang="scss" scoped></style>

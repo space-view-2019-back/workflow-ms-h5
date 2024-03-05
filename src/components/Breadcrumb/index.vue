@@ -1,7 +1,7 @@
 <template>
   <el-breadcrumb
     separator-class="el-icon-arrow-right"
-    class="h-[50px] flex items-center bg-[#0c419a] pl-8"
+    class="flex h-[50px] items-center bg-[#0c419a] pl-8"
   >
     <transition-group name="breadcrumb">
       <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="item.path">
@@ -10,13 +10,13 @@
           v-if="
             item.redirect === 'noredirect' || index === breadcrumbs.length - 1
           "
-          class="text-[#ffffff] text-base"
+          class="text-base text-[#ffffff]"
           >{{ item.meta.title }}</span
         >
         <!-- 非最后一个 -->
         <a
           v-else
-          class="text-[#ffffff] text-base"
+          class="text-base text-[#ffffff]"
           @click.prevent="handleLink(item)"
         >
           {{ item.meta.title }}
@@ -27,82 +27,82 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, ref, watch } from 'vue';
-import { useRoute, RouteLocationMatched } from 'vue-router';
-import { compile } from 'path-to-regexp';
-import router from '@/router';
+import { onBeforeMount, ref, watch } from 'vue'
+import { RouteLocationMatched, useRoute } from 'vue-router'
+import { compile } from 'path-to-regexp'
+import router from '@/router'
 
-const currentRoute = useRoute();
+const currentRoute = useRoute()
 const pathCompile = (path: string) => {
-  const { params } = currentRoute;
-  const toPath = compile(path);
-  return toPath(params);
-};
+  const { params } = currentRoute
+  const toPath = compile(path)
+  return toPath(params)
+}
 
-const breadcrumbs = ref([] as Array<RouteLocationMatched>);
+const breadcrumbs = ref([] as Array<RouteLocationMatched>)
 
 function getBreadcrumb() {
   let matched = currentRoute.matched.filter(
-    item => item.meta && item.meta.title
-  );
-  const first = matched[0];
+    (item) => item.meta && item.meta.title
+  )
+  const first = matched[0]
   // if (!isDashboard(first)) {
   //   matched = [
   //     { path: '/dashboard', meta: { title: 'dashboard' } } as any
   //   ].concat(matched);
   // }
   setTimeout(() => {
-    breadcrumbs.value = matched.filter(item => {
-      return item.meta && item.meta.title && item.meta.breadcrumb !== false;
-    });
-  }, 100);
+    breadcrumbs.value = matched.filter((item) => {
+      return item.meta && item.meta.title && item.meta.breadcrumb !== false
+    })
+  }, 100)
 }
 
 function isDashboard(route: RouteLocationMatched) {
-  const name = route && route.name;
+  const name = route && route.name
   if (!name) {
-    return false;
+    return false
   }
   return (
     name.toString().trim().toLocaleLowerCase() ===
     'Dashboard'.toLocaleLowerCase()
-  );
+  )
 }
 
 function handleLink(item: any) {
-  const { redirect, path } = item;
+  const { redirect, path } = item
   if (redirect) {
-    router.push(redirect).catch(err => {
-      console.warn(err);
-    });
-    return;
+    router.push(redirect).catch((err) => {
+      console.warn(err)
+    })
+    return
   }
-  router.push(pathCompile(path)).catch(err => {
-    console.warn(err);
-  });
+  router.push(pathCompile(path)).catch((err) => {
+    console.warn(err)
+  })
 }
 
 watch(
   () => currentRoute.path,
-  path => {
+  (path) => {
     if (path.startsWith('/redirect/')) {
-      return;
+      return
     }
-    getBreadcrumb();
+    getBreadcrumb()
   }
-);
+)
 
 onBeforeMount(() => {
-  getBreadcrumb();
-});
+  getBreadcrumb()
+})
 </script>
 
 <style lang="scss" scoped>
 .app-breadcrumb.el-breadcrumb {
   display: inline-block;
+  margin-left: 8px;
   font-size: 14px;
   line-height: 50px;
-  margin-left: 8px;
 
   .no-redirect {
     color: #97a8be;

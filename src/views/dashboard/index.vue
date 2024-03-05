@@ -1,5 +1,5 @@
 <script lang="ts">
-export default { name: 'Dashboard' };
+export default { name: 'Dashboard' }
 </script>
 
 <template>
@@ -8,8 +8,8 @@ export default { name: 'Dashboard' };
 
 <style lang="scss" scoped>
 .dashboard-container {
-  padding: 24px;
-  background-color: rgb(240, 242, 245);
   position: relative;
+  padding: 24px;
+  background-color: rgb(240 242 245);
 }
 </style>

@@ -1,13 +1,12 @@
-import request from '@/utils/request';
-import qs from 'qs';
+import request from '@/utils/request'
+import qs from 'qs'
 import {
   BasicModel,
-  saveOrUpdate,
-  QueryParams,
-  SaveOrUpdateResult,
   CopyProcess,
-  RemoveBranch
-} from './types';
+  QueryParams,
+  RemoveBranch,
+  SaveOrUpdateResult,
+} from './types'
 
 /**
  * 添加或修改流程
@@ -20,9 +19,9 @@ export function saveOrUpdate(
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -34,9 +33,9 @@ export function getListPageApi(data: QueryParams): Promise<BasicModel<any>> {
     method: 'post',
     data: { ...data, current: 1, size: 5000 },
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -48,9 +47,9 @@ export function removeProcessApi(id: string): Promise<BasicModel<any>> {
     method: 'post',
     data: qs.stringify({ processId: id }, { arrayFormat: 'brackets' }),
     headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -64,9 +63,9 @@ export function copyProcess(
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -80,9 +79,9 @@ export function getProcessById(
     method: 'post',
     data: qs.stringify({ processId }, { arrayFormat: 'brackets' }),
     headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -94,7 +93,7 @@ export function removeBranch(data: RemoveBranch): Promise<BasicModel<any>> {
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }

@@ -23,79 +23,85 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { WarningFilled } from '@element-plus/icons-vue';
+import { computed } from 'vue'
+import { WarningFilled } from '@element-plus/icons-vue'
 
-type Options = { label: string; value: string; disabled?: boolean }[];
+type Options = { label: string; value: string; disabled?: boolean }[]
 
 // 定义传入的props
 type PropsType = {
-  label: string;
-  propName: string;
-  options: Options;
-  modelValue: string | string[] | undefined;
-  placeholder?: string;
-  multiple?: boolean;
-};
+  label: string
+  propName: string
+  options: Options
+  modelValue: string | string[] | undefined
+  placeholder?: string
+  multiple?: boolean
+}
 
 const props = withDefaults(defineProps<PropsType>(), {
   placeholder: '请选择',
   options: () => [],
-  multiple: false
-});
+  multiple: false,
+})
 
-const emits = defineEmits(['update:modelValue', 'change']);
+const emits = defineEmits(['update:modelValue', 'change'])
 
 const selectedValue = computed<string | undefined>({
   get() {
-    return props.modelValue;
+    return props.modelValue
   },
   set(val) {
-    emits('update:modelValue', val);
-  }
-});
+    emits('update:modelValue', val)
+  },
+})
 
 // 处理select变化
 function handleChange(value: string | string[] | undefined) {
-  emits('change', value);
+  emits('change', value)
 }
 </script>
 
 <style lang="scss" scoped>
 .el-form-item {
   width: 100%;
+
   .el-select {
     width: 100%;
   }
+
   .base-select {
-    width: 100%;
     position: relative;
+    width: 100%;
 
     .def-suffix-icon {
-      display: none;
       position: absolute;
-      right: 10px;
       top: 10px;
+      right: 10px;
+      display: none;
       color: #c0c4cc;
     }
   }
+
   &.is-error {
     .base-select {
-      width: 100%;
       position: relative;
+      width: 100%;
+
       .el-select {
         :deep(.el-input__suffix) {
           margin-right: 18px !important;
+
           .el-select__caret {
             color: #f56c6c !important;
           }
         }
       }
+
       .def-suffix-icon {
-        display: inline-block;
         position: absolute;
-        right: 10px;
         top: 10px;
+        right: 10px;
+        display: inline-block;
         color: #f56c6c;
       }
     }

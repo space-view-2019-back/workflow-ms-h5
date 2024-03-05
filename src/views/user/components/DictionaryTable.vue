@@ -20,7 +20,7 @@
               :key="index"
               style="margin: 5px"
             >
-              <EditTxt :value="item.label" :row="row" @onChange="editEnum" />
+              <EditTxt :value="item.label" :row="row" @on-change="editEnum" />
               <span
                 class="clear"
                 v-if="showClear"
@@ -73,87 +73,81 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ref,
-  defineProps,
-  withDefaults,
-  onMounted,
-  watch
-} from 'vue';
-import EditTxt from './EditTxt.vue';
+import { defineProps, onMounted, ref, watch, withDefaults } from 'vue'
+import EditTxt from './EditTxt.vue'
 
 type PropsType = {
-  enumList: [];
-  update: Function;
-  showClear: boolean;
-  setShowClear: Function;
-};
+  enumList: []
+  update: Function
+  showClear: boolean
+  setShowClear: Function
+}
 const props = withDefaults(defineProps<PropsType>(), {
   enumList: [],
   showClear: false,
   update: () => {},
-  setShowClear: () => {}
-});
+  setShowClear: () => {},
+})
 
-const addDialogVisible = ref<boolean>(false);
-const addEnumTxt = ref('');
-const currentRow = ref();
+const addDialogVisible = ref<boolean>(false)
+const addEnumTxt = ref('')
+const currentRow = ref()
 const showAddEnum = (row: any) => {
-  addDialogVisible.value = true;
-  currentRow.value = row;
-};
+  addDialogVisible.value = true
+  currentRow.value = row
+}
 
 // 新增
 const addEnum = (row: any) => {
   const obj = {
     label: addEnumTxt.value,
-    value: addEnumTxt.value
-  };
+    value: addEnumTxt.value,
+  }
 
-  row.value.unshift(obj);
-  const query = JSON.parse(JSON.stringify(row));
-  query.value = JSON.stringify(query.value);
-  props.update(query, '新增');
-  addEnumTxt.value = '';
-  addDialogVisible.value = false;
-};
+  row.value.unshift(obj)
+  const query = JSON.parse(JSON.stringify(row))
+  query.value = JSON.stringify(query.value)
+  props.update(query, '新增')
+  addEnumTxt.value = ''
+  addDialogVisible.value = false
+}
 
 // 删除
 const clearEnum = (row: any, index: number) => {
-  row.value.splice(index, 1);
-  const query = JSON.parse(JSON.stringify(row));
-  query.value = JSON.stringify(query.value);
-  props.update(query, '删除');
-};
+  row.value.splice(index, 1)
+  const query = JSON.parse(JSON.stringify(row))
+  query.value = JSON.stringify(query.value)
+  props.update(query, '删除')
+}
 
 // 编辑
 const editEnum = async (n: string, before: string, row: any) => {
   row.value.forEach((item: any) => {
     if (item.label === before) {
-      item.label = n;
-      item.value = n;
+      item.label = n
+      item.value = n
     }
-  });
-  const query = JSON.parse(JSON.stringify(row));
-  query.value = JSON.stringify(query.value);
-  props.update(query, '更新');
-};
+  })
+  const query = JSON.parse(JSON.stringify(row))
+  query.value = JSON.stringify(query.value)
+  props.update(query, '更新')
+}
 
-const ipt = ref();
+const ipt = ref()
 onMounted(() => {
   setTimeout(() => {
-    ipt.value?.input.focus();
-  }, 0);
-});
+    ipt.value?.input.focus()
+  }, 0)
+})
 watch([() => addDialogVisible.value], () => {
   if (addDialogVisible.value) {
-    console.log(ipt.value?.input);
+    console.log(ipt.value?.input)
 
     setTimeout(() => {
-      ipt.value?.input.focus();
-    }, 0);
+      ipt.value?.input.focus()
+    }, 0)
   }
-});
+})
 </script>
 
 <style lang="scss" scoped>
@@ -162,8 +156,8 @@ watch([() => addDialogVisible.value], () => {
   flex-wrap: wrap;
   justify-content: left;
   max-height: 200px;
-  overflow-y: auto;
   padding: 10px 0;
+  overflow-y: auto;
 }
 
 ::v-deep(.vxe-cell) {
@@ -179,6 +173,7 @@ watch([() => addDialogVisible.value], () => {
   tbody {
     .vxe-body--column {
       height: auto !important;
+
       &:nth-child(3) {
         .vxe-cell {
           max-height: 200px;

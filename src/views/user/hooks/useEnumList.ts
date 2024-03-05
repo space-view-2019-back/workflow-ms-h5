@@ -1,19 +1,19 @@
-import { onMounted, ref, Ref, watch, reactive, Component } from 'vue';
-import { ElMessage } from 'element-plus';
-import { getEnumListApi, updateEnumApi } from '@/api/basic/index';
-import { useOptions } from '@/views/flow/hooks/useOptionsList';
-import { OptionsEnum } from '../enum/index';
+import { getEnumListApi, updateEnumApi } from '@/api/basic/index'
+import { useOptions } from '@/views/flow/hooks/useOptionsList'
+import { ElMessage } from 'element-plus'
+import { onMounted, ref, watch } from 'vue'
+import { OptionsEnum } from '../enum/index'
 
-const { getOptions } = useOptions();
+const { getOptions } = useOptions()
 
 export const useEnumList = () => {
-  const showDictionaryDialog = ref<boolean>(false);
-  const enumList = ref();
-  const showClear = ref<boolean>();
+  const showDictionaryDialog = ref<boolean>(false)
+  const enumList = ref()
+  const showClear = ref<boolean>()
 
   onMounted(() => {
-    getEnumList();
-  });
+    getEnumList()
+  })
 
   watch([() => showDictionaryDialog.value], () => {
     if (!showDictionaryDialog.value) {
@@ -22,45 +22,45 @@ export const useEnumList = () => {
   })
 
   const setShowClear = (show: boolean) => {
-    showClear.value = show;
-  };
+    showClear.value = show
+  }
 
   const getEnumList = async () => {
-    const res = await getEnumListApi();
+    const res = await getEnumListApi()
     if (res.success) {
-      res.info.forEach(item => {
-        item.value = JSON.parse(item.value) || [];
-      });
-      enumList.value = res.info;
+      res.info.forEach((item) => {
+        item.value = JSON.parse(item.value) || []
+      })
+      enumList.value = res.info
     } else {
       ElMessage({
         message: res.msg,
-        type: 'error'
-      });
+        type: 'error',
+      })
     }
-  };
+  }
 
   const update = async (data: any, type: string) => {
-    const res = await updateEnumApi(data);
+    const res = await updateEnumApi(data)
     if (res.success) {
       ElMessage({
         message: `${type}成功!`,
-        type: 'success'
-      });
-      getOptions(OptionsEnum.USER_GROUP_LIST);
+        type: 'success',
+      })
+      getOptions(OptionsEnum.USER_GROUP_LIST)
     } else {
       ElMessage({
         message: res.msg,
-        type: 'error'
-      });
+        type: 'error',
+      })
     }
-  };
+  }
 
   return {
     enumList,
     showDictionaryDialog,
     update,
     showClear,
-    setShowClear
-  };
-};
+    setShowClear,
+  }
+}

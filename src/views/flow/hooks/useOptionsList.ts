@@ -1,30 +1,30 @@
-import { getSelectListApi } from '@/api/basic';
-import { typeEnum } from '@/api/basic/types';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import { getUserListApi } from '@/api/auth';
-import { RoleEnum } from '../types';
+import { getUserListApi } from '@/api/auth'
+import { getSelectListApi } from '@/api/basic'
+import { typeEnum } from '@/api/basic/types'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import { RoleEnum } from '../types'
 
-const workFlowStore = useWorkFlowStore();
+const workFlowStore = useWorkFlowStore()
 // 获取可选列表
 export function useOptions() {
   async function getOptions(type: typeEnum) {
-    const { success, info } = await getSelectListApi(type);
+    const { success, info } = await getSelectListApi(type)
     if (success) {
       switch (type) {
         case 'USER_GROUP_LIST':
-          workFlowStore.setUserGroupList(info);
-          break;
+          workFlowStore.setUserGroupList(info)
+          break
         case 'STYLE_LIST':
-          workFlowStore.setStyleList(info);
-          break;
+          workFlowStore.setStyleList(info)
+          break
         case 'ROLE_LIST':
-          workFlowStore.setRoleList(info);
-          break;
+          workFlowStore.setRoleList(info)
+          break
         case 'NODE_DELAY_LIST':
-          workFlowStore.setNodeDelayList(info);
-          break;
+          workFlowStore.setNodeDelayList(info)
+          break
         default:
-          break;
+          break
       }
     }
   }
@@ -34,10 +34,10 @@ export function useOptions() {
     // 责任人列表
     const { success, info } = await getUserListApi({
       size: 1000,
-      current: 1
-    });
+      current: 1,
+    })
     if (success) {
-      return info?.records;
+      return info?.records
     }
   }
 
@@ -45,15 +45,15 @@ export function useOptions() {
   async function getDutyUser() {
     const params = {
       size: 1000,
-      current: 1
-    };
+      current: 1,
+    }
     // 责任人列表
     const { success, info } = await getUserListApi({
       ...params,
-      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE]
-    });
+      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE],
+    })
     if (success) {
-      workFlowStore.setDutyUserList(info.records);
+      workFlowStore.setDutyUserList(info.records)
     }
   }
 
@@ -62,11 +62,11 @@ export function useOptions() {
     const { success, info } = await getUserListApi({
       size: 1000,
       current: 1,
-      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE]
-    });
+      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE],
+    })
     if (success) {
-      workFlowStore.setApproverList(info.records);
+      workFlowStore.setApproverList(info.records)
     }
   }
-  return { getOptions, getAllUser, getDutyUser, getApproverList };
+  return { getOptions, getAllUser, getDutyUser, getApproverList }
 }

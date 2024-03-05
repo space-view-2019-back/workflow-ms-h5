@@ -1,95 +1,95 @@
 <script setup lang="ts">
 import {
+  ComponentInternalInstance,
   getCurrentInstance,
   nextTick,
+  onMounted,
   ref,
   watch,
-  onMounted,
-  ComponentInternalInstance
-} from 'vue';
+} from 'vue'
 
-import path from 'path-browserify';
+import path from 'path-browserify'
 
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router'
 
-import ScrollPane from './ScrollPane.vue';
-import SvgIcon from '@/components/SvgIcon/index.vue';
+import ScrollPane from './ScrollPane.vue'
+import SvgIcon from '@/components/SvgIcon/index.vue'
 
-import { usePermissionStore } from '@/store/modules/permission';
-import { useTagsViewStore, TagView } from '@/store/modules/tagsView';
+import { usePermissionStore } from '@/store/modules/permission'
+import { TagView, useTagsViewStore } from '@/store/modules/tagsView'
 
-const permissionStore = usePermissionStore();
-const tagsViewStore = useTagsViewStore();
+const permissionStore = usePermissionStore()
+const tagsViewStore = useTagsViewStore()
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const router = useRouter();
-const route = useRoute();
+const { proxy } = getCurrentInstance() as ComponentInternalInstance
+const router = useRouter()
+const route = useRoute()
 
-const visible = ref(false);
-const selectedTag = ref({});
-const scrollPaneRef = ref();
-const left = ref(0);
-const top = ref(0);
-const affixTags = ref<TagView[]>([]);
+const visible = ref(false)
+const selectedTag = ref({})
+const scrollPaneRef = ref()
+const left = ref(0)
+const top = ref(0)
+const affixTags = ref<TagView[]>([])
 
 watch(
   route,
   () => {
-    addTags();
-    moveToCurrentTag();
+    addTags()
+    moveToCurrentTag()
   },
   {
     //初始化立即执行
-    immediate: true
+    immediate: true,
   }
-);
+)
 
-watch(visible, value => {
+watch(visible, (value) => {
   if (value) {
-    document.body.addEventListener('click', closeMenu);
+    document.body.addEventListener('click', closeMenu)
   } else {
-    document.body.removeEventListener('click', closeMenu);
+    document.body.removeEventListener('click', closeMenu)
   }
-});
+})
 
 function filterAffixTags(routes: any[], basePath = '/') {
-  let tags: TagView[] = [];
+  let tags: TagView[] = []
 
-  routes.forEach(route => {
+  routes.forEach((route) => {
     if (route.meta && route.meta.affix) {
-      const tagPath = path.resolve(basePath, route.path);
+      const tagPath = path.resolve(basePath, route.path)
       tags.push({
         fullPath: tagPath,
         path: tagPath,
         name: route.name,
-        meta: { ...route.meta }
-      });
+        meta: { ...route.meta },
+      })
     }
 
     if (route.children) {
-      const childTags = filterAffixTags(route.children, route.path);
+      const childTags = filterAffixTags(route.children, route.path)
       if (childTags.length >= 1) {
-        tags = tags.concat(childTags);
+        tags = tags.concat(childTags)
       }
     }
-  });
-  return tags;
+  })
+  return tags
 }
 
 function initTags() {
-  const tags = filterAffixTags(permissionStore.routes);
-  affixTags.value = tags;
+  const tags = filterAffixTags(permissionStore.routes)
+  affixTags.value = tags
   for (const tag of tags) {
     // Must have tag name
     if ((tag as TagView).name) {
-      tagsViewStore.addVisitedView(tag);
+      tagsViewStore.addVisitedView(tag)
     }
   }
 }
 
 function addTags() {
   if (route.name) {
-    tagsViewStore.addView(route);
+    tagsViewStore.addView(route)
   }
 }
 
@@ -97,22 +97,22 @@ function moveToCurrentTag() {
   nextTick(() => {
     for (const r of tagsViewStore.visitedViews) {
       if (r.path === route.path) {
-        scrollPaneRef.value.moveToTarget(r);
+        scrollPaneRef.value.moveToTarget(r)
         // when query is different then update
         if (r.fullPath !== route.fullPath) {
-          tagsViewStore.updateVisitedView(route);
+          tagsViewStore.updateVisitedView(route)
         }
       }
     }
-  });
+  })
 }
 
 function isActive(tag: TagView) {
-  return tag.path === route.path;
+  return tag.path === route.path
 }
 
 function isAffix(tag: TagView) {
-  return tag.meta && tag.meta.affix;
+  return tag.meta && tag.meta.affix
 }
 
 function isFirstView() {
@@ -121,9 +121,9 @@ function isFirstView() {
       (selectedTag.value as TagView).fullPath ===
         tagsViewStore.visitedViews[1].fullPath ||
       (selectedTag.value as TagView).fullPath === '/index'
-    );
+    )
   } catch (err) {
-    return false;
+    return false
   }
 }
 
@@ -132,34 +132,34 @@ function isLastView() {
     return (
       (selectedTag.value as TagView).fullPath ===
       tagsViewStore.visitedViews[tagsViewStore.visitedViews.length - 1].fullPath
-    );
+    )
   } catch (err) {
-    return false;
+    return false
   }
 }
 
 function refreshSelectedTag(view: TagView) {
-  tagsViewStore.delCachedView(view);
-  const { fullPath } = view;
+  tagsViewStore.delCachedView(view)
+  const { fullPath } = view
   nextTick(() => {
-    router.replace({ path: '/redirect' + fullPath }).catch(err => {
-      console.warn(err);
-    });
-  });
+    router.replace({ path: '/redirect' + fullPath }).catch((err) => {
+      console.warn(err)
+    })
+  })
 }
 
 function toLastView(visitedViews: TagView[], view?: any) {
-  const latestView = visitedViews.slice(-1)[0];
+  const latestView = visitedViews.slice(-1)[0]
   if (latestView && latestView.fullPath) {
-    router.push(latestView.fullPath);
+    router.push(latestView.fullPath)
   } else {
     // now the default is to redirect to the home page if there is no tags-view,
     // you can adjust it according to your needs.
     if (view.name === 'Dashboard') {
       // to reload home page
-      router.replace({ path: '/redirect' + view.fullPath });
+      router.replace({ path: '/redirect' + view.fullPath })
     } else {
-      router.push('/');
+      router.push('/')
     }
   }
 }
@@ -167,9 +167,9 @@ function toLastView(visitedViews: TagView[], view?: any) {
 function closeSelectedTag(view: TagView) {
   tagsViewStore.delView(view).then((res: any) => {
     if (isActive(view)) {
-      toLastView(res.visitedViews, view);
+      toLastView(res.visitedViews, view)
     }
-  });
+  })
 }
 
 function closeLeftTags() {
@@ -177,67 +177,67 @@ function closeLeftTags() {
     if (
       !res.visitedViews.find((item: any) => item.fullPath === route.fullPath)
     ) {
-      toLastView(res.visitedViews);
+      toLastView(res.visitedViews)
     }
-  });
+  })
 }
 function closeRightTags() {
   tagsViewStore.delRightViews(selectedTag.value).then((res: any) => {
     if (
       !res.visitedViews.find((item: any) => item.fullPath === route.fullPath)
     ) {
-      toLastView(res.visitedViews);
+      toLastView(res.visitedViews)
     }
-  });
+  })
 }
 
 function closeOtherTags() {
-  router.push(selectedTag.value);
+  router.push(selectedTag.value)
   tagsViewStore.delOtherViews(selectedTag.value).then(() => {
-    moveToCurrentTag();
-  });
+    moveToCurrentTag()
+  })
 }
 
 function closeAllTags(view: TagView) {
   tagsViewStore.delAllViews().then((res: any) => {
-    toLastView(res.visitedViews, view);
-  });
+    toLastView(res.visitedViews, view)
+  })
 }
 
 function openMenu(tag: TagView, e: MouseEvent) {
-  const menuMinWidth = 105;
-  const offsetLeft = proxy?.$el.getBoundingClientRect().left; // container margin left
-  const offsetWidth = proxy?.$el.offsetWidth; // container width
-  const maxLeft = offsetWidth - menuMinWidth; // left boundary
-  const l = e.clientX - offsetLeft + 15; // 15: margin right
+  const menuMinWidth = 105
+  const offsetLeft = proxy?.$el.getBoundingClientRect().left // container margin left
+  const offsetWidth = proxy?.$el.offsetWidth // container width
+  const maxLeft = offsetWidth - menuMinWidth // left boundary
+  const l = e.clientX - offsetLeft + 15 // 15: margin right
 
   if (l > maxLeft) {
-    left.value = maxLeft;
+    left.value = maxLeft
   } else {
-    left.value = l;
+    left.value = l
   }
 
-  top.value = e.clientY;
-  visible.value = true;
-  selectedTag.value = tag;
+  top.value = e.clientY
+  visible.value = true
+  selectedTag.value = tag
 }
 
 function closeMenu() {
-  visible.value = false;
+  visible.value = false
 }
 
 function handleScroll() {
-  closeMenu();
+  closeMenu()
 }
 
 onMounted(() => {
-  initTags();
-});
+  initTags()
+})
 </script>
 
 <template>
   <div
-    class="h-[34px] w-full border-b-[1px] border-gray-200 shadow-lg shadow-[rgba(0, 21, 41, 0.08)]"
+    class="shadow-[rgba(0, 21, 41, 0.08)] h-[34px] w-full border-b-[1px] border-gray-200 shadow-lg"
   >
     <scroll-pane
       ref="scrollPaneRef"
@@ -303,11 +303,11 @@ onMounted(() => {
 .tags-container {
   .tags-item {
     display: inline-block;
+    padding: 3px 8px;
+    margin: 4px 0 0 5px;
+    font-size: 12px;
     cursor: pointer;
     border: 1px solid #d8dce5;
-    padding: 3px 8px;
-    font-size: 12px;
-    margin: 4px 0 0 5px;
 
     &:first-of-type {
       margin-left: 15px;
@@ -322,23 +322,25 @@ onMounted(() => {
     }
 
     &.active {
-      background-color: var(--el-color-primary);
       color: var(--el-color-primary-light-9);
+      background-color: var(--el-color-primary);
       border-color: var(--el-color-primary);
+
       &::before {
-        content: '';
-        background: #fff;
+        position: relative;
         display: inline-block;
         width: 8px;
         height: 8px;
-        border-radius: 50%;
-        position: relative;
         margin-right: 5px;
+        content: '';
+        background: #fff;
+        border-radius: 50%;
       }
     }
 
     &-remove {
       border-radius: 50%;
+
       &:hover {
         color: #fff;
         background-color: #ccc;
@@ -348,16 +350,17 @@ onMounted(() => {
 }
 
 .tags-item-menu {
-  background: #fff;
-  z-index: 99;
   position: absolute;
-  border-radius: 4px;
+  z-index: 99;
   font-size: 12px;
-  box-shadow: 2px 2px 3px 0 rgba(0, 0, 0, 0.3);
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 2px 2px 3px 0 rgb(0 0 0 / 30%);
 
   li {
     padding: 8px 16px;
     cursor: pointer;
+
     &:hover {
       background: #eee;
     }

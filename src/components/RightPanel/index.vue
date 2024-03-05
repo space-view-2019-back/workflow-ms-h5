@@ -1,70 +1,69 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { addClass, removeClass } from '@/utils/index';
+import { addClass, removeClass } from '@/utils/index'
 
-import { useSettingsStore } from '@/store/modules/settings';
+import { useSettingsStore } from '@/store/modules/settings'
 
 // 图标依赖
-import { Close, Setting } from '@element-plus/icons-vue';
-import { ElColorPicker } from 'element-plus';
+import { ElColorPicker } from 'element-plus'
 
-const settingsStore = useSettingsStore();
+const settingsStore = useSettingsStore()
 
-const show = ref(false);
+const show = ref(false)
 
 defineProps({
   buttonTop: {
     default: 250,
-    type: Number
-  }
-});
+    type: Number,
+  },
+})
 
-watch(show, value => {
+watch(show, (value) => {
   if (value) {
-    addEventClick();
+    addEventClick()
   }
   if (value) {
-    addClass(document.body, 'showRightPanel');
+    addClass(document.body, 'showRightPanel')
   } else {
-    removeClass(document.body, 'showRightPanel');
+    removeClass(document.body, 'showRightPanel')
   }
-});
+})
 
 function addEventClick() {
-  window.addEventListener('click', closeSidebar, { passive: true });
+  window.addEventListener('click', closeSidebar, { passive: true })
 }
 
 function closeSidebar(evt: any) {
   // 主题选择点击不关闭
-  let parent = evt.target.closest('.theme-picker-dropdown');
+  let parent = evt.target.closest('.theme-picker-dropdown')
   if (parent) {
-    return;
+    return
   }
 
-  parent = evt.target.closest('.right-panel');
+  parent = evt.target.closest('.right-panel')
   if (!parent) {
-    show.value = false;
-    window.removeEventListener('click', closeSidebar);
+    show.value = false
+    window.removeEventListener('click', closeSidebar)
   }
 }
 
-const rightPanel = ref(ElColorPicker);
+const rightPanel = ref(ElColorPicker)
 
 function insertToBody() {
-  const elx = rightPanel.value as any;
-  const body = document.querySelector('body') as any;
-  body.insertBefore(elx, body.firstChild);
+  const elx = rightPanel.value as any
+  const body = document.querySelector('body') as any
+  body.insertBefore(elx, body.firstChild)
 }
 
 onMounted(() => {
-  insertToBody();
-});
+  insertToBody()
+})
 
 onBeforeUnmount(() => {
-  const elx = rightPanel.value as any;
-  elx.remove();
-});
+  const elx = rightPanel.value as any
+  elx.remove()
+})
 </script>
 
 <template>
@@ -90,9 +89,9 @@ onBeforeUnmount(() => {
 
 <style>
 .showRightPanel {
-  overflow: hidden;
   position: relative;
   width: calc(100% - 15px);
+  overflow: hidden;
 }
 </style>
 
@@ -101,24 +100,24 @@ onBeforeUnmount(() => {
   position: fixed;
   top: 0;
   left: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 20%);
   opacity: 0;
   transition: opacity 0.3s cubic-bezier(0.7, 0.3, 0.1, 1);
-  background: rgba(0, 0, 0, 0.2);
-  z-index: -1;
 }
 
 .right-panel {
-  width: 100%;
-  max-width: 300px;
-  height: 100vh;
   position: fixed;
   top: 0;
   right: 0;
-  box-shadow: 0px 0px 15px 0px rgba(0, 0, 0, 0.05);
+  z-index: 199;
+  width: 100%;
+  max-width: 300px;
+  height: 100vh;
+  background: #fff;
+  box-shadow: 0 0 15px 0 rgb(0 0 0 / 5%);
   transition: all 0.25s cubic-bezier(0.7, 0.3, 0.1, 1);
   transform: translate(100%);
-  background: #fff;
-  z-index: 199;
 
   .icon {
     width: 1em;
@@ -132,9 +131,9 @@ onBeforeUnmount(() => {
 
   .right-panel-background {
     z-index: 99;
-    opacity: 1;
     width: 100%;
     height: 100%;
+    opacity: 1;
   }
 
   .right-panel {
@@ -143,18 +142,18 @@ onBeforeUnmount(() => {
 }
 
 .right-panel__button {
-  width: 48px;
-  height: 48px;
   position: absolute;
   left: -48px;
-  text-align: center;
-  font-size: 24px;
-  border-radius: 6px 0 0 6px !important;
   z-index: 0;
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+  line-height: 48px;
+  color: #fff;
+  text-align: center;
   pointer-events: auto;
   cursor: pointer;
-  color: #fff;
-  line-height: 48px;
+  border-radius: 6px 0 0 6px !important;
 
   i {
     font-size: 24px;

@@ -1,9 +1,11 @@
-/dist/*
-.local
-.output.js
-/node_modules/**
+dist
+node_modules
+public
+.husky
+.vscode
+.idea
+*.sh
+*.md
 
-**/*.svg
-**/*.sh
-
-/public/*
+src/assets
+stats.html

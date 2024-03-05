@@ -67,47 +67,46 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch, computed, nextTick } from 'vue';
-import type { FormInstance } from 'element-plus';
-import { Search, Plus } from '@element-plus/icons-vue';
-import EvenBus from '@/utils/eventbus';
-import { useUserStore } from '@/store/modules/user';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import { StatusEnum } from '../types';
+import { computed, nextTick, reactive, ref, watch } from 'vue'
+import type { FormInstance } from 'element-plus'
+import { Plus, Search } from '@element-plus/icons-vue'
+import EvenBus from '@/utils/eventbus'
+import { useUserStore } from '@/store/modules/user'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
 
-const workFlowStore = useWorkFlowStore();
-const user = useUserStore();
+const workFlowStore = useWorkFlowStore()
+const user = useUserStore()
 
-const proGroupOptions = computed(() => workFlowStore.userGroupList);
+const proGroupOptions = computed(() => workFlowStore.userGroupList)
 
-const ruleFormRef = ref<FormInstance>();
+const ruleFormRef = ref<FormInstance>()
 const queryParams = reactive({
   style: '',
   techGroup: '',
   name: '',
-  status: ''
-});
+  status: '',
+})
 
-const modelOptions = computed(() => workFlowStore.styleList);
+const modelOptions = computed(() => workFlowStore.styleList)
 
 /**
  * 创建流程
  */
 const createFlow = async () => {
-  EvenBus.$emit('openCreateFlowDialog', { mode: 'create' });
-};
+  EvenBus.$emit('openCreateFlowDialog', { mode: 'create' })
+}
 
-watch(queryParams, newValue => {
+watch(queryParams, (newValue) => {
   nextTick(() => {
     const params = {
       style: newValue.style || null,
       techGroup: newValue.techGroup || null,
       name: newValue.name || null,
-      status: newValue.status || null
-    };
-    EvenBus.$emit('queryTable', params);
-  });
-});
+      status: newValue.status || null,
+    }
+    EvenBus.$emit('queryTable', params)
+  })
+})
 </script>
 
 <style lang="scss" scoped>
@@ -116,41 +115,49 @@ watch(queryParams, newValue => {
   justify-content: space-between;
   margin: 16px 32px 10px 16px;
   border-bottom: 1px solid #dadada;
+
   .title {
     margin-right: 10px;
   }
+
   .def-el-input.el-input {
     :deep(.el-input__wrapper) {
-      box-shadow: 0 -1px 0px 0px var(
+      border-radius: 0;
+      box-shadow: 0 -1px 0 0 var(
           --el-input-border-color,
           var(--el-border-color)
         ) inset;
-      border-radius: 0;
+
       &:hover {
-        box-shadow: 0 -1px 0px 0px var(--el-input-hover-border-color) inset;
+        box-shadow: 0 -1px 0 0 var(--el-input-hover-border-color) inset;
       }
     }
+
     :deep(.el-input__wrapper.is-focus) {
-      box-shadow: 0 -1px 0px 0px var(--el-input-focus-border-color) inset;
       border-radius: 0;
+      box-shadow: 0 -1px 0 0 var(--el-input-focus-border-color) inset;
     }
   }
+
   ::v-deep(.def-el-form-item) {
     position: relative;
+
     .el-form-item__label {
       position: absolute;
-      z-index: 1;
-      left: 20px;
       top: -2px;
+      left: 20px;
+      z-index: 1;
       height: 5px;
+      padding: 0 10px;
       line-height: 5px;
       background-color: #fff;
-      padding: 0 10px;
     }
   }
+
   .bar-right {
     display: flex;
     align-items: center;
+
     .el-input {
       width: 240px;
       margin-right: 32px;

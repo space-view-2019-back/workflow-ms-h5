@@ -7,7 +7,23 @@
 
 // 覆盖 element-plus 的样式
 .el-button--primary {
+  --el-button-bg-color: #0c419a !important;
+
+  color: #fff !important;
+
   --el-button-hover-bg-color: #3d67ae !important;
+
+  background-color: var(--el-color-primary) !important;
+}
+
+.el-button--warning {
+  --el-button-bg-color: #e6a23c !important;
+
+  color: #fff !important;
+
+  --el-button-hover-bg-color: #eebe77 !important;
+
+  background-color: e6a23c !important;
 }
 
 .el-breadcrumb__inner,

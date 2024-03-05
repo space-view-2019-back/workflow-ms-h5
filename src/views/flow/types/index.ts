@@ -7,7 +7,7 @@ export enum StatusEnum {
   APPLY = 3, // 审核中
   COMPLETE = 4, // 完成
   DELAY = 5, // 延误
-  REJECT = 6 // 拒绝
+  REJECT = 6, // 拒绝
 }
 
 /**
@@ -15,7 +15,7 @@ export enum StatusEnum {
  */
 export enum AccessStatusEnum {
   NO_ACCESS, // 不接入
-  ACCESS // 接入
+  ACCESS, // 接入
 }
 
 /**
@@ -25,12 +25,12 @@ export enum NodeOperateTypeEnum {
   TECHNOLOGY = 1,
   QUALITY = 2,
   MILEPOST = 3,
-  BRANCH = 'branch'
+  BRANCH = 'branch',
 }
 
-export type statusKeys = 1 | 2 | 3 | 4 | 5 | 6;
+export type statusKeys = 1 | 2 | 3 | 4 | 5 | 6
 
-export type statusWarningKeys = 1 | 2 | 3 | 4;
+export type statusWarningKeys = 1 | 2 | 3 | 4
 
 /**
  * 节点类型枚举
@@ -39,7 +39,7 @@ export enum NodeTypeEnum {
   DEFAULT = -1,
   TECHNOLOGY = 1,
   QUALITY = 2,
-  MILEPOST = 3
+  MILEPOST = 3,
 }
 
 /**
@@ -48,7 +48,7 @@ export enum NodeTypeEnum {
 export enum TechGroupTypeEnum {
   TRIANGLE = 'triangle',
   STAR = 'star',
-  SQUARE = 'square'
+  SQUARE = 'square',
 }
 
 /**
@@ -57,7 +57,7 @@ export enum TechGroupTypeEnum {
 export enum GroupTypeEnum {
   GROUP = 'group',
   BRANCH = 'branch',
-  CARD = 'card'
+  CARD = 'card',
 }
 
 export enum RoleEnum {
@@ -65,5 +65,5 @@ export enum RoleEnum {
   PROCESS_PREVIEW = 'process_preview', // 监控人
   NODE_APPROVE = 'node_approve', // 节点审核人
   NODE_DUTY = 'node_duty', // 节点责任人
-  COMMON = 'common_user' //
+  COMMON = 'common_user', //
 }

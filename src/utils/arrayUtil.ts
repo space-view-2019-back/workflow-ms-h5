@@ -10,31 +10,31 @@ export function extractTree(
   childs = 'children',
   attrArr: Array<any> = []
 ) {
-  let attrList: any[] = [];
-  if (!Array.isArray(arrs) || !arrs.length) return [];
-  if (typeof childs !== 'string') return [];
+  let attrList: any[] = []
+  if (!Array.isArray(arrs) || !arrs.length) return []
+  if (typeof childs !== 'string') return []
   if (!Array.isArray(attrArr) || (Array.isArray(attrArr) && !attrArr.length)) {
-    attrList = Object.keys(arrs[0]);
-    attrList.splice(attrList.indexOf(childs), 1);
+    attrList = Object.keys(arrs[0])
+    attrList.splice(attrList.indexOf(childs), 1)
   } else {
-    attrList = attrArr;
+    attrList = attrArr
   }
-  const list: any[] = [];
+  const list: any[] = []
   const getObj = (arr: any[], parentId: string) => {
-    arr.forEach(row => {
-      const obj = {};
+    arr.forEach((row) => {
+      const obj = {}
       attrList.forEach((item: any) => {
-        obj[item] = row[item];
-      });
-      obj['parentId'] = parentId;
-      list.push(obj);
+        obj[item] = row[item]
+      })
+      obj['parentId'] = parentId
+      list.push(obj)
       if (row[childs]) {
-        getObj(row[childs], row.id);
+        getObj(row[childs], row.id)
       }
-    });
-    return list;
-  };
-  return getObj(arrs, '');
+    })
+    return list
+  }
+  return getObj(arrs, '')
 }
 
 /**
@@ -43,15 +43,15 @@ export function extractTree(
  * @param parentId
  */
 export function flatTree(arr: any[]) {
-  const res: any[] = [];
-  flatFn(arr, '');
+  const res: any[] = []
+  flatFn(arr, '')
   function flatFn(arr: any[], parentId = '') {
-    arr.forEach(item => {
-      item.parentId = parentId;
-      res.push(item);
-      item.children && item.children.length && flatFn(item.children, item.id);
-      item.children = []; //如果扁平化后的数组需要显示父子层级，可以把这一项删除
-    });
+    arr.forEach((item) => {
+      item.parentId = parentId
+      res.push(item)
+      item.children && item.children.length && flatFn(item.children, item.id)
+      item.children = [] //如果扁平化后的数组需要显示父子层级，可以把这一项删除
+    })
   }
-  return res;
+  return res
 }

@@ -1,7 +1,7 @@
-import request from '@/utils/request';
-import qs from 'qs';
-import { BasicModel, Operation, NodeLogsType } from './types';
-import { AccessStatusEnum } from '@/views/flow/types';
+import request from '@/utils/request'
+import { AccessStatusEnum } from '@/views/flow/types'
+import qs from 'qs'
+import { BasicModel, NodeLogsType, Operation } from './types'
 
 /**
  * 获取流程节点列表
@@ -12,9 +12,9 @@ export function getNodeListApi(id: string): Promise<BasicModel<any>> {
     method: 'post',
     data: qs.stringify({ processId: id }, { arrayFormat: 'brackets' }),
     headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -26,9 +26,9 @@ export function saveOrUpdateApi(data: any): Promise<BasicModel<any>> {
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -40,9 +40,9 @@ export function saveNodeApi(data: any): Promise<BasicModel<any>> {
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -54,9 +54,9 @@ export function removeNodeApi(id: string): Promise<BasicModel<any>> {
     method: 'post',
     data: qs.stringify({ processNodeId: id }, { arrayFormat: 'repeat' }),
     headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -68,9 +68,9 @@ export function updateNodeListApi(data: any): Promise<BasicModel<any>> {
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -82,9 +82,9 @@ export function operationApi(data: Operation): Promise<BasicModel<any>> {
     method: 'post',
     data,
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -98,9 +98,9 @@ export function getNodeLogsApi(
     method: 'post',
     data: qs.stringify({ processNodeId: id }, { arrayFormat: 'repeat' }),
     headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -112,9 +112,9 @@ export function getNodeUpdateTime(id: string): Promise<BasicModel<any>> {
     method: 'post',
     data: qs.stringify({ processNodeId: id }, { arrayFormat: 'brackets' }),
     headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+    },
+  })
 }
 
 /**
@@ -129,10 +129,10 @@ export function setNodeAccessApi(
     method: 'post',
     data: {
       accessStatus,
-      nodeId
+      nodeId,
     },
     headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+      'content-type': 'application/json;charset=UTF-8',
+    },
+  })
 }

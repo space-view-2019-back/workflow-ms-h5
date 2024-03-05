@@ -1,7 +1,7 @@
-import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { MenuQuery, Menu, Resource, MenuForm } from './types';
-import { RouteRecordRaw } from 'vue-router';
+import request from '@/utils/request'
+import { AxiosPromise } from 'axios'
+import { RouteRecordRaw } from 'vue-router'
+import { Menu, MenuForm, MenuQuery, Resource } from './types'
 
 /**
  * 获取路由列表
@@ -9,12 +9,12 @@ import { RouteRecordRaw } from 'vue-router';
 export function listRoutes() {
   return request({
     url: '/api/v1/menus/routes',
-    method: 'get'
-  });
+    method: 'get',
+  })
 }
 
 export function listConstantRoutes() {
-  return new Promise<RouteRecordRaw[]>(resolve => {
+  return new Promise<RouteRecordRaw[]>((resolve) => {
     const mockRoutes = [
       {
         path: '/system',
@@ -27,7 +27,7 @@ export function listConstantRoutes() {
           alwaysShow: false,
           isFirstLevelMenu: false,
           roles: ['sys_manage', 'common_user'],
-          keepAlive: true
+          keepAlive: true,
         },
         children: [
           {
@@ -42,10 +42,10 @@ export function listConstantRoutes() {
               hidden: false,
               alwaysShow: false,
               roles: ['sys_manage', 'common_user'],
-              keepAlive: true
-            }
-          }
-        ]
+              keepAlive: true,
+            },
+          },
+        ],
       },
       {
         path: '/user',
@@ -56,7 +56,7 @@ export function listConstantRoutes() {
           alwaysShow: false,
           roles: ['sys_manage'],
           keepAlive: true,
-          isFirstLevelMenu: false
+          isFirstLevelMenu: false,
         },
         children: [
           {
@@ -71,14 +71,14 @@ export function listConstantRoutes() {
               roles: ['sys_manage'],
               keepAlive: true,
               isFirstLevelMenu: true,
-              jumpLink: '/user'
-            }
-          }
-        ]
-      }
-    ] as unknown as RouteRecordRaw[];
-    resolve(mockRoutes);
-  });
+              jumpLink: '/user',
+            },
+          },
+        ],
+      },
+    ] as unknown as RouteRecordRaw[]
+    resolve(mockRoutes)
+  })
 }
 
 /**
@@ -90,8 +90,8 @@ export function listMenus(queryParams: MenuQuery): AxiosPromise<Menu[]> {
   return request({
     url: '/api/v1/menus',
     method: 'get',
-    params: queryParams
-  });
+    params: queryParams,
+  })
 }
 
 /**
@@ -100,8 +100,8 @@ export function listMenus(queryParams: MenuQuery): AxiosPromise<Menu[]> {
 export function listMenuOptions(): AxiosPromise<OptionType[]> {
   return request({
     url: '/api/v1/menus/options',
-    method: 'get'
-  });
+    method: 'get',
+  })
 }
 
 /**
@@ -110,8 +110,8 @@ export function listMenuOptions(): AxiosPromise<OptionType[]> {
 export function listResources(): AxiosPromise<Resource[]> {
   return request({
     url: '/api/v1/menus/resources',
-    method: 'get'
-  });
+    method: 'get',
+  })
 }
 
 /**
@@ -121,8 +121,8 @@ export function listResources(): AxiosPromise<Resource[]> {
 export function getMenuDetail(id: string): AxiosPromise<MenuForm> {
   return request({
     url: '/api/v1/menus/' + id,
-    method: 'get'
-  });
+    method: 'get',
+  })
 }
 
 /**
@@ -134,8 +134,8 @@ export function addMenu(data: MenuForm) {
   return request({
     url: '/api/v1/menus',
     method: 'post',
-    data: data
-  });
+    data: data,
+  })
 }
 
 /**
@@ -148,8 +148,8 @@ export function updateMenu(id: string, data: MenuForm) {
   return request({
     url: '/api/v1/menus/' + id,
     method: 'put',
-    data: data
-  });
+    data: data,
+  })
 }
 
 /**
@@ -160,6 +160,6 @@ export function updateMenu(id: string, data: MenuForm) {
 export function deleteMenus(ids: string) {
   return request({
     url: '/api/v1/menus/' + ids,
-    method: 'delete'
-  });
+    method: 'delete',
+  })
 }
