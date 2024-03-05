@@ -180,16 +180,15 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue'
-import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue'
 import SvgIcon from '@/components/SvgIcon/index.vue'
-import EvenBus from '@/utils/eventbus'
-import dateUtil from '@/utils/dateUtil'
-import { NodeOperateTypeEnum, NodeTypeEnum, StatusEnum } from '../types'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { useUserStore } from '@/store/modules/user'
-import { PropType } from 'vue'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import dateUtil from '@/utils/dateUtil'
+import EvenBus from '@/utils/eventbus'
+import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue'
+import { PropType, computed } from 'vue'
 import { Card } from '../hooks'
+import { NodeOperateTypeEnum, NodeTypeEnum, StatusEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()

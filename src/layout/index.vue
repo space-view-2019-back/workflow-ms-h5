@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue'
-import { useWindowSize } from '@vueuse/core'
-import { AppMain, Navbar, Settings } from './components/index'
-import RightPanel from '@/components/RightPanel/index.vue'
 import Breadcrumb from '@/components/Breadcrumb/index.vue'
+import RightPanel from '@/components/RightPanel/index.vue'
+import { useWindowSize } from '@vueuse/core'
+import { computed, watchEffect } from 'vue'
+import { AppMain, Navbar, Settings } from './components/index'
 
 import { useAppStore } from '@/store/modules/app'
 import { useSettingsStore } from '@/store/modules/settings'

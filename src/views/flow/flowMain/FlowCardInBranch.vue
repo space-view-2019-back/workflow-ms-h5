@@ -165,14 +165,14 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue'
-import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue'
 import SvgIcon from '@/components/SvgIcon/index.vue'
-import EvenBus from '@/utils/eventbus'
-import dateUtil from '@/utils/dateUtil'
-import { NodeOperateTypeEnum, StatusEnum } from '../types'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { useUserStore } from '@/store/modules/user'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import dateUtil from '@/utils/dateUtil'
+import EvenBus from '@/utils/eventbus'
+import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import { NodeOperateTypeEnum, StatusEnum } from '../types'
 
 const props = defineProps({
   data: { required: true, type: Object },

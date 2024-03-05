@@ -51,6 +51,10 @@
 </template>
 
 <script setup lang="ts">
+import { saveOrUpdate } from '@/api/user/index'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import type { FormInstance, FormRules } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import {
   defineEmits,
   defineExpose,
@@ -61,10 +65,6 @@ import {
   watch,
   withDefaults,
 } from 'vue'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
-import type { FormInstance, FormRules } from 'element-plus'
-import { ElMessage } from 'element-plus'
-import { saveOrUpdate } from '@/api/user/index'
 
 type PropsType = {
   type: string

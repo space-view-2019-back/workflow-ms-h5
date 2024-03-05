@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import { ref } from 'vue'
 
-import { useAppStore } from '@/store/modules/app'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAppStore } from '@/store/modules/app'
 
 const appStore = useAppStore()
 

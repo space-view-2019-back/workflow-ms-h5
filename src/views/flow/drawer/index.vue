@@ -17,11 +17,11 @@
 </template>
 
 <script setup lang="ts">
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import EvenBus from '@/utils/eventbus'
 import { onMounted, onUnmounted, ref } from 'vue'
 import DrawerContent from './DrawerContent.vue'
 import HeaderSteps from './HeaderSteps.vue'
-import EvenBus from '@/utils/eventbus'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
 
 const workFlowStore = useWorkFlowStore()
 

@@ -2,13 +2,13 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
-import SidebarItem from './SidebarItem.vue'
-import Logo from './Logo.vue'
 import variables from '@/styles/variables.module.scss'
+import Logo from './Logo.vue'
+import SidebarItem from './SidebarItem.vue'
 
-import { useSettingsStore } from '@/store/modules/settings'
-import { usePermissionStore } from '@/store/modules/permission'
 import { useAppStore } from '@/store/modules/app'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useSettingsStore } from '@/store/modules/settings'
 import { storeToRefs } from 'pinia'
 
 const settingsStore = useSettingsStore()

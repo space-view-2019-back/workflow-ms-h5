@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ElConfigProvider } from 'element-plus'
 import { useAppStore } from '@/store/modules/app'
+import { ElConfigProvider } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 const appStore = useAppStore()

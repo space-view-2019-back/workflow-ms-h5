@@ -86,20 +86,20 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import EvenBus from '@/utils/eventbus'
-import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
-import { getListPageApi, removeProcessApi } from '@/api/process'
-import { useOptions } from '../hooks/useOptionsList'
 import { User } from '@/api/auth/types'
-import { ElMessage } from 'element-plus'
 import { getNodeListApi } from '@/api/node'
+import { getListPageApi, removeProcessApi } from '@/api/process'
+import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
 import { useUserStore } from '@/store/modules/user'
-import { StatusEnum } from '../types'
-import { useMaps } from '../hooks/index'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import EvenBus from '@/utils/eventbus'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { VxeTableInstance } from 'vxe-table'
+import { useMaps } from '../hooks/index'
+import { useOptions } from '../hooks/useOptionsList'
+import { StatusEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()

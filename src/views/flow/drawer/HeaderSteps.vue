@@ -22,12 +22,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import step_start from '@/assets/background/step_start.png'
 import step from '@/assets/background/step.png'
 import step_end from '@/assets/background/step_end.png'
-import { NodeOperateTypeEnum, StatusEnum } from '../types'
+import step_start from '@/assets/background/step_start.png'
 import { CircleCheck } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import { NodeOperateTypeEnum, StatusEnum } from '../types'
 
 const props = defineProps({
   nodeDetails: { required: true, type: Object },

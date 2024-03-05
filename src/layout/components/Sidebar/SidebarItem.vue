@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import path from 'path-browserify'
 import { isExternal } from '@/utils/validate'
+import path from 'path-browserify'
+import { ref } from 'vue'
 import AppLink from './Link.vue'
 
 import SvgIcon from '@/components/SvgIcon/index.vue'

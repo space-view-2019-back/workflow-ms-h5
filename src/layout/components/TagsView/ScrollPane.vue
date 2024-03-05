@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { TagView, useTagsViewStore } from '@/store/modules/tagsView'
 import {
   computed,
   getCurrentInstance,
@@ -6,7 +7,6 @@ import {
   onMounted,
   ref,
 } from 'vue'
-import { TagView, useTagsViewStore } from '@/store/modules/tagsView'
 
 const tagAndTagSpacing = ref(4)
 const { proxy } = getCurrentInstance() as any

@@ -93,16 +93,16 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
+import { useOptions } from '@/views/flow/hooks/useOptionsList'
+import { Plus } from '@element-plus/icons-vue'
+import { onMounted, reactive, ref, watch } from 'vue'
+import { OptionsEnum } from '../enum/index'
 import { useAddUser } from '../hooks/index'
 import { useEnumList } from '../hooks/useEnumList'
-import { OptionsEnum } from '../enum/index'
-import { useOptions } from '@/views/flow/hooks/useOptionsList'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
 import AddEditForm from './AddEditForm.vue'
 import DictionaryTable from './DictionaryTable.vue'
-import { Plus } from '@element-plus/icons-vue'
 
 const query = reactive({
   role: '',

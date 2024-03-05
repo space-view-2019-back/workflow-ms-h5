@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { uploadFileApi } from '@/api/file'
 import { Plus } from '@element-plus/icons-vue'
 import {
   ElMessage,
@@ -22,7 +22,7 @@ import {
   UploadRawFile,
   UploadRequestOptions,
 } from 'element-plus'
-import { uploadFileApi } from '@/api/file'
+import { computed } from 'vue'
 
 const emit = defineEmits(['update:modelValue'])
 

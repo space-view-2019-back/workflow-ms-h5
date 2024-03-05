@@ -44,12 +44,12 @@
   </div>
 </template>
 <script setup lang="ts">
-import FlowBranch from './FlowBranch.vue'
-import { CirclePlus } from '@element-plus/icons-vue'
 import SvgIcon from '@/components/SvgIcon/index.vue'
-import EvenBus from '@/utils/eventbus'
 import { useUserStore } from '@/store/modules/user'
+import EvenBus from '@/utils/eventbus'
+import { CirclePlus } from '@element-plus/icons-vue'
 import { NodeOperateTypeEnum } from '../types'
+import FlowBranch from './FlowBranch.vue'
 
 const props = defineProps({
   data: { type: Object },

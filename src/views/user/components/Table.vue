@@ -114,13 +114,13 @@
 </template>
 
 <script setup lang="ts">
+import { changeUserStatus, userLogout } from '@/api/user/index'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import EvenBus from '@/utils/eventbus'
+import { ElMessage } from 'element-plus'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { VxeTableInstance } from 'vxe-table'
 import { useUserList } from '../hooks/index'
-import EvenBus from '@/utils/eventbus'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
-import { changeUserStatus, userLogout } from '@/api/user/index'
-import { ElMessage } from 'element-plus'
 
 const xTable = ref<VxeTableInstance>()
 

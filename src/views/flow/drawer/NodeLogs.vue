@@ -37,10 +37,10 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
 import { NodeLogsType } from '@/api/node/types'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { Right } from '@element-plus/icons-vue'
+import { computed } from 'vue'
 
 const workFlowStore = useWorkFlowStore()
 const userList = computed(() => workFlowStore.dutyUserList)

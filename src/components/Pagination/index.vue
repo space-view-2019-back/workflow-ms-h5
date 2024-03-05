@@ -14,8 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, PropType } from 'vue'
 import { scrollTo } from '@/utils/scroll-to'
+import { computed, PropType } from 'vue'
 
 const props = defineProps({
   total: {

@@ -6,8 +6,8 @@
 </template>
 
 <script setup lang="ts">
-import Table from './components/Table.vue'
 import Search from './components/Search.vue'
+import Table from './components/Table.vue'
 </script>
 
 <style lang="scss" scoped>

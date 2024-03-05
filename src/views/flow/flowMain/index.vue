@@ -57,28 +57,28 @@
 </template>
 
 <script setup lang="ts">
+import { removeBranch } from '@/api/process'
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useUserStore } from '@/store/modules/user'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import dateUtil from '@/utils/dateUtil'
+import EvenBus from '@/utils/eventbus'
+import { CirclePlus } from '@element-plus/icons-vue'
+import { cloneDeep } from 'lodash'
 import { computed, onMounted, onUnmounted } from 'vue'
-import FlowEditorNode from './FlowEditorNode.vue'
 import {
+  Branch,
+  Card,
+  Group,
   createBranch,
   createBranchByCard,
   createCard,
   createGroup,
-  Card,
-  Branch,
-  Group,
 } from '../hooks'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
-import { cloneDeep } from 'lodash'
-import { CirclePlus } from '@element-plus/icons-vue'
-import SvgIcon from '@/components/SvgIcon/index.vue'
-import EvenBus from '@/utils/eventbus'
-import { GroupTypeEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
 import { useNode, useNodeUtil } from '../hooks/useNode'
-import { useUserStore } from '@/store/modules/user'
 import { useProcess } from '../hooks/useProcess'
-import dateUtil from '@/utils/dateUtil'
-import { removeBranch } from '@/api/process'
+import { GroupTypeEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
+import FlowEditorNode from './FlowEditorNode.vue'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()

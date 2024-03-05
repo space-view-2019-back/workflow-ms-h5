@@ -20,9 +20,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
 import CornerButton from '@/components/CornerButton/index.vue'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import { computed } from 'vue'
 
 const workFlowStore = useWorkFlowStore()
 

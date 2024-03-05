@@ -27,10 +27,10 @@
 </template>
 
 <script setup lang="ts">
+import router from '@/router'
+import { compile } from 'path-to-regexp'
 import { onBeforeMount, ref, watch } from 'vue'
 import { RouteLocationMatched, useRoute } from 'vue-router'
-import { compile } from 'path-to-regexp'
-import router from '@/router'
 
 const currentRoute = useRoute()
 const pathCompile = (path: string) => {

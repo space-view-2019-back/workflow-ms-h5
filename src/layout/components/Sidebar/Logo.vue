@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
 import { useSettingsStore } from '@/store/modules/settings'
+import { ref } from 'vue'
 
 const settingsStore = useSettingsStore()
 

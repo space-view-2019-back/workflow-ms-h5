@@ -12,8 +12,8 @@ import path from 'path-browserify'
 
 import { useRoute, useRouter } from 'vue-router'
 
-import ScrollPane from './ScrollPane.vue'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import ScrollPane from './ScrollPane.vue'
 
 import { usePermissionStore } from '@/store/modules/permission'
 import { TagView, useTagsViewStore } from '@/store/modules/tagsView'

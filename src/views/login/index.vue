@@ -114,17 +114,17 @@
 import { nextTick, reactive, ref, toRefs, watch } from 'vue'
 
 // 组件依赖
-import { ElForm, ElInput, ElMessage } from 'element-plus'
-import router from '@/router'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import router from '@/router'
 import { Iphone, Lock } from '@element-plus/icons-vue'
+import { ElForm, ElInput, ElMessage } from 'element-plus'
 
 // 状态管理依赖
 import { useUserStore } from '@/store/modules/user'
 
 // API依赖
-import { useRoute } from 'vue-router'
 import { sendSmsCodeApi } from '@/api/auth'
+import { useRoute } from 'vue-router'
 
 const logo = ref<string>(
   new URL(`@/assets/qxsj_white.png`, import.meta.url).href
