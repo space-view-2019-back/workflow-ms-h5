@@ -7,6 +7,7 @@
         @change="handleChange"
         filterable
         :multiple="multiple"
+        v-bind="$attrs"
       >
         <el-option
           v-for="item in options"
@@ -23,8 +24,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { WarningFilled } from '@element-plus/icons-vue'
+import { computed } from 'vue'
 
 type Options = { label: string; value: string; disabled?: boolean }[]
 
