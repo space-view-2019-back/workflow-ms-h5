@@ -106,17 +106,14 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
-import { ElMessage, FormInstance, FormRules } from 'element-plus'
-import EvenBus from '@/utils/eventbus'
-import { useWorkFlowStore } from '@/store/modules/workFlow'
-import { getUserListApi } from '@/api/auth'
-import { saveOrUpdate, copyProcess } from '@/api/process'
-import { User } from '@/api/auth/types'
-import { RoleEnum } from '../types'
+import { copyProcess, saveOrUpdate } from '@/api/process'
 import { HolidayEnum, SaveOrUpdateResult } from '@/api/process/types'
 import BaseSelect from '@/components/Form/BaseSelect.vue'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import EvenBus from '@/utils/eventbus'
 import { WarningFilled } from '@element-plus/icons-vue'
+import { ElMessage, FormInstance, FormRules } from 'element-plus'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 
 const workFlowStore = useWorkFlowStore()
 
