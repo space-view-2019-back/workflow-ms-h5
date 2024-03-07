@@ -309,7 +309,7 @@
 <script setup lang="ts">
 import { User } from '@/api/auth/types'
 import { getServerTimeApi } from '@/api/basic'
-import { getNodeListApi, getNodeLogsApi, setNodeAccessApi } from '@/api/node'
+import { getNodeListApi, getNodeLogsApi } from '@/api/node'
 import { NodeLogsType } from '@/api/node/types'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
@@ -343,7 +343,7 @@ const user = useUserStore()
 const { updateNodeList, operation, isNodeLatest } = useNode()
 const { updateFlowTime, updateBranchUpdateTime, updateAllNodeUpdateTime } =
   useProcess()
-const { computedBranchStatus, getCardAndBranchByCardId } = useNodeUtil()
+const { getCardAndBranchByCardId } = useNodeUtil()
 
 const props = defineProps({
   nodeDetails: { required: true, type: Object as PropType<Card> },
@@ -500,14 +500,15 @@ async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
   let nodeStatus = nodeDetails.nodeStatus
   if (nodeStatus === StatusEnum.UN_START) {
     // 未开始 =》 启动, 分支状态不更新
-    let preNodeStatus = judgePreviousNodeCompletedOrNot(
-      workFlowStore.flowMainData,
-      nodeDetails
-    )
-    if (preNodeStatus !== StatusEnum.COMPLETE) {
-      ElMessage.error('前一个节点未完成')
-      return
-    }
+    // 不再需要判断前一个节点是否完成
+    // let preNodeStatus = judgePreviousNodeCompletedOrNot(
+    //   workFlowStore.flowMainData,
+    //   nodeDetails
+    // )
+    // if (preNodeStatus !== StatusEnum.COMPLETE) {
+    //   ElMessage.error('前一个节点未完成')
+    //   return
+    // }
     nodeDetails.nodeStatus = StatusEnum.START
     return nodeDetails
   } else if (
@@ -519,8 +520,8 @@ async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
   } else if (nodeStatus === StatusEnum.APPLY) {
     nodeDetails.nodeStatus = StatusEnum.COMPLETE
     if (inBranch) {
-      // 需要更新branch状态
-      computedBranchStatus(branch)
+      // 需要更新branch状态，不考虑前置节点状态时，这里取消更新分支状态
+      // computedBranchStatus(branch)
       return branch
     } else {
       // 分支外部的card，不需要更新分支
@@ -531,8 +532,8 @@ async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
     // nodeDetails.actualStartTime = null;
     // nodeDetails.actualEndTime = null;
     if (inBranch) {
-      // 需要更新branch状态
-      computedBranchStatus(branch)
+      // 需要更新branch状态，不考虑前置节点状态时，这里取消更新分支状态
+      // computedBranchStatus(branch)
       return branch
     } else {
       // 分支外部的card，不需要更新分支
@@ -721,15 +722,15 @@ const changeSubType = async (value: NodeTypeEnum) => {
     cloneFlowMainData,
     props.nodeDetails.id!
   )
-  const { branch: branchRaw, card: cardRef } = getCardAndBranchByCardId(
+  const { card: cardRef } = getCardAndBranchByCardId(
     workFlowStore.flowMainData,
     props.nodeDetails.id!
   )
 
   card!.nodeType = value
   setTechGroupType(card)
-  // 分支内修改类型时，需重新计算分支状态
-  branch && computedBranchStatus(branch)
+  // 分支内修改类型时，需重新计算分支状态（不考虑前置节点状态时，这里不再更新分支状态）
+  // branch && computedBranchStatus(branch)
   if (value === NodeTypeEnum.MILEPOST) {
     card!.workDuration = 0
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
@@ -744,7 +745,7 @@ const changeSubType = async (value: NodeTypeEnum) => {
       setTechGroupType(cardRef)
       updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
       updateFlowTime(workFlowStore.flowMainData)
-      branch && computedBranchStatus(branchRaw)
+      // branch && computedBranchStatus(branchRaw)
       console.log(workFlowStore.flowMainData)
     }
   } else {
@@ -756,7 +757,7 @@ const changeSubType = async (value: NodeTypeEnum) => {
           props.nodeDetails.id!
         )
         updateBranchUpdateTime(branch, info)
-        computedBranchStatus(branch)
+        // computedBranchStatus(branch)
         cardRef!.nodeType = value
         form.value.nodeType = value
         ElMessage.success('类型更新成功')

@@ -76,7 +76,7 @@ import {
   createCard,
   createGroup,
 } from '../hooks'
-import { useNode, useNodeUtil } from '../hooks/useNode'
+import { useNode } from '../hooks/useNode'
 import { useProcess } from '../hooks/useProcess'
 import { GroupTypeEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
 import FlowEditorNode from './FlowEditorNode.vue'
@@ -87,7 +87,6 @@ const user = useUserStore()
 const flowMainData = computed(() => workFlowStore.flowMainData)
 
 const { removeNodeById, saveNode, updateNodeList } = useNode()
-const { getBranchByCardParentId, computedBranchStatus } = useNodeUtil()
 const { updateFlowTime, updateBranchUpdateTime, updateAllNodeUpdateTime } =
   useProcess()
 
@@ -153,7 +152,7 @@ async function addSiblingBranch(branch: any) {
   updateParentIdAndPreNodeId(branch, info)
   /* 重新计算状态分支状态 */
   const backupTree = cloneDeep(workFlowStore.flowMainData)
-  computedBranchStatus(branch)
+  // computedBranchStatus(branch)
   workFlowStore.computedTime()
   branch.preNodeId = null
   success = (await updateNodeList(branch)).success
@@ -207,7 +206,7 @@ async function delBranch(group: Group) {
               element.children.splice(j, 1)
 
               const cloneFlowMainData = cloneDeep(flowMainData.value)
-              computedBranchStatus(element)
+              // computedBranchStatus(element)
               workFlowStore.computedTime()
               const { success, info } = await updateNodeList(flowMainData.value)
               if (success) {
@@ -242,8 +241,8 @@ async function addCard(card: { propsData: Card; nodeType: NodeTypeEnum }) {
   if (!success) return
   if (newCard.parentId) {
     // 分支内部加card, 分支的状态需要重新计算，分支的时间需要重新计算，分支需要更新
-    const branch = getBranchByCardParentId(cloneFlowMainData, newCard.parentId)
-    computedBranchStatus(branch)
+    // const branch = getBranchByCardParentId(cloneFlowMainData, newCard.parentId)
+    // computedBranchStatus(branch)
     // const promise = await updateNodeList(branch)
     // if (promise.success) {
     //   updateBranchUpdateTime(branch, promise.info)
@@ -286,19 +285,19 @@ async function delCard(currentCard: any) {
   const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
   if (currentCard.parentId) {
     /* 分支内部删除，需要重新计算分支状态 */
-    const tempBranch = getBranchByCardParentId(
-      cloneFlowMainData,
-      currentCard.parentId
-    )
-    computedBranchStatus(tempBranch)
+    // const tempBranch = getBranchByCardParentId(
+    //   cloneFlowMainData,
+    //   currentCard.parentId
+    // )
+    // computedBranchStatus(tempBranch)
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
     const { success, info } = await updateNodeList(tempFlowMainDate)
     if (success) {
-      const branch = getBranchByCardParentId(
-        flowMainData.value,
-        currentCard.parentId
-      )
-      computedBranchStatus(branch)
+      // const branch = getBranchByCardParentId(
+      //   flowMainData.value,
+      //   currentCard.parentId
+      // )
+      // computedBranchStatus(branch)
       updateFlowTime(flowMainData.value)
       updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
     }
