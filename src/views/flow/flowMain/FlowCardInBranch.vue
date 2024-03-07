@@ -7,12 +7,6 @@
         :class="getClass(data.nodeStatus)"
         v-if="data.nodeType === NodeOperateTypeEnum.TECHNOLOGY"
       >
-        <el-icon
-          class="filter-close"
-          @click.stop="delCard"
-          v-if="user.isSYS_MANAGE"
-          ><Close
-        /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
             <el-tooltip
@@ -71,12 +65,6 @@
         :class="getClass(data.nodeStatus)"
         v-else-if="data.nodeType === NodeOperateTypeEnum.QUALITY"
       >
-        <el-icon
-          class="filter-close"
-          @click.stop="delCard"
-          v-if="user.isSYS_MANAGE"
-          ><Close
-        /></el-icon>
         <div class="larkflow-card-content" v-if="perspectiveMode">
           <div class="title">
             <el-tooltip
@@ -124,12 +112,6 @@
       </div>
       <!-- 里程碑 -->
       <div class="larkflow-steps-circular-card" v-else>
-        <el-icon
-          class="filter-close"
-          @click.stop="delCard"
-          v-if="user.isSYS_MANAGE"
-          ><Close
-        /></el-icon>
         <div class="larkflow-card-content" v-if="true">
           <el-tooltip
             class="box-item"
@@ -140,6 +122,14 @@
             <span>{{ getAbbrName(data.name, 'circular') }}</span>
           </el-tooltip>
         </div>
+      </div>
+      <div class="card-hover-btns" v-if="user.isSYS_MANAGE">
+        <el-button size="small" link @click.stop="delCard">
+          <svg-icon icon-class="delete" />
+        </el-button>
+        <el-button size="small" link @click.stop="linkNode">
+          <svg-icon icon-class="link2" />
+        </el-button>
       </div>
     </div>
     <div class="bottom-v-line"></div>
@@ -256,6 +246,9 @@ function delCard() {
     EvenBus.$emit('delBranch', props.branchData)
   }
 }
+
+const linkNode = () => {}
+
 /**
  * 添加分支或操作
  */
@@ -264,13 +257,37 @@ function addBranchOrCard(type: 1 | 2 | 3) {
 }
 </script>
 <style lang="scss" scoped>
-/* 删除卡片按钮 */
-.filter-close {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  font-size: 14px;
-  color: #aaa;
+.flow-editor-node-container {
+  position: relative;
+
+  .card-hover-btns {
+    display: none;
+  }
+
+  &:hover .card-hover-btns {
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 24px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 0 4px 0 rgb(0 0 0 / 30%);
+    transform: translateX(-50%);
+
+    .el-button {
+      width: 18px;
+      height: 18px;
+      padding: 4px;
+
+      &:hover {
+        background-color: #ebebeb;
+      }
+    }
+  }
 }
 
 .larkflow-card-content {

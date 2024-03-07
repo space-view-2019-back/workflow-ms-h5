@@ -13,12 +13,6 @@
             :class="getClass(data.nodeStatus)"
             v-if="data.nodeType === NodeTypeEnum.TECHNOLOGY"
           >
-            <el-icon
-              class="filter-close"
-              @click.stop="delCard"
-              v-if="user.isSYS_MANAGE"
-              ><Close
-            /></el-icon>
             <div class="larkflow-card-content" v-if="perspectiveMode">
               <div class="title">
                 <el-tooltip
@@ -77,12 +71,6 @@
             :class="getClass(data.nodeStatus)"
             v-else-if="data.nodeType === NodeTypeEnum.QUALITY"
           >
-            <el-icon
-              class="filter-close"
-              @click.stop="delCard"
-              v-if="user.isSYS_MANAGE"
-              ><Close
-            /></el-icon>
             <div class="larkflow-card-content" v-if="perspectiveMode">
               <div class="title">
                 <el-tooltip
@@ -130,12 +118,6 @@
           </div>
           <!-- 里程碑 -->
           <div class="larkflow-steps-circular-card" v-else>
-            <el-icon
-              class="filter-close"
-              @click.stop="delCard"
-              v-if="user.isSYS_MANAGE"
-              ><Close
-            /></el-icon>
             <div class="larkflow-card-content" v-if="true">
               <el-tooltip
                 class="box-item"
@@ -147,9 +129,22 @@
               </el-tooltip>
             </div>
           </div>
+          <div class="card-hover-btns" v-if="user.isSYS_MANAGE">
+            <el-button size="small" link @click.stop="delCard">
+              <svg-icon icon-class="delete" />
+            </el-button>
+            <el-button size="small" link @click.stop="linkNode">
+              <svg-icon icon-class="link2" />
+            </el-button>
+          </div>
         </div>
       </template>
-      <el-button type="primary" link class="to-branch" @click="cardToBranch"
+      <el-button
+        type="primary"
+        link
+        class="to-branch"
+        @click="cardToBranch"
+        v-if="user.isSYS_MANAGE"
         >转为分支</el-button
       >
     </el-popover>
@@ -185,7 +180,7 @@ import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
-import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue'
+import { CirclePlus, StarFilled } from '@element-plus/icons-vue'
 import { PropType, computed } from 'vue'
 
 import { Card } from '../hooks'
@@ -249,18 +244,6 @@ const getClass = computed(() => (nodeStatus: StatusEnum) => {
   }
 })
 
-// 判断模板责任专业组
-// watchEffect(() => {
-//   let dutyUser = userIdInfoMaps.value[props.data?.dutyUser.id];
-//   if (props.data.nodeType === NodeTypeEnum.QUALITY) {
-//     props.data.techGroupType.value = 'triangle';
-//   } else if (dutyUser.techGroup.includes(defaultConfig.value!.techGroup)) {
-//     props.data.techGroupType.value = 'star';
-//   } else {
-//     props.data.techGroupType.value = 'square';
-//   }
-// });
-
 const formatTime = (time: string) => {
   return dateUtil.format(new Date(time), 'MM/dd HH:mm')
 }
@@ -279,6 +262,8 @@ function handleCard() {
 function delCard() {
   EvenBus.$emit('delCard', props.data)
 }
+
+const linkNode = () => {}
 /**
  * 添加分支或操作
  */
@@ -326,14 +311,37 @@ function cardToBranch() {
 }
 </style>
 <style lang="scss" scoped>
-/* 删除卡片按钮 */
+.flow-editor-node-container {
+  position: relative;
 
-.filter-close {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  font-size: 14px;
-  color: #aaa;
+  .card-hover-btns {
+    display: none;
+  }
+
+  &:hover .card-hover-btns {
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 24px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 0 4px 0 rgb(0 0 0 / 30%);
+    transform: translateX(-50%);
+
+    .el-button {
+      width: 18px;
+      height: 18px;
+      padding: 4px;
+
+      &:hover {
+        background-color: #ebebeb;
+      }
+    }
+  }
 }
 
 .larkflow-card-content {
