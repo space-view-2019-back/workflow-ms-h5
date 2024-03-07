@@ -16,9 +16,11 @@
 <script setup lang="ts">
 import { getUnWageListApi } from '@/api/basic'
 import { SaveOrUpdateResult } from '@/api/process/types'
+import { modeListApi } from '@/api/work'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+
 import FlowDrawer from './drawer/index.vue'
 import FlowHome from './flowHome/index.vue'
 import FlowTools from './flowMain/FlowTools.vue'
@@ -66,6 +68,16 @@ const initScroll = () => {
     }
   })
 }
+
+/**
+ * 获取型号级联
+ */
+async function getModelCascader() {
+  const { success, info } = await modeListApi()
+  if (success) {
+    workFlowStore.setStyleList(info)
+  }
+}
 /**
  * 获取可选列表
  */
@@ -78,7 +90,7 @@ onMounted(async () => {
   })
   getUnWageList()
   getOptions('USER_GROUP_LIST')
-  getOptions('STYLE_LIST')
+  getModelCascader()
   getOptions('ROLE_LIST')
   getOptions('NODE_DELAY_LIST')
   getDutyUser()

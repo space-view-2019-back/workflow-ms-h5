@@ -2,6 +2,7 @@ import { getUserListApi } from '@/api/auth'
 import { getSelectListApi } from '@/api/basic'
 import { typeEnum } from '@/api/basic/types'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
+
 import { RoleEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
@@ -13,9 +14,6 @@ export function useOptions() {
       switch (type) {
         case 'USER_GROUP_LIST':
           workFlowStore.setUserGroupList(info)
-          break
-        case 'STYLE_LIST':
-          workFlowStore.setStyleList(info)
           break
         case 'ROLE_LIST':
           workFlowStore.setRoleList(info)

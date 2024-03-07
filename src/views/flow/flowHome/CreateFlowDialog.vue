@@ -12,13 +12,14 @@
       :label-width="115"
       label-position="left"
     >
-      <BaseSelect
+      <BaseCascader
         v-model="form.style"
         label="型号："
         prop-name="style"
         :options="modelOptions"
         placeholder="请选择型号"
-        :multiple="mode === 'copy'"
+        :show-all-levels="false"
+        :cascader-props="cascaderProps"
       />
       <BaseSelect
         v-model="form.techGroup"
@@ -92,7 +93,9 @@
     </el-form>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="dialogFormVisible = false">取消</el-button>
+        <el-button @click="dialogFormVisible = false" type="primary" link
+          >取消</el-button
+        >
         <el-button
           type="primary"
           :loading="loading"
@@ -107,17 +110,28 @@
 
 <script lang="ts" setup>
 import { copyProcess, saveOrUpdate } from '@/api/process'
-import { HolidayEnum, SaveOrUpdateResult } from '@/api/process/types'
+import {
+  HolidayEnum,
+  SaveOrUpdateResult,
+  saveOrUpdate as saveOrUpdateType,
+} from '@/api/process/types'
+import BaseCascader from '@/components/Form/BaseCascader.vue'
 import BaseSelect from '@/components/Form/BaseSelect.vue'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { WarningFilled } from '@element-plus/icons-vue'
 import { ElMessage, FormInstance, FormRules } from 'element-plus'
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { cloneDeep } from 'lodash-es'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 
 const workFlowStore = useWorkFlowStore()
 
 const mode = ref<'create' | 'modify' | 'copy'>('create')
+
+const cascaderProps = computed(() => ({
+  multiple: mode.value === 'copy',
+}))
+
 const getMode = computed(() => {
   if (mode.value === 'create') {
     return '流程创建'
@@ -182,8 +196,8 @@ const rules = reactive<FormRules>({
  * 型号可选
  */
 const modelOptions = computed(() => workFlowStore.styleList)
-const form = ref<any>({
-  style: '',
+const baseForm = {
+  style: [], // styleId 和 styleIdList 的暂存
   techGroup: '', //专业组
   name: '',
   holidayCfg: [],
@@ -194,26 +208,13 @@ const form = ref<any>({
   triangleDesc:
     '表示跨专业组、跨部门的工作项目，原则上总体专业设计部内部的工作项目自行闭环，跨部门的工作项目由室 (中心) 专项调度，必要时由项目办计划助理协助。',
   defApplyUserId: '',
-})
+}
+const form = ref<any>(cloneDeep(baseForm))
 
 /**
  * 专业组
  */
 const proGroupOptions = computed(() => workFlowStore.userGroupList)
-// const changeProGroup = async () => {
-//   const params = {
-//     size: 1000,
-//     current: 1
-//   };
-//   // 责任人列表
-//   let { success, info } = await getUserListApi({
-//     ...params,
-//     roleIds: [RoleEnum.NODE_DUTY]
-//   });
-//   if (success) {
-//     workFlowStore.setDutyUserList(info.records);
-//   }
-// };
 
 /**
  * 审核人
@@ -226,18 +227,6 @@ const getApproverList = computed(() => {
     }
   })
 })
-// const approverList = ref<User[]>([]);
-// (async function getApproverList() {
-//   let { success, info } = await getUserListApi({
-//     size: 1000,
-//     current: 1,
-//     roleIds: [RoleEnum.SYS_MANAGE, RoleEnum.NODE_APPROVE]
-//   });
-//   if (success) {
-//     approverList.value = info.records;
-//     workFlowStore.setApproverList(info.records);
-//   }
-// })();
 
 /**
  * 创建或编辑流程
@@ -250,8 +239,9 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
       loading.value = true
       try {
         if (mode.value === 'create' || mode.value === 'modify') {
-          mode.value === 'create' && delete form.value['id']
-          const { success, info } = await saveOrUpdate(form.value)
+          const { success, info } = await saveOrUpdate(
+            formatFormData(form.value)
+          )
           if (!success) return
           workFlowStore.setInitState()
           if (mode.value === 'create') {
@@ -261,12 +251,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
             ElMessage.success('修改成功')
           }
         } else if (mode.value === 'copy') {
-          const sourceId = form.value['id']
-          delete form.value['id']
-          const { success } = await copyProcess({
-            ...form.value,
-            sourceId,
-          })
+          const { success } = await copyProcess(formatFormData(form.value))
           if (!success) return
           workFlowStore.setInitState()
           ElMessage.success('复制成功')
@@ -282,22 +267,50 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
   })
 }
 
+function formatFormData(formData: any): saveOrUpdateType {
+  const cloneForm = cloneDeep(formData)
+  if (mode.value === 'create') {
+    cloneForm.id && delete cloneForm.id
+    cloneForm.styleId = cloneForm.style[cloneForm.style.length - 1]
+  } else if (mode.value === 'modify') {
+    cloneForm.styleId = cloneForm.style[cloneForm.style.length - 1]
+  } else {
+    // copy
+    const sourceId = formData.id
+    cloneForm.id && delete cloneForm.id
+    cloneForm.sourceId = sourceId
+    cloneForm.styleIdList = cloneForm.style.map(
+      (item: string[]) => item[item.length - 1]
+    )
+  }
+  delete cloneForm.style
+  return cloneForm
+}
+
 interface Process {
   row?: SaveOrUpdateResult
   mode: 'create' | 'modify' | 'copy'
 }
 
 onMounted(() => {
-  EvenBus.$on('openCreateFlowDialog', (value: Process) => {
-    if (value.mode === 'create') {
+  EvenBus.$on('openCreateFlowDialog', (process: Process) => {
+    if (process.mode === 'create') {
+      if (mode.value !== 'create') {
+        // 如果上一次打开过复制或修改，则清空表单
+        form.value = cloneDeep(baseForm)
+        setTimeout(() => {
+          nextTick(() => {
+            ruleFormRef.value?.clearValidate()
+          })
+        }, 0)
+      }
       mode.value = 'create'
-    } else if (value.mode === 'modify') {
+    } else if (process.mode === 'modify') {
       mode.value = 'modify'
-      form.value = { ...value.row }
-    } else if (value.mode === 'copy') {
+      form.value = { ...process.row, style: [] }
+    } else if (process.mode === 'copy') {
       mode.value = 'copy'
-      value.row!.style = []
-      form.value = { ...value.row }
+      form.value = { ...process.row, style: [] }
     }
     dialogFormVisible.value = true
   })

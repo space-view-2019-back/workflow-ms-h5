@@ -5,10 +5,11 @@
         <span class="text-base font-bold">查询条件：</span>
       </el-form-item>
       <el-form-item class="def-el-form-item">
-        <select-with-floating-label
+        <cascader-with-floating-label
           v-model="queryParams.style"
           label="型号"
           :options="modelOptions"
+          :show-all-levels="false"
         />
       </el-form-item>
       <el-form-item class="def-el-form-item">
@@ -37,16 +38,17 @@
       <el-button
         v-if="user.isSYS_MANAGE"
         :icon="Plus"
+        type="primary"
         plain
-        color="#0C419A"
         @click="createFlow()"
-        >创建流程</el-button
+        >创建</el-button
       >
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
 import SelectWithFloatingLabel from '@/components/Form/SelectWithFloatingLabel.vue'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
@@ -62,7 +64,7 @@ const proGroupOptions = computed(() => workFlowStore.userGroupList)
 
 const ruleFormRef = ref<FormInstance>()
 const queryParams = reactive({
-  style: '',
+  style: [],
   techGroup: '',
   name: '',
   status: '',
@@ -83,10 +85,19 @@ const createFlow = async () => {
   EvenBus.$emit('openCreateFlowDialog', { mode: 'create' })
 }
 
+function formatStyle(style: string[] | null) {
+  console.log(style)
+
+  if (style && style.length > 0) {
+    return style[style.length - 1]
+  }
+  return null
+}
+
 watch(queryParams, (newValue) => {
   nextTick(() => {
     const params = {
-      style: newValue.style || null,
+      style: formatStyle(newValue.style as string[] | null),
       techGroup: newValue.techGroup || null,
       name: newValue.name || null,
       status: newValue.status || null,
