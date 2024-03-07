@@ -1,38 +1,35 @@
-import { createApp, Directive } from 'vue';
-import App from './App.vue';
-import router from '@/router';
-import { setupStore } from '@/store';
-
-import ElementPlus from 'element-plus';
-
-import Pagination from '@/components/Pagination/index.vue';
-import '@/permission';
-
-// 引入svg注册脚本
-import 'virtual:svg-icons-register';
-
-import '@/styles/index.scss';
-import 'element-plus/theme-chalk/index.css';
-//import 'element-plus/theme-chalk/dark/css-vars.css';
-
-// 导入vxeTable
-import VXETable from 'vxe-table';
-import 'vxe-table/lib/style.css';
-
-
-
-const app = createApp(App);
+import Pagination from '@/components/Pagination/index.vue'
 // 自定义指令
-import * as directive from '@/directive';
-Object.keys(directive).forEach(key => {
-  app.directive(key, (directive as { [key: string]: Directive })[key]);
-});
+import * as directive from '@/directive'
+import '@/permission'
+import router from '@/router'
+import { setupStore } from '@/store'
+import '@/styles/index.scss'
+// 引入TailwindCSS
+import '@/styles/tailwind.css'
+import ElementPlus from 'element-plus'
+import 'element-plus/theme-chalk/index.css'
+// 引入svg注册脚本
+import 'virtual:svg-icons-register'
+import { Directive, createApp } from 'vue'
+//import 'element-plus/theme-chalk/dark/css-vars.css';
+// 导入vxeTable
+import VXETable from 'vxe-table'
+import 'vxe-table/lib/style.css'
+
+import App from './App.vue'
+
+const app = createApp(App)
+
+Object.keys(directive).forEach((key) => {
+  app.directive(key, (directive as { [key: string]: Directive })[key])
+})
 
 // 全局挂载
-setupStore(app);
+setupStore(app)
 app
   .component('Pagination', Pagination)
   .use(router)
   .use(ElementPlus)
   .use(VXETable)
-  .mount('#app');
+  .mount('#app')

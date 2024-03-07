@@ -1,27 +1,25 @@
 <script setup lang="ts">
-import { Sunny, Moon } from '@element-plus/icons-vue';
+import { useSettingsStore } from '@/store/modules/settings'
+import { Moon, Sunny } from '@element-plus/icons-vue'
+import { useDark, useToggle } from '@vueuse/core'
+import { ElDivider, ElSwitch, ElTooltip } from 'element-plus'
+import { onMounted } from 'vue'
 
-import { useSettingsStore } from '@/store/modules/settings';
-
-import { useDark, useToggle } from '@vueuse/core';
-import { ElDivider, ElSwitch, ElTooltip } from 'element-plus';
-import { onMounted } from 'vue';
-
-const settingsStore = useSettingsStore();
-const isDark = useDark();
+const settingsStore = useSettingsStore()
+const isDark = useDark()
 
 function toggleTheme() {
-  const isDark = useDark();
-  useToggle(isDark);
+  const isDark = useDark()
+  useToggle(isDark)
 }
 
 onMounted(() => {
-  window.document.body.setAttribute('layout', settingsStore.layout);
-});
+  window.document.body.setAttribute('layout', settingsStore.layout)
+})
 
 function changeLayout(layout: string) {
-  settingsStore.changeSetting({ key: 'layout', value: layout });
-  window.document.body.setAttribute('layout', settingsStore.layout);
+  settingsStore.changeSetting({ key: 'layout', value: layout })
+  window.document.body.setAttribute('layout', settingsStore.layout)
 }
 </script>
 
@@ -61,7 +59,8 @@ function changeLayout(layout: string) {
     <ul class="layout">
       <el-tooltip content="左侧模式" placement="bottom">
         <li
-          :class="'layout-item layout-left ' +
+          :class="
+            'layout-item layout-left ' +
             (settingsStore.layout == 'left' ? 'is-active' : '')
           "
           @click="changeLayout('left')"
@@ -72,7 +71,8 @@ function changeLayout(layout: string) {
       </el-tooltip>
       <el-tooltip content="顶部模式" placement="bottom">
         <li
-          :class="'layout-item layout-top ' +
+          :class="
+            'layout-item layout-top ' +
             (settingsStore.layout == 'top' ? 'is-active' : '')
           "
           @click="changeLayout('top')"
@@ -83,7 +83,8 @@ function changeLayout(layout: string) {
       </el-tooltip>
       <el-tooltip content="混合模式" placement="bottom">
         <li
-          :class="'layout-item layout-mix ' +
+          :class="
+            'layout-item layout-mix ' +
             (settingsStore.layout == 'mix' ? 'is-active' : '')
           "
           @click="changeLayout('mix')"
@@ -103,15 +104,15 @@ function changeLayout(layout: string) {
 
   .drawer-title {
     margin-bottom: 12px;
-    color: rgba(0, 0, 0, 0.85);
     font-size: 14px;
     line-height: 22px;
+    color: rgb(0 0 0 / 85%);
   }
 
   .drawer-item {
-    color: rgba(0, 0, 0, 0.65);
-    font-size: 14px;
     padding: 12px 0;
+    font-size: 14px;
+    color: rgb(0 0 0 / 65%);
   }
 
   .drawer-switch {
@@ -127,17 +128,19 @@ function changeLayout(layout: string) {
     padding: 0;
 
     &-item {
+      position: relative;
       width: 18%;
       height: 45px;
-      background: #f0f2f5;
-      position: relative;
       overflow: hidden;
       cursor: pointer;
+      background: #f0f2f5;
       border-radius: 4px;
     }
+
     &-item.is-active {
       border: 2px solid var(--el-color-primary);
     }
+
     &-left {
       div {
         &:nth-child(1) {
@@ -147,13 +150,13 @@ function changeLayout(layout: string) {
         }
 
         &:nth-child(2) {
-          width: 70%;
-          height: 30%;
+          position: absolute;
           top: 0;
           right: 0;
+          width: 70%;
+          height: 30%;
           background: #fff;
           box-shadow: 0 0 1px #888;
-          position: absolute;
         }
       }
     }
@@ -179,13 +182,13 @@ function changeLayout(layout: string) {
         }
 
         &:nth-child(2) {
-          width: 30%;
-          height: 70%;
+          position: absolute;
           bottom: 0;
           left: 0;
+          width: 30%;
+          height: 70%;
           background: #1b2a47;
           box-shadow: 0 0 1px #888;
-          position: absolute;
         }
       }
     }

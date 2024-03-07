@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue';
-import { useWindowSize } from '@vueuse/core';
-import { AppMain, Navbar, Settings, TagsView } from './components/index';
-import Sidebar from './components/Sidebar/index.vue';
-import RightPanel from '@/components/RightPanel/index.vue';
-import Breadcrumb from '@/components/Breadcrumb/index.vue';
-import { Tools } from '@element-plus/icons-vue';
+import Breadcrumb from '@/components/Breadcrumb/index.vue'
+import RightPanel from '@/components/RightPanel/index.vue'
+import { useAppStore } from '@/store/modules/app'
+import { useSettingsStore } from '@/store/modules/settings'
+import { useWorkingHours } from '@/store/modules/workingHours'
+import { useWindowSize } from '@vueuse/core'
+import { computed, watchEffect } from 'vue'
 
-import { DeviceType, useAppStore } from '@/store/modules/app';
-import { useSettingsStore } from '@/store/modules/settings';
-import { useWorkingHours } from '@/store/modules/workingHours';
+import { AppMain, Navbar, Settings } from './components/index'
 
-import EvenBus from '@/utils/eventbus';
+const { width } = useWindowSize()
 
-const { width } = useWindowSize();
 /**
  * 响应式布局容器固定宽度
  *
@@ -21,46 +18,46 @@ const { width } = useWindowSize();
  * 中屏（>=992px）
  * 小屏（>=768px）
  */
-const WIDTH = 992;
+const WIDTH = 992
 
-const appStore = useAppStore();
-const settingsStore = useSettingsStore();
-const workingHoursStore = useWorkingHours();
+const appStore = useAppStore()
+const settingsStore = useSettingsStore()
+const workingHoursStore = useWorkingHours()
 
-const fixedHeader = computed(() => settingsStore.fixedHeader);
-const showTagsView = computed(() => settingsStore.tagsView);
-const showSettings = computed(() => settingsStore.showSettings);
+const fixedHeader = computed(() => settingsStore.fixedHeader)
+const showTagsView = computed(() => settingsStore.tagsView)
+const showSettings = computed(() => settingsStore.showSettings)
 
 const classObj = computed(() => ({
   hideSidebar: !appStore.sidebar.opened,
   openSidebar: appStore.sidebar.opened,
   withoutAnimation: appStore.sidebar.withoutAnimation,
-  mobile: appStore.device === 'mobile'
-}));
+  mobile: appStore.device === 'mobile',
+}))
 
 watchEffect(() => {
   if (width.value < WIDTH) {
-    appStore.toggleDevice('mobile');
-    appStore.closeSideBar(true);
+    appStore.toggleDevice('mobile')
+    appStore.closeSideBar(true)
   } else {
-    appStore.toggleDevice('desktop');
+    appStore.toggleDevice('desktop')
 
     if (width.value >= 1200) {
       //大屏
-      appStore.openSideBar(true);
+      appStore.openSideBar(true)
     } else {
-      appStore.closeSideBar(true);
+      appStore.closeSideBar(true)
     }
   }
-});
+})
 
 function handleOutsideClick() {
-  appStore.closeSideBar(false);
+  appStore.closeSideBar(false)
 }
 
 const backWorkingHours = () => {
-  workingHoursStore.setIsShowWorkingHours(true);
-};
+  workingHoursStore.setIsShowWorkingHours(true)
+}
 </script>
 
 <template>
@@ -79,7 +76,7 @@ const backWorkingHours = () => {
         <!-- <tags-view v-if="showTagsView" /> -->
         <!-- 面包屑导航栏 -->
         <div class="breadcrumb-bar">
-          <breadcrumb class="breadcrumb"  />
+          <breadcrumb class="breadcrumb" />
           <div class="btns">
             <el-button
               v-if="!workingHoursStore.isShowWorkingHours"
@@ -114,23 +111,25 @@ const backWorkingHours = () => {
 </template>
 
 <style lang="scss" scoped>
-@import '@/styles/mixin.scss';
-@import '@/styles/variables.module.scss';
+@import '@/styles/mixin';
+@import '@/styles/variables.module';
 
 .app-wrapper {
   @include clearfix;
+
   position: relative;
-  height: 100%;
   width: 100%;
+  height: 100%;
 }
+
 .drawer-bg {
+  position: absolute;
+  top: 0;
+  z-index: 999;
+  width: 100%;
+  height: 100%;
   background: #000;
   opacity: 0.3;
-  width: 100%;
-  top: 0;
-  height: 100%;
-  position: absolute;
-  z-index: 999;
 }
 
 .fixed-header {
@@ -138,12 +137,14 @@ const backWorkingHours = () => {
   top: 0;
   right: 0;
   z-index: 9;
-  width: calc(100% - #{$sideBarWidth});
+  width: calc(100% - #{$side-bar-width});
   transition: width 0.28s;
 }
+
 .hideSidebar .fixed-header {
   width: calc(100% - 54px);
 }
+
 .mobile .fixed-header {
   width: 100%;
 }
@@ -157,18 +158,20 @@ const backWorkingHours = () => {
   .breadcrumb {
     flex: 1;
   }
+
   .btns {
     padding-right: 20px;
     text-align: right;
+
     img {
-      margin-right: 10px;
       width: 10px;
+      margin-right: 10px;
     }
   }
 
   .export {
-    border-color: #fff;
     font-weight: bold;
+    border-color: #fff;
   }
 }
 </style>

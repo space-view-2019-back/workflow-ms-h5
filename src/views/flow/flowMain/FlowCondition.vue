@@ -28,32 +28,31 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue';
-import { Close } from '@element-plus/icons-vue';
-import SvgIcon from '@/components/SvgIcon/index.vue';
-import EvenBus from '@/utils/eventbus';
+import EvenBus from '@/utils/eventbus'
+import { Close } from '@element-plus/icons-vue'
+import { ref } from 'vue'
 
 const props = defineProps({
-  data: { type: Object }
-});
+  data: { type: Object },
+})
 
-const isShowMask = ref<boolean>(false);
+const isShowMask = ref<boolean>(false)
 
 function handleCard() {
   // this.$EventBus.$emit('showApplicationFault', this.data)
 }
 function addCard() {
-  EvenBus.$emit('addCard', props.data);
+  EvenBus.$emit('addCard', props.data)
 }
 /**
  * 删除分支（条件）
  */
 function delBranch() {
-  isShowMask.value = true;
+  isShowMask.value = true
 }
 function confirmDelBranch() {
-  EvenBus.$emit('delBranch', props.data);
-  isShowMask.value = false;
+  EvenBus.$emit('delBranch', props.data)
+  isShowMask.value = false
 }
 </script>
 <style lang="scss" scoped>
@@ -61,20 +60,22 @@ function confirmDelBranch() {
   height: 42px;
   overflow-y: scroll;
 }
+
 .condition-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: absolute;
-  height: 102px;
   width: 310px;
-  left: 0;
-  top: 0;
+  height: 102px;
+  background-color: rgb(0 0 0 / 80%);
   border-radius: 8px;
-  background-color: rgba(0, 0, 0, 0.8);
+
   .el-button:nth-child(1) {
-    background-color: transparent;
     color: #fff;
+    background-color: transparent;
   }
 }
 </style>

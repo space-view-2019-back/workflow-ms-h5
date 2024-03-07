@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useTagsViewStore } from '@/store/modules/tagsView';
+import { useTagsViewStore } from '@/store/modules/tagsView'
 
-const tagsViewStore = useTagsViewStore();
+const tagsViewStore = useTagsViewStore()
 </script>
 
 <template>
@@ -18,13 +18,14 @@ const tagsViewStore = useTagsViewStore();
 
 <style lang="scss" scoped>
 .app-main {
+  position: relative;
+
   /* 50= navbar  18=padding */
   height: calc(100vh - 120px - 50px - 18px);
   margin: 9px 15px;
-  box-shadow: 0px 0px 4px #aaa;
-  border-radius: 4px;
-  position: relative;
   overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 0 4px #aaa;
 }
 
 .fixed-header + .app-main {

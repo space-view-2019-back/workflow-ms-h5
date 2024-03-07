@@ -37,13 +37,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
-import { NodeLogsType } from '@/api/node/types';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import { Right } from '@element-plus/icons-vue';
+import { NodeLogsType } from '@/api/node/types'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import { Right } from '@element-plus/icons-vue'
+import { computed } from 'vue'
 
-const workFlowStore = useWorkFlowStore();
-const userList = computed(() => workFlowStore.dutyUserList);
+const workFlowStore = useWorkFlowStore()
+const userList = computed(() => workFlowStore.dutyUserList)
 
 const StatusLableMaps = {
   1: '未启动',
@@ -51,110 +51,119 @@ const StatusLableMaps = {
   3: '审核中',
   4: '完成',
   5: '延误',
-  6: '拒绝'
-};
+  6: '拒绝',
+}
 
 defineProps({
   nodeLogs: {
     type: Array<NodeLogsType>,
-    default: [] as Array<NodeLogsType>
-  }
-});
+    default: [] as Array<NodeLogsType>,
+  },
+})
 
 /**
  * 获取状态
  */
 const getStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
   if (type === 'pre') {
-    return StatusLableMaps[log.beforeValue];
+    return StatusLableMaps[log.beforeValue]
   } else {
-    return StatusLableMaps[log.nowValue];
+    return StatusLableMaps[log.nowValue]
   }
-};
+}
 /**
  * 获取操作人
  */
 const getOperateUser = (log: NodeLogsType) => {
-  return userList.value.find(user => {
-    return user.id === log.createUserId;
-  })?.nickname;
-};
+  return userList.value.find((user) => {
+    return user.id === log.createUserId
+  })?.nickname
+}
 
 const getUser = (log: NodeLogsType, type: 'pre' | 'post') => {
   if (type === 'pre') {
-    return userList.value.find(user => {
-      return user.id === log.beforeValue;
-    })?.nickname;
+    return userList.value.find((user) => {
+      return user.id === log.beforeValue
+    })?.nickname
   } else {
-    return userList.value.find(user => {
-      return user.id === log.nowValue;
-    })?.nickname;
+    return userList.value.find((user) => {
+      return user.id === log.nowValue
+    })?.nickname
   }
-};
+}
 const getType = (log: NodeLogsType) => {
   if (log.logType === 3) {
-    return '状态变更';
+    return '状态变更'
   } else {
-    return '人员变更';
+    return '人员变更'
   }
-};
+}
 </script>
 
 <style lang="scss" scoped>
 .node-logs-container {
   padding: 0 40px;
+
   :deep(.el-timeline-item__node--normal) {
     background-color: #0c419a;
     border-color: #0c419a;
   }
+
   :deep(.el-timeline-item__content) {
     margin-left: 4px;
     color: #888;
   }
+
   .log-header {
+    margin: 10px -20px;
     font-size: 24px;
     font-weight: 600;
-    margin: 10px -20px;
   }
+
   .node-index {
     position: relative;
     left: -7px;
     width: 24px;
     height: 24px;
-    text-align: center;
+    font-size: 12px;
     line-height: 24px;
     color: #fff;
-    font-size: 12px;
+    text-align: center;
     background-color: #0c419a;
     border-radius: 50%;
   }
+
   .change-type {
     display: inline-block;
     width: 70px;
     height: 20px;
-    line-height: 18px;
-    text-align: center;
-    border-radius: 10px;
     margin-right: 8px;
-    border: 1px solid #0c419a;
-    background-color: #ecf0f7;
+    line-height: 18px;
     color: #0c419a;
+    text-align: center;
+    background-color: #ecf0f7;
+    border: 1px solid #0c419a;
+    border-radius: 10px;
   }
+
   .change-status {
     display: flex;
     align-items: center;
     color: #0c419a;
+
     .el-icon {
       margin: 0 4px;
     }
   }
+
   .change-user {
     .change-user-detail {
-      color: #0c419a;
       display: flex;
       align-items: center;
+      color: #0c419a;
     }
   }
+
   .description {
     color: #b33f2e;
   }

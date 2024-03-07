@@ -1,113 +1,87 @@
-import request from '@/utils/request';
+import http from '@/utils/request'
+
 import {
-  UserInfo,
   ShowConfig,
-  WorkTypeSave,
-  WorkTypeSwap,
+  UserInfo,
+  WorkTimeAddStyleRecord,
+  WorkTimeRecordDetail,
   WorkTimeUpdateRecord,
   WorkTypeList,
-  WorkTimeRecordDetail,
-  WorkTimeAddStyleRecord
-} from './types';
+  WorkTypeSave,
+  WorkTypeSwap,
+} from './types'
+
 interface BaseRES<T> {
-  success: boolean;
-  code?: any;
-  msg?: any;
-  info: T;
+  success: boolean
+  code?: any
+  msg?: any
+  info: T
 }
 
 /**
  * 工作分类列表查询
  */
-export function workTypeList(showHide = false): Promise<BaseRES<WorkTypeList []>> {
-  return request({
-    url: '/workType/list',
-    method: 'POST',
-    data: {
-      showHide
-    }
-  });
+export function workTypeList(
+  showHide = false
+): Promise<BaseRES<WorkTypeList[]>> {
+  return http.post('/workType/list', {
+    showHide,
+  })
 }
 
 /**
  * 工作分类型号列表
  */
 export function workTypeModelList(): Promise<UserInfo> {
-  return request({
-    url: '/workType/modelList',
-    method: 'GET'
-  });
+  return http.get('/workType/modelList')
 }
 
 /**
  * 工作分类型号新增
  */
 export function workTypeSave(data: WorkTypeSave): Promise<BaseRES> {
-  return request({
-    url: '/workType/save',
-    method: 'POST',
-    data
-  });
+  return http.post('/workType/save', data)
 }
 
 /**
  * 工作分类-删除
  */
 export function workTypeRemove(id: number | string): Promise<UserInfo> {
-  return request({
-    url: '/workType/remove?id=' + id,
-    method: 'POST'
-  });
+  return http.post('/workType/remove?id=' + id)
 }
 
 /**
  * 显示/隐藏(批量)
  */
 export function showConfig(data: ShowConfig): Promise<BaseRES> {
-  return request({
-    url: '/workType/showConfig',
-    method: 'POST',
-    data
-  });
+  return http.post('/workType/showConfig', data)
 }
 
 /**
  * 交换工作类型位置
  */
 export function workTypeSwap(data: WorkTypeSwap): Promise<BaseRES> {
-  return request({
-    url: '/workType/sortSwap',
-    method: 'POST',
-    data
-  });
+  return http.post('/workType/sortSwap', data)
 }
 
 /**
  * 获取填报统计(月)
  */
 export function workTimeRecordTotal(data: {
-  date: string;
-  userId: number | undefined;
+  date: string
+  userId: number | undefined
 }): Promise<BaseRES> {
-  return request({
-    url: '/workTime/recordTotal',
-    method: 'POST',
-    data
-  });
+  return http.post('/workTime/recordTotal', data)
 }
 
 /**
  * 获取填报详情（日）
  */
 export function workTimeRecordDetail(data: {
-  date: string | number;
-  userId?: number | undefined;
+  date: string | number
+  userId?: number | undefined
 }): Promise<BaseRES<WorkTimeRecordDetail>> {
-  return request({
-    url: '/workTime/recordDetail',
-    method: 'POST',
-    data
-  });
+  return http.post('/workTime/recordDetail', data)
 }
 
 /**
@@ -116,14 +90,8 @@ export function workTimeRecordDetail(data: {
 export function workTimeUpdateRecord(
   data: WorkTimeUpdateRecord
 ): Promise<BaseRES<WorkTimeRecordDetail>> {
-  return request({
-    url: '/workTime/updateRecord',
-    method: 'POST',
-    data
-  });
+  return http.post('/workTime/updateRecord', data)
 }
-
-
 
 /**
  * 新增型号填报记录
@@ -131,11 +99,5 @@ export function workTimeUpdateRecord(
 export function workTimeAddStyleRecord(
   data: WorkTimeAddStyleRecord
 ): Promise<BaseRES<WorkTimeRecordDetail>> {
-  return request({
-    url: '/workTime/addStyleRecord',
-    method: 'POST',
-    data
-  });
+  return http.post('/workTime/addStyleRecord', data)
 }
-
-

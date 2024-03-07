@@ -12,36 +12,46 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, defineEmits, defineProps, watch } from 'vue';
+import { defineEmits, defineProps, onMounted, ref, watch } from 'vue'
 
-const props = defineProps(['value', 'row']);
-const Emit = defineEmits(['onChange']);
-const isEdit = ref<boolean>(false);
-const text = ref<string>();
+const props = defineProps({
+  value: {
+    type: String,
+  },
+  row: {
+    type: String,
+  },
+})
+const Emit = defineEmits(['onChange'])
+const isEdit = ref<boolean>(false)
+const text = ref<string>()
 
 watch([() => props.value], () => {
-  text.value = props.value;
-});
+  text.value = props.value
+})
 
 const change = () => {
-  isEdit.value = false;
+  isEdit.value = false
   if (text.value === props.value) {
-    return;
+    return
   }
-  Emit('onChange', text.value, props.value, props.row);
-};
+  Emit('onChange', text.value, props.value, props.row)
+}
 
-const ipt = ref('ipt');
+const ipt = ref<any>(null)
 const showInput = () => {
-  isEdit.value = true;
+  isEdit.value = true
   setTimeout(() => {
-    ipt.value.input.focus();
-  }, 0);
-};
+    if (!ipt.value) {
+      return
+    }
+    ipt.value.input.focus()
+  }, 0)
+}
 
 onMounted(() => {
-  text.value = props.value;
-});
+  text.value = props.value
+})
 </script>
 
 <style lang="scss" scoped>

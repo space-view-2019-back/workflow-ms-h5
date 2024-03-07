@@ -75,10 +75,10 @@
   <!-- 字典弹窗 -->
   <el-dialog v-model="showDictionaryDialog" title="字典配置" width="60%">
     <DictionaryTable
-      :enumList="enumList"
+      :enum-list="enumList"
       :update="update"
-      :showClear="showClear"
-      :setShowClear="setShowClear"
+      :show-clear="showClear"
+      :set-show-clear="setShowClear"
     />
 
     <template #footer>
@@ -93,16 +93,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, reactive, onMounted } from 'vue';
-import EvenBus from '@/utils/eventbus';
-import { useAddUser } from '../hooks/index';
-import { useEnumList } from '../hooks/useEnumList';
-import { OptionsEnum } from '../enum/index';
-import { useOptions } from '@/views/flow/hooks/useOptionsList';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import AddEditForm from './AddEditForm.vue';
-import DictionaryTable from './DictionaryTable.vue';
-import { Plus } from '@element-plus/icons-vue';
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import EvenBus from '@/utils/eventbus'
+import { useOptions } from '@/views/flow/hooks/useOptionsList'
+import { Plus } from '@element-plus/icons-vue'
+import { onMounted, reactive, ref, watch } from 'vue'
+
+import { OptionsEnum } from '../enum/index'
+import { useAddUser } from '../hooks/index'
+import { useEnumList } from '../hooks/useEnumList'
+import AddEditForm from './AddEditForm.vue'
+import DictionaryTable from './DictionaryTable.vue'
 
 const query = reactive({
   role: '',
@@ -111,68 +112,68 @@ const query = reactive({
   username: '',
   nickname: '',
   isQueryDetail: true,
-  size: localStorage.getItem('userListSize') || 10
-});
+  size: localStorage.getItem('userListSize') || 10,
+})
 
-const workFlow = useWorkFlowStore();
+const workFlow = useWorkFlowStore()
 // 字典
 const { showDictionaryDialog, enumList, update, showClear, setShowClear } =
-  useEnumList();
+  useEnumList()
 
-const AddEditUserRef = ref();
+const AddEditUserRef = ref()
 
 const statusList = [
   {
     label: '禁用',
-    value: 0
+    value: 0,
   },
   {
     label: '启用',
-    value: 1
-  }
-];
+    value: 1,
+  },
+]
 
 watch(
   [() => query],
   () => {
-    EvenBus.$emit('changeUserList', query);
+    EvenBus.$emit('changeUserList', query)
   },
   {
     // 首次渲染组件就触发一次
     immediate: true,
-    deep: true
+    deep: true,
   }
-);
+)
 
 onMounted(() => {
-  EvenBus.$emit('changeUserList', query);
-});
+  EvenBus.$emit('changeUserList', query)
+})
 
 // 获取角色下拉框
-const { getOptions } = useOptions();
-getOptions(OptionsEnum.ROLE_LIST);
-getOptions(OptionsEnum.USER_GROUP_LIST);
+const { getOptions } = useOptions()
+getOptions(OptionsEnum.ROLE_LIST)
+getOptions(OptionsEnum.USER_GROUP_LIST)
 
 // 添加用户弹窗
-const { addUser, addUserConfig } = useAddUser();
+const { addUser, addUserConfig } = useAddUser()
 const showAddUserDialog = () => {
-  type.value = 'add';
-  addUserConfig.visible = true;
-};
+  type.value = 'add'
+  addUserConfig.visible = true
+}
 
 // 编辑用户
-const type = ref('add');
-const user = ref();
+const type = ref('add')
+const user = ref()
 EvenBus.$on('editUser', (data: any) => {
-  addUserConfig.visible = true;
-  type.value = 'edit';
-  user.value = JSON.parse(JSON.stringify(data));
-});
+  addUserConfig.visible = true
+  type.value = 'edit'
+  user.value = JSON.parse(JSON.stringify(data))
+})
 
 const userAddEditSuccess = () => {
-  addUserConfig.visible = false;
-  EvenBus.$emit('changeUserList', query);
-};
+  addUserConfig.visible = false
+  EvenBus.$emit('changeUserList', query)
+}
 </script>
 
 <style lang="scss" scoped>
@@ -186,30 +187,33 @@ const userAddEditSuccess = () => {
     .title {
       margin-right: 10px;
     }
+
     ::v-deep(.el-form-item__label) {
       height: 52px;
       line-height: 52px;
     }
+
     ::v-deep(.def-el-form-item) {
       position: relative;
+
       .el-form-item__label {
         position: absolute;
-        z-index: 1;
-        left: 20px;
         top: -2px;
+        left: 20px;
+        z-index: 1;
         height: 5px;
+        padding: 0 10px;
         line-height: 5px;
         background-color: #fff;
-        padding: 0 10px;
       }
     }
   }
 
   .total {
     display: flex;
+    flex: 1;
     flex-wrap: wrap;
     justify-content: flex-end;
-    flex: 1;
   }
 }
 </style>

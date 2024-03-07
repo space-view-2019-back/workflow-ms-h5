@@ -22,82 +22,92 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import step_start from '@/assets/background/step_start.png';
-import step from '@/assets/background/step.png';
-import step_end from '@/assets/background/step_end.png';
-import { NodeOperateTypeEnum, StatusEnum } from '../types';
-import { CircleCheck } from '@element-plus/icons-vue';
+import step from '@/assets/background/step.png'
+import step_end from '@/assets/background/step_end.png'
+import step_start from '@/assets/background/step_start.png'
+import { CircleCheck } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+
+import { NodeOperateTypeEnum, StatusEnum } from '../types'
 
 const props = defineProps({
-  nodeDetails: { required: true, type: Object }
-});
+  nodeDetails: { required: true, type: Object },
+})
 
 const currentStep = computed(() => {
-  let nodeStatus = props.nodeDetails.nodeStatus as StatusEnum;
+  let nodeStatus = props.nodeDetails.nodeStatus as StatusEnum
   if (nodeStatus <= 4) {
-    return nodeStatus;
+    return nodeStatus
   } else {
-    return 2;
+    return 2
   }
-});
-const imgs = [step_start, step, step, step_end];
+})
+const imgs = [step_start, step, step, step_end]
 
-const steps = ['未启动', '已启动', '审核中', '已完成'];
+const steps = ['未启动', '已启动', '审核中', '已完成']
 </script>
 <style lang="scss" scoped>
 .steps-container {
   display: flex;
+  overflow: hidden;
   background: url('@/assets/background/step-bgc.png') no-repeat 0;
   background-size: 100% 100%;
   border-radius: 5px;
-  overflow: hidden;
+
   .step-item {
     position: relative;
     width: 100%;
+
     & > div {
       display: flex;
-      justify-content: center;
-      align-items: center;
       flex: 1;
+      align-items: center;
+      justify-content: center;
       height: 48px;
-      color: #2f5ca8;
       font-size: 14px;
+      color: #2f5ca8;
+
       span {
         position: relative;
         z-index: 1;
       }
+
       .step-index {
         display: block;
         width: 20px;
         height: 20px;
+        margin-right: 8px;
         line-height: 20px;
         text-align: center;
         border: 1px solid #2f5ca8;
         border-radius: 50%;
-        margin-right: 8px;
       }
     }
+
     .active {
       color: #fff;
+
       .step-index {
         border-color: #fff;
       }
     }
+
     img {
       position: absolute;
-      height: 48px;
       top: 0;
       left: 0;
+      height: 48px;
     }
+
     .imgbt2 {
-      max-width: none;
-      width: 168px;
       left: -17px;
+      width: 168px;
+      max-width: none;
     }
+
     .el-icon {
-      font-size: 20px;
       margin-right: 8px;
+      font-size: 20px;
     }
   }
 }

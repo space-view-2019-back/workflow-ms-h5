@@ -1,0 +1,22 @@
+# 忽略VS Code的配置目录
+.vscode/
+# 忽略IntelliJ IDEA的配置目录
+.idea/
+
+# 忽略构建输出目录
+dist/
+build/
+
+# 忽略node_modules目录
+node_modules/
+
+# 忽略所有shell脚本文件
+*.sh
+# 忽略所有Markdown文件
+*.md
+# 忽略Husky的配置目录
+.husky/
+
+# 忽略公共资源目录
+public/
+src/assets/

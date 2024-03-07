@@ -1,7 +1,7 @@
-import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router';
-import { usePermissionStoreHook } from '@/store/modules/permission';
+import { usePermissionStoreHook } from '@/store/modules/permission'
+import { RouteRecordRaw, createRouter, createWebHashHistory } from 'vue-router'
 
-export const Layout = () => import('@/layout/index.vue');
+export const Layout = () => import('@/layout/index.vue')
 
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
@@ -9,7 +9,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     path: '/',
     component: Layout,
     redirect: '/system',
-    children: []
+    children: [],
   },
 
   {
@@ -19,26 +19,26 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect/index.vue')
-      }
-    ]
+        component: () => import('@/views/redirect/index.vue'),
+      },
+    ],
   },
   {
     path: '/login',
     component: () => import('@/views/login/index.vue'),
-    meta: { hidden: true }
+    meta: { hidden: true },
   },
   {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),
-    meta: { hidden: true }
+    meta: { hidden: true },
   },
   {
     path: '/:W+',
     component: () => import('@/views/error-page/404.vue'),
     meta: { hidden: true },
-    children: []
-  }
+    children: [],
+  },
 
   // 外部链接
   /*{
@@ -91,25 +91,25 @@ export const constantRoutes: RouteRecordRaw[] = [
              },
          ]
      }*/
-];
+]
 
 // 创建路由
 const router = createRouter({
   history: createWebHashHistory(),
   routes: constantRoutes as RouteRecordRaw[],
   // 刷新时，滚动条位置还原
-  scrollBehavior: () => ({ left: 0, top: 0 })
-});
+  scrollBehavior: () => ({ left: 0, top: 0 }),
+})
 
 // 重置路由
 export function resetRouter() {
-  const permissionStore = usePermissionStoreHook();
-  permissionStore.routes.forEach(route => {
-    const name = route.name;
+  const permissionStore = usePermissionStoreHook()
+  permissionStore.routes.forEach((route) => {
+    const name = route.name
     if (name && router.hasRoute(name)) {
-      router.removeRoute(name);
+      router.removeRoute(name)
     }
-  });
+  })
 }
 
-export default router;
+export default router

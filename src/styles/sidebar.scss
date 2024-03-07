@@ -1,26 +1,28 @@
 #app {
   .main-container {
-    min-height: 100%;
-    transition: margin-left 0.28s;
-    margin-left: 0;
     position: relative;
+    min-height: 100%;
+    margin-left: 0;
+    transition: margin-left 0.28s;
   }
 
   .sidebar-container {
-    transition: width 0.28s;
-    width: $sideBarWidth !important;
-    background-color: $menuBg;
-    height: 100%;
     position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
     z-index: 1001;
+    width: $side-bar-width !important;
+    height: 100%;
     overflow: hidden;
+    background-color: $menu-bg;
+    transition: width 0.28s;
 
     // reset element-ui css
     .horizontal-collapse-transition {
-      transition: 0s width ease-in-out, 0s padding-left ease-in-out,
+      transition:
+        0s width ease-in-out,
+        0s padding-left ease-in-out,
         0s padding-right ease-in-out;
     }
 
@@ -29,7 +31,7 @@
     }
 
     .el-scrollbar__bar.is-vertical {
-      right: 0px;
+      right: 0;
     }
 
     .el-scrollbar {
@@ -46,7 +48,6 @@
       display: none;
     }
 
-
     .svg-icon {
       margin-right: 16px;
     }
@@ -57,49 +58,50 @@
     }
 
     .el-menu {
-      border: none;
-      height: 100%;
       width: 100% !important;
+      height: 100%;
+      border: none;
     }
 
     // menu hover
     .submenu-title-noDropdown,
     .el-sub-menu__title {
       &:hover {
-        background-color: $menuHover !important;
+        background-color: $menu-hover !important;
       }
     }
 
     .is-active > .el-sub-menu__title {
-      color: $subMenuActiveText !important;
+      color: $sub-menu-active-text !important;
     }
 
     & .nest-menu .el-sub-menu > .el-sub-menu__title,
     & .el-sub-menu .el-menu-item {
-      min-width: $sideBarWidth !important;
-      background-color: $subMenuBg !important;
+      min-width: $side-bar-width !important;
+      background-color: $sub-menu-bg !important;
 
       &:hover {
-        background-color: $subMenuHover !important;
+        background-color: $sub-menu-hover !important;
       }
     }
   }
 
   .hideSidebar {
     .sidebar-container {
-      width: 0px !important;
+      width: 0 !important;
+
       .svg-icon {
-        margin-right: 0px;
+        margin-right: 0;
       }
     }
 
     .main-container {
-      margin-left: 0px;
+      margin-left: 0;
     }
 
     .submenu-title-noDropdown {
-      padding: 0 !important;
       position: relative;
+      padding: 0 !important;
 
       .el-tooltip {
         padding: 0 !important;
@@ -138,11 +140,11 @@
       .el-sub-menu {
         & > .el-sub-menu__title {
           & > span {
-            height: 0;
+            display: inline-block;
             width: 0;
+            height: 0;
             overflow: hidden;
             visibility: hidden;
-            display: inline-block;
           }
         }
       }
@@ -150,25 +152,25 @@
   }
 
   .el-menu--collapse .el-menu .el-sub-menu {
-    min-width: $sideBarWidth !important;
+    min-width: $side-bar-width !important;
   }
 
   // mobile responsive
   .mobile {
     .main-container {
-      margin-left: 0px;
+      margin-left: 0;
     }
 
     .sidebar-container {
+      width: $side-bar-width !important;
       transition: transform 0.28s;
-      width: $sideBarWidth !important;
     }
 
     &.hideSidebar {
       .sidebar-container {
         pointer-events: none;
         transition-duration: 0.3s;
-        transform: translate3d(-$sideBarWidth, 0, 0);
+        transform: translate3d(-$side-bar-width, 0, 0);
       }
     }
   }
@@ -187,6 +189,7 @@
     .svg-icon {
       margin-right: 16px;
     }
+
     .sub-el-icon {
       margin-right: 12px;
       margin-left: -2px;
@@ -197,7 +200,7 @@
   .el-menu-item {
     &:hover {
       // you can use $subMenuHover
-      background-color: $menuHover !important;
+      background-color: $menu-hover !important;
     }
   }
 
@@ -220,24 +223,25 @@
     }
   }
 }
-body[layout="mix"] {
 
-  .horizontal-header{
-    .el-menu-item{
-      height: 50px!important;
-      line-height: 50px!important;
+body[layout='mix'] {
+  .horizontal-header {
+    .el-menu-item {
+      height: 50px !important;
+      line-height: 50px !important;
     }
 
     .el-sub-menu__title {
-      background-color: #001529!important;
-      height: 50px!important;
+      height: 50px !important;
+      background-color: #001529 !important;
     }
   }
-  .horizontal-header-right>div {
-    color: #FFF;
-  }
-  .svg-icon{
-    margin-right: 16px;
+
+  .horizontal-header-right > div {
+    color: #fff;
   }
 
+  .svg-icon {
+    margin-right: 16px;
+  }
 }

@@ -1,46 +1,50 @@
-import { useWorkFlowStore } from '@/store/modules/workFlow';
 import {
-  saveOrUpdateApi,
-  saveNodeApi,
-  removeNodeApi,
-  updateNodeListApi,
+  getNodeUpdateTime,
   operationApi,
-  getNodeUpdateTime
-} from '@/api/node';
-import { GroupTypeEnum, NodeTypeEnum, StatusEnum } from '../types';
-import { extractTree, flatTree } from '@/utils/arrayUtil';
-import { cloneDeep } from 'lodash';
+  removeNodeApi,
+  saveNodeApi,
+  saveOrUpdateApi,
+  updateNodeListApi,
+} from '@/api/node'
+import { extractTree, flatTree } from '@/utils/arrayUtil'
+import { cloneDeep } from 'lodash-es'
+
+import { Branch, Card } from '.'
+import { GroupTypeEnum, NodeTypeEnum, StatusEnum } from '../types'
 
 export function useNode() {
   async function saveOrUpdateNode(params: any) {
-    const { success, info } = await saveOrUpdateApi(params);
-    return success;
+    const { success, info } = await saveOrUpdateApi(params)
+    return success
   }
+
   // 添加流程节点
   async function saveNode(params: any) {
-    const { success, info } = await saveNodeApi(params);
-    return { success, info };
+    const { success, info } = await saveNodeApi(params)
+    return { success, info }
   }
+
   // 删除流程节点
   async function removeNodeById(id: string) {
-    const { success, info } = await removeNodeApi(id);
-    return { success, info };
+    const { success, info } = await removeNodeApi(id)
+    return { success, info }
   }
+
   // 更新流程节点 node为branch或card
   async function updateNodeList(node: any) {
-    let nodeList: any[] = [];
+    let nodeList: any[] = []
     if (node?.groupType === GroupTypeEnum.CARD) {
-      nodeList.push(node);
+      nodeList.push(node)
     } else if (node?.groupType === GroupTypeEnum.BRANCH) {
-      nodeList = flatTree([cloneDeep(node)]);
+      nodeList = flatTree([cloneDeep(node)])
     } else if (Array.isArray(node)) {
-      nodeList = extractTree(cloneDeep(node));
+      nodeList = extractTree(cloneDeep(node))
     }
 
     const { success, info } = await updateNodeListApi({
-      processNodeList: nodeList
-    });
-    return { success, info };
+      processNodeList: nodeList,
+    })
+    return { success, info }
   }
 
   // 流程操作
@@ -48,20 +52,20 @@ export function useNode() {
     const { success, info } = await operationApi({
       description,
       nodeId: node.id,
-      nodeStatus: node.nodeStatus
-    });
-    return { success, info };
+      nodeStatus: node.nodeStatus,
+    })
+    return { success, info }
   }
 
   // 判断节点是否是最新的
   async function isNodeLatest(
     node: any
   ): Promise<{ isLatest: boolean; updateTime: string } | undefined> {
-    const { id, updateTime: oldTime } = node;
-    const { success, info } = await getNodeUpdateTime(id);
+    const { id, updateTime: oldTime } = node
+    const { success, info } = await getNodeUpdateTime(id)
     if (success) {
-      const isLatest = info && info === oldTime;
-      return { isLatest, updateTime: info };
+      const isLatest = info && info === oldTime
+      return { isLatest, updateTime: info }
     }
   }
 
@@ -71,114 +75,124 @@ export function useNode() {
     removeNodeById,
     updateNodeList,
     operation,
-    isNodeLatest
-  };
+    isNodeLatest,
+  }
 }
 
 export function useNodeUtil() {
   /**
    * 根据card的id寻找flow中card和branch
    */
-  function getCardAndBranchByCardId(tree: any[], cardId: string) {
-    let card = null;
-    let branch = null;
+  function getCardAndBranchByCardId(
+    tree: any[],
+    cardId: string
+  ): {
+    card: Card | null
+    branch: Branch | null
+  } {
+    let card = null
+    let branch = null
     for (let i = 0; i < tree.length; i++) {
-      let nodeFlag = false;
-      const node = tree[i];
+      let nodeFlag = false
+      const node = tree[i]
       if (node.id === cardId) {
-        card = node;
-        break;
+        card = node
+        break
       } else if (node.children.length) {
         for (let j = 0; j < node.children.length; j++) {
-          let branchFlag;
-          const group = node.children[j];
+          let branchFlag
+          const group = node.children[j]
           for (let k = 0; k < group.children.length; k++) {
             if (group.children[k].id === cardId) {
-              card = group.children[k];
-              branch = node;
-              branchFlag = true;
-              break;
+              card = group.children[k]
+              branch = node
+              branchFlag = true
+              break
             }
           }
           if (branchFlag) {
-            nodeFlag = true;
-            break;
+            nodeFlag = true
+            break
           }
         }
       }
       if (nodeFlag) {
-        break;
+        break
       }
     }
-    return { branch, card };
+    return { branch, card }
   }
+
   /**
    * 根据card的parentId找branch
    */
   function getBranchByCardParentId(tree: any[], cardParentId: string) {
-    return tree.find(node => {
+    return tree.find((node) => {
       if (node.groupType === GroupTypeEnum.BRANCH) {
-        let flag = false;
+        let flag = false
         node.children.find((group: any) => {
           if (group.id === cardParentId) {
-            flag = true;
+            flag = true
           }
-        });
-        return flag;
+        })
+        return flag
       }
-    });
+    })
   }
+
   /**
    * 根据branch的Id找branch
    */
   function getBranchByBranchId(tree: any[], branchId: string) {
-    return tree.find(node => {
-      return node.id === branchId;
-    });
+    return tree.find((node) => {
+      return node.id === branchId
+    })
   }
+
   /**
    * 重新计算当前branch的状态
    */
   function computedBranchStatus(branch: any) {
     for (let j = 0; j < branch.children.length; j++) {
-      const group = branch.children[j];
+      const group = branch.children[j]
       const isAllCardCompleted = group.children.every((card: any) => {
         return (
           card.nodeStatus === StatusEnum.COMPLETE ||
           card.nodeType === NodeTypeEnum.MILEPOST
-        );
-      });
+        )
+      })
       group.nodeStatus = isAllCardCompleted
         ? StatusEnum.COMPLETE
-        : StatusEnum.UN_START;
+        : StatusEnum.UN_START
     }
     const isAllGroupCompleted = branch.children.every((group: any) => {
-      return group.nodeStatus === StatusEnum.COMPLETE;
-    });
+      return group.nodeStatus === StatusEnum.COMPLETE
+    })
     branch.nodeStatus = isAllGroupCompleted
       ? StatusEnum.COMPLETE
-      : StatusEnum.UN_START;
-    return branch;
+      : StatusEnum.UN_START
+    return branch
   }
+
   /**
    * 重新计算当前branch的状态,返回深拷贝之后的flowMainData和Branch
    */
   function computedCloneBranchStatus(branch: any, cardId?: string) {
     for (let j = 0; j < branch.children.length; j++) {
-      const group = branch.children[j];
+      const group = branch.children[j]
       const isAllCardCompleted = group.children.every((card: any) => {
-        return card.nodeStatus === StatusEnum.COMPLETE;
-      });
+        return card.nodeStatus === StatusEnum.COMPLETE
+      })
       group.nodeStatus = isAllCardCompleted
         ? StatusEnum.COMPLETE
-        : StatusEnum.UN_START;
+        : StatusEnum.UN_START
     }
     const isAllGroupCompleted = branch.children.every((group: any) => {
-      return group.nodeStatus === StatusEnum.COMPLETE;
-    });
+      return group.nodeStatus === StatusEnum.COMPLETE
+    })
     branch.nodeStatus = isAllGroupCompleted
       ? StatusEnum.COMPLETE
-      : StatusEnum.UN_START;
+      : StatusEnum.UN_START
   }
 
   return {
@@ -186,6 +200,6 @@ export function useNodeUtil() {
     getBranchByBranchId,
     computedBranchStatus,
     computedCloneBranchStatus,
-    getCardAndBranchByCardId
-  };
+    getCardAndBranchByCardId,
+  }
 }

@@ -72,24 +72,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, onBeforeUnmount } from 'vue';
+import { workTimeRecordTotal } from '@/api/workingHoursFilling/index'
+import { useWorkingHours } from '@/store/modules/workingHours'
+import DateUtils from '@/utils/dateUtil'
+import EvenBus from '@/utils/eventbus'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import Classification from './components/Classification.vue';
-import UseSelect from './components/UseSelect.vue';
-import SetWorkingHours from './components/SetWorkingHours.vue';
-import { useWorkingHours } from '@/store/modules/workingHours';
+import Classification from './components/Classification.vue'
+import SetWorkingHours from './components/SetWorkingHours.vue'
+import UseSelect from './components/UseSelect.vue'
 
-import { workTimeRecordTotal } from '@/api/workingHoursFilling/index';
-
-import EvenBus from '@/utils/eventbus';
-import DateUtils from '@/utils/dateUtil';
-
-const workingHoursStore = useWorkingHours();
+const workingHoursStore = useWorkingHours()
 
 const queryParams = ref({
-  user: ''
-});
-const value = ref(new Date());
+  user: '',
+})
+const value = ref(new Date())
 
 const week = {
   0: '周日',
@@ -98,94 +96,94 @@ const week = {
   3: '周三',
   4: '周四',
   5: '周五',
-  6: '周六'
-};
+  6: '周六',
+}
 const setWeek = () => {
-  const weekList = document.querySelectorAll('.el-calendar-table th');
-  console.log(weekList, 'weekList');
+  const weekList = document.querySelectorAll('.el-calendar-table th')
+  console.log(weekList, 'weekList')
 
   if (!weekList.length) {
     return setTimeout(() => {
-      setWeek();
-    }, 10);
+      setWeek()
+    }, 10)
   }
 
   weekList.forEach((item, index) => {
-    item.innerHTML = week[index];
-  });
-};
+    item.innerHTML = week[index]
+  })
+}
 
 onMounted(() => {
-  setWeek();
-  setDayHeight();
+  setWeek()
+  setDayHeight()
   window.addEventListener('resize', () => {
-    setDayHeight();
-  });
+    setDayHeight()
+  })
   document.getElementById('calendar')?.addEventListener('click', () => {
-    setDayHeight();
-  });
+    setDayHeight()
+  })
 
-  getWorkTimeRecordTotal();
+  getWorkTimeRecordTotal()
 
   // getWorkTimeRecordTotal();
-});
+})
 
 watch([() => workingHoursStore.isShowWorkingHours], () => {
   if (workingHoursStore.isShowWorkingHours) {
-    setWeek();
-    setDayHeight();
+    setWeek()
+    setDayHeight()
   }
-});
+})
 
 onBeforeUnmount(() => {
-  workingHoursStore.setIsShowWorkingHours(true);
-});
+  workingHoursStore.setIsShowWorkingHours(true)
+})
 
 /**
  * 获取填报统计(月)
  */
 const getWorkTimeRecordTotal = async () => {
-  const date = new Date();
-  const currentTime = DateUtils.formatByDefault(date).split(' ')[0];
+  const date = new Date()
+  const currentTime = DateUtils.formatByDefault(date).split(' ')[0]
   const res = await workTimeRecordTotal({
-    date: currentTime
-  });
-  console.log(res);
-};
+    date: currentTime,
+  })
+  console.log(res)
+}
 
 const setDayHeight = () => {
   const mainHeight =
-    document.querySelector('.CalendarView-main .content')?.clientHeight || 0;
+    document.querySelector('.CalendarView-main .content')?.clientHeight || 0
 
   if (!mainHeight) {
     setTimeout(() => {
-      setDayHeight();
-    }, 10);
+      setDayHeight()
+    }, 10)
   }
 
   const length = document.querySelectorAll(
     '.el-calendar-table .el-calendar-table__row'
-  ).length;
+  ).length
 
-  const boxHeight = (mainHeight - 54 - 90) / length;
+  const boxHeight = (mainHeight - 54 - 90) / length
   document
     .querySelectorAll('.el-calendar__body .el-calendar-day')
     .forEach((item: any) => {
-      item.style.height = `${boxHeight}px`;
-    });
-};
+      item.style.height = `${boxHeight}px`
+    })
+}
 
 /**
  * 设置分类树
  */
 EvenBus.$on('showSetClassification', () => {
-  visible.value = true;
-});
+  visible.value = true
+})
 EvenBus.$on('backWorkingHours', () => {
-  visible.value = false;
-});
+  visible.value = false
+})
 
-const visible = ref(false);
+const visible = ref(false)
 </script>
 <style scoped lang="scss">
 .CalendarView-main {
@@ -194,23 +192,22 @@ const visible = ref(false);
 
   .user-select {
     position: absolute;
-    left: 16px;
     top: 22px;
+    left: 16px;
     display: flex;
 
     .working-hours {
-      border-radius: 4px;
-      background-color: #f4f4f5;
-      color: #18181b;
-      font-family: 'Microsoft YaHei';
+      width: 114px;
+      height: 28px;
+      margin-left: 12px;
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
-      height: 28px;
       line-height: 28px;
-      margin-left: 12px;
-      width: 114px;
+      color: #18181b;
       text-align: center;
+      background-color: #f4f4f5;
+      border-radius: 4px;
     }
   }
 
@@ -246,17 +243,20 @@ const visible = ref(false);
   .tiny-calendar-view__header {
     flex-direction: row-reverse;
     justify-content: right;
-    margin-bottom: 0;
-    padding: 20px 0 16px;
     width: 100%;
+    padding: 20px 0 16px;
+    margin-bottom: 0;
+
     .tiny-radio-group,
     .tiny-calendar-view__tool {
       display: none !important;
     }
+
     button {
       margin-left: 10px;
     }
   }
+
   // 隐藏箭头
   .tiny-calendar-view-month__header {
     .header-left,
@@ -268,28 +268,27 @@ const visible = ref(false);
   .header-main {
     li {
       flex: 1;
+      height: auto !important;
       padding-left: 10px;
       border-left: 1px solid #e8e8e8;
+
       span {
-        color: #969696;
-        font-family: 'Microsoft YaHei';
         font-size: 14px;
         font-style: normal;
         font-weight: 400;
         line-height: normal;
+        color: #969696;
       }
-      height: auto !important;
     }
   }
 
   .main-container {
     .date {
-      color: #969696;
-      font-family: 'Microsoft YaHei';
       font-size: 16px;
       font-style: normal;
       font-weight: 400;
       line-height: normal;
+      color: #969696;
     }
   }
 }
@@ -298,11 +297,13 @@ const visible = ref(false);
   .el-calendar__header {
     height: 66px;
     border-bottom: 0;
+
     .el-calendar__title,
     .el-calendar__button-group {
       display: none;
     }
   }
+
   .el-calendar-day {
     padding-bottom: 0 !important;
 
@@ -315,15 +316,18 @@ const visible = ref(false);
     .prev,
     .next {
       position: relative;
+
       &::before {
-        content: ' ';
         position: absolute;
         top: 0;
         left: 1px;
         width: calc(100% - 2px);
         height: 100%;
+        content: ' ';
+
         // background-color: #f1f1f196;
       }
+
       .day {
         color: #e0e0e0;
       }
@@ -331,9 +335,9 @@ const visible = ref(false);
   }
 
   .calendar-content {
-    height: 100%;
     display: flex;
     flex-direction: column;
+    height: 100%;
 
     .calendar-day {
       position: relative;
@@ -341,48 +345,47 @@ const visible = ref(false);
 
       .tag {
         position: absolute;
-        right: 0;
         top: 0;
-        border-radius: 30px;
+        right: 0;
         width: 26px;
         height: 26px;
-        line-height: 24px;
-        border: 1px solid #0c419a;
-        background: #0c419a;
-        border-radius: 50%;
-        text-align: center;
-        color: #fff;
-
-        font-family: 'Microsoft YaHei';
         font-size: 14px;
         font-style: normal;
         font-weight: 400;
+        line-height: 24px;
+        color: #fff;
+        text-align: center;
+        background: #0c419a;
+        border: 1px solid #0c419a;
+        border-radius: 30px;
+        border-radius: 50%;
       }
     }
+
     .calendar-events {
-      flex: 1;
       display: flex;
-      align-items: center;
+      flex: 1;
       flex-wrap: wrap;
+      align-items: center;
       height: 100%;
       overflow-y: auto;
 
       .event {
         position: relative;
-        padding: 4px 6px;
         width: 92%;
-        font-size: 12px;
-        overflow: hidden; //溢出隐藏
-        text-overflow: ellipsis; //省略号
-        white-space: nowrap; //强制文本不换行
+        padding: 4px 6px;
         padding-right: 28px;
         margin-bottom: 2px;
+        overflow: hidden; // 溢出隐藏
+        font-size: 12px;
+        text-overflow: ellipsis; // 省略号
+        white-space: nowrap; // 强制文本不换行
         border-radius: 4px;
 
         .hours {
           position: absolute;
-          right: 4px;
           top: 50%;
+          right: 4px;
           transform: translateY(-50%);
         }
       }
@@ -414,54 +417,57 @@ const visible = ref(false);
         }
       }
     }
+
     .calendar-day-footer {
-      margin-top: 5px;
-      padding: 0 5px;
       display: flex;
       justify-content: space-between;
-      color: #0c419a;
-      font-family: 'Microsoft YaHei';
+      padding: 0 5px;
+      margin-top: 5px;
       font-size: 13px;
       font-style: normal;
       font-weight: 700;
+      color: #0c419a;
     }
   }
 
   .el-calendar-table {
     th {
-      font-size: 14px;
       padding-left: 10px;
-      border: 1px solid #e8e8e8;
-      text-align: left;
+      font-size: 14px;
       color: #898989;
+      text-align: left;
+      border: 1px solid #e8e8e8;
     }
   }
+
   .el-calendar__body {
     padding-top: 0;
   }
 }
 
 .setting {
-  padding: 24px 16px 16px;
   height: 100%;
+  padding: 24px 16px 16px;
 }
 
 ::v-deep(.def-el-form-item) {
   position: relative;
+
   .el-form-item__label {
     position: absolute;
-    z-index: 1;
-    left: 20px;
     top: -2px;
+    left: 20px;
+    z-index: 1;
     height: 5px;
-    line-height: 5px;
-    font-size: 10px;
-    background-color: #fff;
     padding: 0 10px;
+    font-size: 10px;
+    line-height: 5px;
+    background-color: #fff;
   }
+
   .el-input__wrapper {
-    height: 28px;
     width: 140px;
+    height: 28px;
   }
 }
 </style>

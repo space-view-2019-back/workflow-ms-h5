@@ -2,9 +2,52 @@
   // 这里可以设置你自定义的颜色变量
   // 这个是element主要按钮:active的颜色，当主题更改后此变量的值也随之更改
   --el-color-primary-dark: #0d84ff;
+  --el-color-primary: #0c419a !important; // 主题色修改
 }
 
-// 覆盖 element-plus 的样式
+// 覆盖 button 的样式
+.el-button--primary {
+  --el-button-bg-color: #0c419a !important;
+
+  color: #fff !important;
+  background-color: var(--el-color-primary) !important;
+
+  &:hover {
+    background-color: #3d67ae !important;
+  }
+}
+
+.el-button--primary.is-plain {
+  color: var(--el-color-primary) !important;
+  background-color: transparent !important;
+  border-color: var(--el-color-primary) !important;
+
+  &:hover {
+    background-color: #ecf0f7 !important;
+  }
+}
+
+.el-button--primary.is-link {
+  padding: 8px 15px !important;
+  font-weight: 600;
+  color: var(--el-color-primary) !important;
+  background-color: transparent !important;
+
+  &:hover {
+    background-color: #ecf0f7 !important;
+  }
+}
+
+.el-button--warning {
+  --el-button-bg-color: #e6a23c !important;
+
+  color: #fff !important;
+
+  --el-button-hover-bg-color: #eebe77 !important;
+
+  background-color: e6a23c !important;
+}
+
 .el-breadcrumb__inner,
 .el-breadcrumb__inner a {
   font-weight: 400 !important;
@@ -46,5 +89,3 @@
 .el-table__header col[name='gutter'] {
   display: table-cell !important;
 }
-
-

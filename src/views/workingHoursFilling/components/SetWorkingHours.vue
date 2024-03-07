@@ -160,41 +160,38 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
-import { Select, Edit } from '@element-plus/icons-vue';
-
-import { useWorkingHours } from '@/store/modules/workingHours';
-
 import {
   workTimeRecordDetail,
-  workTimeUpdateRecord
-} from '@/api/workingHoursFilling/index';
-import { WorkTimeRecordDetail } from '@/api/workingHoursFilling/types';
+  workTimeUpdateRecord,
+} from '@/api/workingHoursFilling/index'
+import { WorkTimeRecordDetail } from '@/api/workingHoursFilling/types'
+import { useWorkingHours } from '@/store/modules/workingHours'
+import DateUtils from '@/utils/dateUtil'
+import { Edit, Select } from '@element-plus/icons-vue'
+import { onMounted, reactive, ref } from 'vue'
 
-import DateUtils from '@/utils/dateUtil';
-
-const workingHoursStore = useWorkingHours();
+const workingHoursStore = useWorkingHours()
 
 /**
  * 当前时间
  */
-const currentTime = ref('');
+const currentTime = ref('')
 
 /**
  * 是否展示选择框
  */
-const showInput = ref(false);
+const showInput = ref(false)
 
 /**
  * 添加型号
  */
-const addVisible = ref(false);
+const addVisible = ref(false)
 const form = reactive({
   description: '',
   styleId: 0,
   typeId: 0,
-  workDate: ''
-});
+  workDate: '',
+})
 const options = [
   {
     value: 'resource',
@@ -202,90 +199,90 @@ const options = [
     children: [
       {
         value: 'axure',
-        label: 'Axure Components'
+        label: 'Axure Components',
       },
       {
         value: 'sketch',
-        label: 'Sketch Templates'
+        label: 'Sketch Templates',
       },
       {
         value: 'docs',
-        label: 'Design Documentation'
-      }
-    ]
-  }
-];
+        label: 'Design Documentation',
+      },
+    ],
+  },
+]
 const rules = reactive({
   description: [{ required: true, message: ' ', trigger: 'blur' }],
   typeId: [{ required: true, message: ' ', trigger: 'blur' }],
-  styleId: [{ required: true, message: ' ', trigger: 'blur' }]
-});
+  styleId: [{ required: true, message: ' ', trigger: 'blur' }],
+})
 const showAddDialog = () => {
-  addVisible.value = true;
-};
+  addVisible.value = true
+}
 
 const showSetClassification = () => {
-  workingHoursStore.setIsShowWorkingHours(false);
-};
+  workingHoursStore.setIsShowWorkingHours(false)
+}
 
 /**
  * 判断是否是型号项目
  */
 const isModel = (row: WorkTimeRecordDetail): boolean => {
   if (row.groupName == '型号项目' && row.model) {
-    return true;
+    return true
   }
-  return false;
-};
+  return false
+}
 
 /**
  * 获取填报详情（日）
  */
-const detailList = ref<WorkTimeRecordDetail[]>([]);
-const dayHours = ref(0);
+const detailList = ref<WorkTimeRecordDetail[]>([])
+const dayHours = ref(0)
 const getHours = (data: WorkTimeRecordDetail[]) => {
-  data.forEach(item => {
+  data.forEach((item) => {
     if (item.detailList && item.detailList.length) {
-      getHours(item.detailList);
+      getHours(item.detailList)
     } else {
-      dayHours.value = dayHours.value + (item.workTime || 0);
+      dayHours.value = dayHours.value + (item.workTime || 0)
     }
-  });
-};
+  })
+}
 
 const getWorkTimeRecordDetail = async () => {
   const res = await workTimeRecordDetail({
-    date: currentTime.value
-  });
+    date: currentTime.value,
+  })
 
-  getHours(res.info);
-  detailList.value = res.info;
-};
+  getHours(res.info)
+  detailList.value = res.info
+}
 
 /**
  * 更新数据
  */
 const setWorkTimeUpdateRecord = async (data: any, parentNode: any) => {
   if (!data.workTime) {
-    return;
+    return
   }
   const query = {
     ...data,
     workDate: currentTime.value,
     typeId: data.reqId,
-    recordType: parentNode.model ? 1 : 2
-  };
-  const res = await workTimeUpdateRecord(query);
-  console.log("🚀 ~ setWorkTimeUpdateRecord ~ res:", res)
+    recordType: parentNode.model ? 1 : 2,
+  }
+  const res = await workTimeUpdateRecord(query)
+  console.log('🚀 ~ setWorkTimeUpdateRecord ~ res:', res)
   dayHours.value = 0
   getWorkTimeRecordDetail()
-};
+}
 
 onMounted(() => {
-  const date = new Date();
-  currentTime.value = DateUtils.formatByDefault(date).split(' ')[0];
-  getWorkTimeRecordDetail();
-});
+  const date = new Date()
+  currentTime.value = DateUtils.formatByDefault(date).split(' ')[0]
+  getWorkTimeRecordDetail()
+})
 </script>
 
 <style scoped lang="scss">
@@ -293,19 +290,21 @@ onMounted(() => {
   height: 100%;
   padding: 16px;
   padding-right: 0;
-  box-shadow: 20px 0px 30px 0px rgba(0, 0, 0, 0.5);
+  box-shadow: 20px 0 30px 0 rgb(0 0 0 / 50%);
 
   .config {
     display: flex;
+
     .left {
       flex: 1;
+
       .garden {
         display: inline-block;
-        margin-right: 8px;
         width: 8px;
         height: 8px;
-        border-radius: 50%;
+        margin-right: 8px;
         background-color: #047857;
+        border-radius: 50%;
 
         &:nth-child(2) {
           background-color: #b33f2e;
@@ -320,42 +319,44 @@ onMounted(() => {
         }
       }
     }
+
     .right {
       flex: 1;
-      text-align: right;
       padding-right: 16px;
+      text-align: right;
+
       .config-button {
-        font-size: 10px;
         height: 24px;
+        font-size: 10px;
         line-height: 24px;
-        border-radius: 100px;
-        border: 1px solid #66cdbb;
         background: #e6f7f4;
+        border: 1px solid #66cdbb;
+        border-radius: 100px;
       }
     }
   }
+
   .day {
-    margin-top: 16px;
-    margin-bottom: 10px;
-    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
     padding-right: 16px;
-    color: #0c419a;
-    font-family: 'Microsoft YaHei';
+    margin-top: 16px;
+    margin-bottom: 10px;
     font-size: 13px;
     font-style: normal;
     font-weight: 400;
     line-height: 20px; /* 153.846% */
+    color: #0c419a;
 
     .garden {
       display: inline-block;
-      margin-right: 8px;
       width: 8px;
       height: 8px;
-      border-radius: 50%;
+      margin-right: 8px;
       background-color: #585757;
+      border-radius: 50%;
     }
 
     .checkout-set {
@@ -363,82 +364,90 @@ onMounted(() => {
       align-items: center;
       padding: 0 10px;
       font-size: 12px;
-      border-radius: 100px;
-      background-color: #fef7e9;
-      border: 1px solid #f6d17b;
       color: #60480e;
       cursor: pointer;
       user-select: none;
+      background-color: #fef7e9;
+      border: 1px solid #f6d17b;
+      border-radius: 100px;
     }
   }
+
   .working-hours {
-    padding-right: 16px;
     height: calc(100% - 65px);
+    padding-right: 16px;
     overflow-y: auto;
     scrollbar-width: auto !important;
+
     &::-webkit-scrollbar {
       display: block;
       width: 6px !important;
       height: 6px !important;
-      background-color: #ffffff !important;
+      background-color: #fff !important;
     }
 
     &::-webkit-scrollbar-thumb {
+      background: rgb(231 231 231) !important;
       border-radius: 6px;
-      background: rgb(231, 231, 231) !important;
     }
 
     &::-webkit-scrollbar-track {
       border-radius: 6px;
     }
+
     .item {
       margin-bottom: 20px;
+
       .title {
         display: inline-block;
+        height: 20px;
+        padding: 0 10px;
         margin-bottom: 8px;
+        font-size: 12px;
+        line-height: 20px;
+        color: #fff;
         background: #8b5cf6;
         border-radius: 6px;
-        color: #fff;
-        padding: 0 10px;
-        font-size: 12px;
-        height: 20px;
-        line-height: 20px;
+
         img {
           display: inline-block;
           cursor: pointer;
         }
       }
+
       .item-list,
       .children-node {
-        padding-left: 8px;
-        line-height: 20px;
-        color: #000;
-        font-family: 'Microsoft YaHei';
-        font-size: 12px;
-        font-style: normal;
-        margin-bottom: 8px;
-
         display: flex;
         align-items: center;
+        padding-left: 8px;
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-style: normal;
+        line-height: 20px;
+        color: #000;
+
         .label {
+          display: -webkit-box; // 特别显示模式
           width: 65%;
           max-width: 210px;
+          overflow: hidden; // 溢出内容隐藏
           line-height: 28px;
           text-overflow: -o-ellipsis-lastline;
-          overflow: hidden; //溢出内容隐藏
-          text-overflow: ellipsis; //文本溢出部分用省略号表示
-          display: -webkit-box; //特别显示模式
-          -webkit-line-clamp: 2; //行数
+          text-overflow: ellipsis; // 文本溢出部分用省略号表示
+          -webkit-line-clamp: 2; // 行数
           line-clamp: 2;
-          -webkit-box-orient: vertical; //盒子中内容竖直排列
+          -webkit-box-orient: vertical; // 盒子中内容竖直排列
         }
+
         .ipt {
           flex: 1;
           margin-left: 20px;
+
           :deep(.el-input__wrapper) {
-            height: 28px;
             width: 140px;
+            height: 28px;
           }
+
           .el-input {
             margin: 0;
           }
@@ -446,29 +455,29 @@ onMounted(() => {
 
         .hours {
           display: block;
-          text-align: right;
-          color: #0c419a;
-          font-family: 'Microsoft YaHei';
           font-size: 12px;
           font-style: normal;
           font-weight: 700;
           line-height: normal;
+          color: #0c419a;
+          text-align: right;
           letter-spacing: 4px;
         }
       }
 
       .model-item-list {
         display: block;
+
         .header {
           display: flex;
         }
+
         .children-title {
           margin-left: 10px;
-          color: #212121;
-          font-family: 'Microsoft YaHei';
           font-size: 12px;
           font-style: normal;
           font-weight: 700;
+          color: #212121;
         }
       }
     }

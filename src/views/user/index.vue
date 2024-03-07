@@ -6,13 +6,13 @@
 </template>
 
 <script setup lang="ts">
-import Table from './components/Table.vue';
-import Search from './components/Search.vue';
+import Search from './components/Search.vue'
+import Table from './components/Table.vue'
 </script>
 
 <style lang="scss" scoped>
 .user-manage {
-  padding: 4px;
   height: 100%;
+  padding: 4px;
 }
 </style>

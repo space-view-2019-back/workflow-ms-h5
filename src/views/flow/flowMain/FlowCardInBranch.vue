@@ -165,23 +165,24 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, computed, watchEffect } from 'vue';
-import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue';
-import SvgIcon from '@/components/SvgIcon/index.vue';
-import EvenBus from '@/utils/eventbus';
-import dateUtil from '@/utils/dateUtil';
-import { NodeOperateTypeEnum, NodeTypeEnum, StatusEnum } from '../types';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import { useUserStore } from '@/store/modules/user';
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useUserStore } from '@/store/modules/user'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import dateUtil from '@/utils/dateUtil'
+import EvenBus from '@/utils/eventbus'
+import { CirclePlus, Close, StarFilled } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+
+import { NodeOperateTypeEnum, StatusEnum } from '../types'
 
 const props = defineProps({
   data: { required: true, type: Object },
-  branchData: { required: true, type: Object }
-});
+  branchData: { required: true, type: Object },
+})
 
-const workFlowStore = useWorkFlowStore();
-const user = useUserStore();
-const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
+const workFlowStore = useWorkFlowStore()
+const user = useUserStore()
+const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 /**
  * 获取缩写名称
  */
@@ -189,27 +190,27 @@ const getAbbrName = computed(
   () => (name: string, type: 'rectangle' | 'ellipse' | 'circular') => {
     if (perspectiveMode.value) {
       if (type === 'rectangle' && name.length > 13) {
-        return name.slice(0, 13) + '...';
+        return name.slice(0, 13) + '...'
       } else if (type === 'ellipse' && name.length > 9) {
-        return name.slice(0, 9) + '...';
+        return name.slice(0, 9) + '...'
       } else if (type === 'circular' && name.length > 18) {
-        return name.slice(0, 18) + '...';
+        return name.slice(0, 18) + '...'
       } else {
-        return name;
+        return name
       }
     } else {
       if (type === 'rectangle' && name.length > 65) {
-        return name.slice(0, 65) + '...';
+        return name.slice(0, 65) + '...'
       } else if (type === 'ellipse' && name.length > 45) {
-        return name.slice(0, 45) + '...';
+        return name.slice(0, 45) + '...'
       } else if (type === 'circular' && name.length > 18) {
-        return name.slice(0, 18) + '...';
+        return name.slice(0, 18) + '...'
       } else {
-        return name;
+        return name
       }
     }
   }
-);
+)
 
 /**
  * 节点状态
@@ -217,102 +218,112 @@ const getAbbrName = computed(
 const getClass = computed(() => (nodeStatus: StatusEnum) => {
   switch (nodeStatus) {
     case 1:
-      return 'un_start';
+      return 'un_start'
     case 2:
-      return 'start';
+      return 'start'
     case 3:
-      return 'apply';
+      return 'apply'
     case 4:
-      return 'complete';
+      return 'complete'
     case 5:
-      return 'delay';
+      return 'delay'
     case 6:
-      return 'reject';
+      return 'reject'
     default:
-      break;
+      break
   }
-});
+})
 
 const formatTime = (time: string) => {
-  return dateUtil.format(new Date(time), 'MM/dd HH:mm');
-};
+  return dateUtil.format(new Date(time), 'MM/dd HH:mm')
+}
 
 const formatDuration = (workDuration: number) => {
-  let days = Math.floor(workDuration / 24);
-  let hours = workDuration % 24;
-  return `${days}天${hours}小时`;
-};
+  let days = Math.floor(workDuration / 24)
+  let hours = workDuration % 24
+  return `${days}天${hours}小时`
+}
 
 function handleCard() {
-  EvenBus.$emit('showDrawer', props.data);
+  EvenBus.$emit('showDrawer', props.data)
 }
 function delCard() {
   if (props.branchData.children.length > 1) {
     // 删除卡片
-    EvenBus.$emit('delCard', props.data);
+    EvenBus.$emit('delCard', props.data)
   } else {
     // 删除分支
-    EvenBus.$emit('delBranch', props.branchData);
+    EvenBus.$emit('delBranch', props.branchData)
   }
 }
 /**
  * 添加分支或操作
  */
 function addBranchOrCard(type: 1 | 2 | 3) {
-  EvenBus.$emit('addCard', { propsData: props.data, nodeType: type });
+  EvenBus.$emit('addCard', { propsData: props.data, nodeType: type })
 }
 </script>
 <style lang="scss" scoped>
 /* 删除卡片按钮 */
 .filter-close {
   position: absolute;
-  right: 2px;
   top: 2px;
+  right: 2px;
   font-size: 14px;
   color: #aaa;
 }
+
 .larkflow-card-content {
   display: flex;
   flex-direction: column;
   justify-content: space-around;
   width: 100%;
   height: 100%;
-  border-radius: 5px;
   padding: 0 4px;
   overflow: auto;
   font-size: 13px;
+  border-radius: 5px;
+
   &-row1 {
     display: flex;
     justify-content: space-between;
+
     span {
-      border-radius: 2px;
       padding: 1px 2px;
+      border-radius: 2px;
     }
   }
+
   &-row2 {
     text-align: center;
+
     span {
-      border-radius: 2px;
       padding: 1px 4px;
+      border-radius: 2px;
     }
   }
+
   &-row3 {
     display: flex;
     justify-content: space-between;
+
     span {
-      border-radius: 2px;
       padding: 1px 2px;
+      border-radius: 2px;
     }
   }
+
   .star {
-    color: #000;
     font-size: 18px;
+    color: #000;
   }
+
   .square {
     width: 12px;
     height: 12px;
     background-color: #000;
   }
+
   .triangle {
     position: relative;
     bottom: 4px;
@@ -321,46 +332,55 @@ function addBranchOrCard(type: 1 | 2 | 3) {
     border: 8px solid transparent;
     border-bottom: 14px solid #000;
   }
+
   .title {
     display: flex;
     align-items: center;
     justify-content: center;
+
     span {
       margin-right: 4px;
     }
   }
+
   &-ellipse {
     display: flex;
     align-items: center;
     justify-content: center;
+
     span {
       margin-right: 4px;
     }
   }
 }
+
 .larkflow-steps-ellipse-card {
   .larkflow-card-content {
     padding: 0 25px;
   }
 }
+
 .bottom-btn-hover {
-  background-color: #fff;
-  display: none;
   position: absolute;
-  padding: 10px;
-  left: 34px;
   top: -12px;
+  left: 34px;
+  z-index: 9;
+  display: none;
+  padding: 10px;
+  background-color: #fff;
+
   // width: 180px;
   border-radius: 8px;
-  z-index: 9;
-  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.075);
+  box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
+
   div {
     display: flex;
-    align-items: center;
     flex-direction: column;
+    align-items: center;
     width: 76px;
     padding: 4px;
     border-radius: 4px;
+
     span {
       display: block;
       height: 22px;
@@ -368,69 +388,82 @@ function addBranchOrCard(type: 1 | 2 | 3) {
       font-size: 14px;
       font-style: normal;
     }
+
     .flow-icon {
       width: 1em;
       height: 1em;
+      overflow: hidden;
       vertical-align: -0.15em;
       fill: #1677ff;
-      overflow: hidden;
     }
   }
+
   & > div:hover {
     background-color: #4d82ff33;
   }
-  &:after {
-    content: '';
+
+  &::after {
     position: absolute;
-    background-color: #fff;
+    top: 18px;
+    left: -3px;
+    z-index: -1;
     width: 10px;
     height: 10px;
+    content: '';
+    background-color: #fff;
     border-top: solid 4px #fff;
     border-right: solid 4px #fff;
     transform: rotate(-135deg);
-    left: -3px;
-    top: 18px;
-    z-index: -1;
   }
 }
+
 .bottom-btn {
   position: relative;
+
   &:hover .bottom-btn-hover {
     display: flex !important;
     justify-content: space-between;
   }
 }
+
 .expand-bottom-btn {
   position: absolute;
   top: 0;
   left: 0;
   width: 35px;
   height: 35px;
+
   &:hover + .bottom-btn .bottom-btn-hover {
     display: flex !important;
     justify-content: space-between;
   }
 }
+
 .un_start {
   color: #333;
   background-color: #ccc !important;
 }
+
 .start {
   color: #333;
   background-color: #fff !important;
 }
+
 .apply {
   color: #333;
   background-color: #b0e2be !important;
 }
+
 .complete {
   color: #fff;
   background-color: #006755 !important;
 }
+
 .delay {
   color: #333;
   background-color: #ff8d1a !important;
 }
+
 .reject {
   color: #fff;
   background-color: #d43030 !important;

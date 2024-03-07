@@ -1,14 +1,15 @@
-import { defineStore } from 'pinia';
-import defaultSettings from '../../settings';
-import { ref } from 'vue';
-import { useStorage } from '@vueuse/core';
+import { useStorage } from '@vueuse/core'
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+
+import defaultSettings from '../../settings'
 
 /**
  * 主题类型
  */
 export enum ThemeType {
   light,
-  dark
+  dark,
 }
 
 /**
@@ -17,39 +18,39 @@ export enum ThemeType {
 export enum LayoutType {
   left,
   top,
-  mix
+  mix,
 }
 
 export const useSettingsStore = defineStore('setting', () => {
   // state
-  const showSettings = ref<boolean>(defaultSettings.showSettings);
-  const tagsView = useStorage<boolean>('tagsView', defaultSettings.tagsView);
-  const fixedHeader = ref<boolean>(defaultSettings.fixedHeader);
-  const sidebarLogo = ref<boolean>(defaultSettings.sidebarLogo);
+  const showSettings = ref<boolean>(defaultSettings.showSettings)
+  const tagsView = useStorage<boolean>('tagsView', defaultSettings.tagsView)
+  const fixedHeader = ref<boolean>(defaultSettings.fixedHeader)
+  const sidebarLogo = ref<boolean>(defaultSettings.sidebarLogo)
 
-  const layout = useStorage<string>('layout', defaultSettings.layout);
+  const layout = useStorage<string>('layout', defaultSettings.layout)
 
   // actions
   function changeSetting(param: { key: string; value: any }) {
-    const { key, value } = param;
+    const { key, value } = param
     switch (key) {
       case 'showSettings':
-        showSettings.value = value;
-        break;
+        showSettings.value = value
+        break
       case 'fixedHeader':
-        fixedHeader.value = value;
-        break;
+        fixedHeader.value = value
+        break
       case 'tagsView':
-        tagsView.value = value;
-        break;
+        tagsView.value = value
+        break
       case 'sidevarLogo':
-        sidebarLogo.value = value;
-        break;
+        sidebarLogo.value = value
+        break
       case 'layout':
-        layout.value = value;
-        break;
+        layout.value = value
+        break
       default:
-        break;
+        break
     }
   }
 
@@ -59,6 +60,6 @@ export const useSettingsStore = defineStore('setting', () => {
     fixedHeader,
     sidebarLogo,
     layout,
-    changeSetting
-  };
-});
+    changeSetting,
+  }
+})

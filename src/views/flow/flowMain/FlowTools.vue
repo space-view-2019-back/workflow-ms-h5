@@ -20,61 +20,66 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useWorkFlowStore } from '@/store/modules/workFlow';
-import CornerButton from '@/components/CornerButton/index.vue';
+import CornerButton from '@/components/CornerButton/index.vue'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
+import { computed } from 'vue'
 
-const workFlowStore = useWorkFlowStore();
+const workFlowStore = useWorkFlowStore()
 
-const perspectiveMode = computed(() => workFlowStore.perspectiveMode);
+const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 const changeMode = (mode: any) => {
-  workFlowStore.setPerspectiveMode(mode);
-};
+  workFlowStore.setPerspectiveMode(mode)
+}
 
-const defaultConfig = computed(() => workFlowStore.defaultConfig);
+const defaultConfig = computed(() => workFlowStore.defaultConfig)
 
-const emit = defineEmits(['goFlowHome']);
+const emit = defineEmits(['goFlowHome'])
 const handleBack = () => {
-  emit('goFlowHome');
-  workFlowStore.setInitState();
-};
+  emit('goFlowHome')
+  workFlowStore.setInitState()
+}
 </script>
 <style lang="scss">
 .flow-tools {
   &-switch {
     position: absolute;
-    width: 240px;
     top: 20px;
     left: 20px;
     z-index: 9;
+    width: 240px;
+
     .select-label {
       position: absolute;
-      left: 15px;
       top: -2px;
+      left: 15px;
+      z-index: 1;
+      height: 5px;
       padding: 0 4px;
       font-size: 12px;
-      height: 5px;
       line-height: 5px;
-      z-index: 1;
       color: #0c419a;
       background-color: #f5f5f7;
     }
+
     .el-input__wrapper {
       background-color: #f5f5f7;
     }
   }
+
   &-icon-desc {
     position: absolute;
-    pointer-events: none;
-    bottom: 30px;
     right: 100px;
+    bottom: 30px;
     z-index: 9;
+    pointer-events: none;
+
     & > div {
-      font-size: 13px;
-      color: rgba(0, 0, 0, 0.4);
       max-width: 300px;
+      font-size: 13px;
+      color: rgb(0 0 0 / 40%);
     }
   }
+
   /* 返回到模板页面 */
   &-corner-button {
     position: fixed;

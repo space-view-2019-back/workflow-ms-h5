@@ -1,21 +1,17 @@
-import request from '@/utils/request';
+import http from '@/utils/request'
 
-import { BasicModel, UnWageList, UnWageListResult, typeEnum, EnumListModal } from './types';
+import { HolidayEnum } from '../process/types'
+import { BasicModel, EnumListModal, UnWageList, typeEnum } from './types'
 
 /**
  * 获取节假日
  */
 export function getUnWageListApi(
   data: UnWageList
-): Promise<BasicModel<UnWageListResult>> {
-  return request({
-    url: '/date/getUnWageList',
-    method: 'post',
-    data,
-    headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+): Promise<
+  BasicModel<Record<string, HolidayEnum.Holiday | HolidayEnum.Weekend>>
+> {
+  return http.post('/date/getUnWageList', data)
 }
 
 /**
@@ -24,55 +20,25 @@ export function getUnWageListApi(
 export function getSelectListApi(
   type: typeEnum
 ): Promise<BasicModel<OptionType[]>> {
-  return request({
-    url: '/basic/getSelectList',
-    method: 'post',
-    params: {
-      type
-    }
-  });
+  return http.postForm('/basic/getSelectList', { type })
 }
 
 /**
  * 获取系统时间
  */
 export function getServerTimeApi(): Promise<BasicModel<string>> {
-  return request({
-    url: '/basic/getServerTime',
-    method: 'post',
-    headers: {
-      'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-    }
-  });
+  return http.postForm('/basic/getServerTime')
 }
 
 /**
  * 获取字典列表
  */
-export function getEnumListApi(): Promise<BasicModel<EnumListModal []>> {
-  return request({
-    url: '/basic/getEnumList',
-    method: 'post',
-    data: {
-      type: '1'
-    },
-    headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+export function getEnumListApi(): Promise<BasicModel<EnumListModal[]>> {
+  return http.post('/basic/getEnumList', {
+    type: '1',
+  })
 }
 
-
-// 
 export function updateEnumApi(data: any): Promise<BasicModel<string>> {
-  return request({
-    url: '/basic/updateEnum',
-    method: 'post',
-    data,
-    headers: {
-      'content-type': 'application/json;charset=UTF-8'
-    }
-  });
+  return http.post('/basic/updateEnum', data)
 }
-
-
