@@ -1,10 +1,4 @@
 <script setup lang="ts">
-import { UserFilled } from '@element-plus/icons-vue'
-import { ElMessageBox } from 'element-plus'
-import { computed, ref, watch } from 'vue'
-import { RouteRecordRaw, useRoute, useRouter } from 'vue-router'
-import NavMenu from './NavMenu.vue'
-
 import qxsj_logo_mini from '@/assets/logo.png'
 import qxsj_logo from '@/assets/qxsj_logo.png'
 import { useAppStore } from '@/store/modules/app'
@@ -12,7 +6,13 @@ import { usePermissionStore } from '@/store/modules/permission'
 import { useSettingsStore } from '@/store/modules/settings'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
+import { UserFilled } from '@element-plus/icons-vue'
 import { useWindowSize } from '@vueuse/core'
+import { ElMessageBox } from 'element-plus'
+import { computed, ref, watch } from 'vue'
+import { RouteRecordRaw, useRoute, useRouter } from 'vue-router'
+
+import NavMenu from './NavMenu.vue'
 
 interface MenuType {
   title: string

@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { Moon, Sunny } from '@element-plus/icons-vue'
-
 import { useSettingsStore } from '@/store/modules/settings'
-
+import { Moon, Sunny } from '@element-plus/icons-vue'
 import { useDark, useToggle } from '@vueuse/core'
 import { ElDivider, ElSwitch, ElTooltip } from 'element-plus'
 import { onMounted } from 'vue'

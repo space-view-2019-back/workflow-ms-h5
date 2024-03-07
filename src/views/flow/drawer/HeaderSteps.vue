@@ -27,6 +27,7 @@ import step_end from '@/assets/background/step_end.png'
 import step_start from '@/assets/background/step_start.png'
 import { CircleCheck } from '@element-plus/icons-vue'
 import { computed } from 'vue'
+
 import { NodeOperateTypeEnum, StatusEnum } from '../types'
 
 const props = defineProps({

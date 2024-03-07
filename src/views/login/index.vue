@@ -111,19 +111,16 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, reactive, ref, toRefs, watch } from 'vue'
-
+// API依赖
+import { sendSmsCodeApi } from '@/api/auth'
 // 组件依赖
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import router from '@/router'
-import { Iphone, Lock } from '@element-plus/icons-vue'
-import { ElForm, ElInput, ElMessage } from 'element-plus'
-
 // 状态管理依赖
 import { useUserStore } from '@/store/modules/user'
-
-// API依赖
-import { sendSmsCodeApi } from '@/api/auth'
+import { Iphone, Lock } from '@element-plus/icons-vue'
+import { ElForm, ElInput, ElMessage } from 'element-plus'
+import { nextTick, reactive, ref, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const logo = ref<string>(

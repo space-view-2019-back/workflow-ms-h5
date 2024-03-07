@@ -18,7 +18,8 @@ export interface saveOrUpdate {
   id?: string
   name: string
   startTime: string
-  style: string | Array<string>
+  styleId?: string
+  styleIdList?: string[]
   techGroup: TechGroupTypeEnum
   starDesc: string
   squareDesc: string

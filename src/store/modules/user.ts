@@ -1,5 +1,3 @@
-import { defineStore } from 'pinia'
-
 import { loginByMobileApi, logoutApi } from '@/api/auth'
 import { LoginByMobileData } from '@/api/auth/types'
 import { getUserInfos } from '@/api/user'
@@ -8,6 +6,7 @@ import { resetRouter } from '@/router'
 import { store } from '@/store'
 import { getToken, removeToken, setToken } from '@/utils/auth'
 import { RoleEnum } from '@/views/flow/types/index'
+import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export const useUserStore = defineStore('user', () => {

@@ -1,5 +1,5 @@
 import { usePermissionStoreHook } from '@/store/modules/permission'
-import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
+import { RouteRecordRaw, createRouter, createWebHashHistory } from 'vue-router'
 
 export const Layout = () => import('@/layout/index.vue')
 

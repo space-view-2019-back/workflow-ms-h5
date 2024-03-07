@@ -1,10 +1,9 @@
 import router from '@/router'
 import { usePermissionStoreHook } from '@/store/modules/permission'
 import { useUserStoreHook } from '@/store/modules/user'
-import { RouteRecordRaw } from 'vue-router'
-
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
+import { RouteRecordRaw } from 'vue-router'
 
 NProgress.configure({ showSpinner: false }) // 进度条
 

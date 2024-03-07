@@ -1,5 +1,6 @@
 import http from '@/utils/request'
 import { AxiosPromise } from 'axios'
+
 import { FileInfo } from './types'
 
 /**

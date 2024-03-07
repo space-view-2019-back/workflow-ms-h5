@@ -1,10 +1,11 @@
 import http from '@/utils/request'
+
 import {
   BasicModel,
-  changeUserStatusQuery,
-  saveOrUpdateQuery,
   UserInfo,
   UserList,
+  changeUserStatusQuery,
+  saveOrUpdateQuery,
 } from './types'
 
 /**

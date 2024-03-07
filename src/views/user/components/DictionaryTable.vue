@@ -74,6 +74,7 @@
 
 <script setup lang="ts">
 import { defineProps, onMounted, ref, watch, withDefaults } from 'vue'
+
 import EditTxt from './EditTxt.vue'
 
 type PropsType = {

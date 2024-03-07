@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import { usePermissionStore } from '@/store/modules/permission'
+import { TagView, useTagsViewStore } from '@/store/modules/tagsView'
+import path from 'path-browserify'
 import {
   ComponentInternalInstance,
   getCurrentInstance,
@@ -7,16 +11,9 @@ import {
   ref,
   watch,
 } from 'vue'
-
-import path from 'path-browserify'
-
 import { useRoute, useRouter } from 'vue-router'
 
-import SvgIcon from '@/components/SvgIcon/index.vue'
 import ScrollPane from './ScrollPane.vue'
-
-import { usePermissionStore } from '@/store/modules/permission'
-import { TagView, useTagsViewStore } from '@/store/modules/tagsView'
 
 const permissionStore = usePermissionStore()
 const tagsViewStore = useTagsViewStore()

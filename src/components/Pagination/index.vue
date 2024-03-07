@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { scrollTo } from '@/utils/scroll-to'
-import { computed, PropType } from 'vue'
+import { PropType, computed } from 'vue'
 
 const props = defineProps({
   total: {

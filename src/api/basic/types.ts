@@ -16,11 +16,7 @@ export interface UnWageList {
   startDate: string
 }
 
-export type typeEnum =
-  | 'USER_GROUP_LIST'
-  | 'STYLE_LIST'
-  | 'ROLE_LIST'
-  | 'NODE_DELAY_LIST'
+export type typeEnum = 'USER_GROUP_LIST' | 'ROLE_LIST' | 'NODE_DELAY_LIST'
 
 export interface EnumListModal {
   id: string

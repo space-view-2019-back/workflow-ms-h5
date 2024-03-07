@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-
-import variables from '@/styles/variables.module.scss'
-import Logo from './Logo.vue'
-import SidebarItem from './SidebarItem.vue'
-
 import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
 import { useSettingsStore } from '@/store/modules/settings'
+import variables from '@/styles/variables.module.scss'
 import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+import Logo from './Logo.vue'
+import SidebarItem from './SidebarItem.vue'
 
 const settingsStore = useSettingsStore()
 const permissionStore = usePermissionStore()

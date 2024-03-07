@@ -1,7 +1,7 @@
 import http from '@/utils/request'
 
 import { HolidayEnum } from '../process/types'
-import { BasicModel, EnumListModal, typeEnum, UnWageList } from './types'
+import { BasicModel, EnumListModal, UnWageList, typeEnum } from './types'
 
 /**
  * 获取节假日

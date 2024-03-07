@@ -48,6 +48,7 @@ import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useUserStore } from '@/store/modules/user'
 import EvenBus from '@/utils/eventbus'
 import { CirclePlus } from '@element-plus/icons-vue'
+
 import { NodeOperateTypeEnum } from '../types'
 import FlowBranch from './FlowBranch.vue'
 

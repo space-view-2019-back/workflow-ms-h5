@@ -9,6 +9,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+
 import CreateFlowDialog from './CreateFlowDialog.vue'
 import FlowTable from './FlowTable.vue'
 import SearchBar from './SearchBar.vue'

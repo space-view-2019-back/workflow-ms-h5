@@ -1,9 +1,8 @@
 <script lang="ts" setup>
+import { useAppStore } from '@/store/modules/app'
 import { isExternal } from '@/utils/validate'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-
-import { useAppStore } from '@/store/modules/app'
 
 const appStore = useAppStore()
 
