@@ -93,26 +93,14 @@ service.interceptors.response.use(
 )
 
 interface Http {
-  get<T>(
-    url: string,
-    params?: object,
-    config?: AxiosRequestConfig
-  ): Promise<AxiosResponse<T>>
-  post<T>(
-    url: string,
-    data?: object,
-    config?: AxiosRequestConfig
-  ): Promise<AxiosResponse<T>>
+  get<T>(url: string, params?: object, config?: AxiosRequestConfig): Promise<T>
+  post<T>(url: string, data?: object, config?: AxiosRequestConfig): Promise<T>
   postForm<T>(
     url: string,
     data?: object,
     config?: AxiosRequestConfig
-  ): Promise<AxiosResponse<T>>
-  upload<T>(
-    url: string,
-    data: FormData,
-    paramsMap?: object | null
-  ): Promise<AxiosResponse<T>>
+  ): Promise<T>
+  upload<T>(url: string, data: FormData, paramsMap?: object | null): Promise<T>
 }
 
 const http: Http = {
@@ -121,7 +109,7 @@ const http: Http = {
       service
         .get(url, { params, ...config })
         .then((res) => {
-          resolve(res)
+          resolve(res as any)
         })
         .catch((err) => {
           reject(err)
@@ -136,7 +124,7 @@ const http: Http = {
           headers: { 'Content-Type': 'application/json;charset=UTF-8' },
         })
         .then((res) => {
-          resolve(res)
+          resolve(res as any)
         })
         .catch((err) => {
           reject(err)
@@ -153,7 +141,7 @@ const http: Http = {
           },
         })
         .then((res) => {
-          resolve(res)
+          resolve(res as any)
         })
         .catch((err) => {
           reject(err)
@@ -178,7 +166,7 @@ const http: Http = {
           headers: { 'Content-Type': 'multipart/form-data' },
         })
         .then((res) => {
-          resolve(res)
+          resolve(res as any)
         })
         .catch((err) => {
           reject(err)
