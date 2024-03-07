@@ -669,20 +669,45 @@ const changeProcessName = async (value: string) => {
  */
 const accessStatusLoading = ref(false)
 const changeAccessStatus = async (val: string | number | boolean) => {
+  const promise = await isNodeLatest(props.nodeDetails)
+  if (promise && !promise.isLatest) {
+    updateDialogVisible.value = true
+    return
+  }
   const accessStatus: AccessStatusEnum = Number(val) as AccessStatusEnum
   accessStatusLoading.value = true
-  const nodeId = props.nodeDetails.id!
-  const { success } = await setNodeAccessApi(accessStatus, nodeId)
+  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
+  const { card } = getCardAndBranchByCardId(
+    cloneFlowMainData,
+    props.nodeDetails.id!
+  )
+  card!.accessStatus = accessStatus
+  const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
+  const { success, info } = await updateNodeList(tempFlowMainDate)
   if (success) {
-    const { card } = getCardAndBranchByCardId(
+    const { card: cardRef } = getCardAndBranchByCardId(
       workFlowStore.flowMainData,
       props.nodeDetails.id!
     )
     form.value.accessStatus = accessStatus
-    card!.accessStatus = accessStatus
+    cardRef!.accessStatus = accessStatus
+    updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
+    updateFlowTime(workFlowStore.flowMainData)
     ElMessage.success('接入状态更新成功')
   }
   accessStatusLoading.value = false
+  // const nodeId = props.nodeDetails.id!
+  // const { success } = await setNodeAccessApi(accessStatus, nodeId)
+  // if (success) {
+  //   const { card } = getCardAndBranchByCardId(
+  //     workFlowStore.flowMainData,
+  //     props.nodeDetails.id!
+  //   )
+  //   form.value.accessStatus = accessStatus
+  //   card!.accessStatus = accessStatus
+  //   ElMessage.success('接入状态更新成功')
+  // }
+  // accessStatusLoading.value = false
 }
 
 const changeSubType = async (value: NodeTypeEnum) => {
