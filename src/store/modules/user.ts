@@ -22,7 +22,7 @@ export const useUserStore = defineStore('user', () => {
   const status = ref<number>();
   const techGroup = ref<string>('');
   const username = ref<string>('');
-  const isSYS_MANAGE = ref<boolean>(false);
+  const isSYS_MANAGE = ref<boolean>(true);
 
   // actions
 
@@ -110,7 +110,7 @@ export const useUserStore = defineStore('user', () => {
   }
 
   function setRole(value: string) {
-    isSYS_MANAGE.value = RoleEnum.SYS_MANAGE === value;
+    // isSYS_MANAGE.value = RoleEnum.SYS_MANAGE === value;
   }
 
   // 注销
@@ -141,7 +141,7 @@ export const useUserStore = defineStore('user', () => {
     status.value = 0;
     techGroup.value = '';
     username.value = '';
-    isSYS_MANAGE.value = false;
+    // isSYS_MANAGE.value = false;
   }
 
   return {

@@ -11,8 +11,10 @@
             item.redirect === 'noredirect' || index === breadcrumbs.length - 1
           "
           class="text-[#ffffff] text-base"
-          >{{ item.meta.title }}</span
         >
+          <span v-if="workingHoursStore.isShowWorkingHours">{{ item.meta.title }}</span>
+          <span v-else> 分类管理 </span>
+        </span>
         <!-- 非最后一个 -->
         <a
           v-else
@@ -30,9 +32,12 @@
 import { onBeforeMount, ref, watch } from 'vue';
 import { useRoute, RouteLocationMatched } from 'vue-router';
 import { compile } from 'path-to-regexp';
+import { useWorkingHours } from '@/store/modules/workingHours';
 import router from '@/router';
 
 const currentRoute = useRoute();
+const workingHoursStore = useWorkingHours();
+
 const pathCompile = (path: string) => {
   const { params } = currentRoute;
   const toPath = compile(path);
@@ -55,10 +60,8 @@ function getBreadcrumb() {
     breadcrumbs.value = matched.filter(item => {
       return item.meta && item.meta.title && item.meta.breadcrumb !== false;
     });
-  console.log(breadcrumbs.value, 'breadcrumbs.value');
+    console.log(breadcrumbs.value, 'breadcrumbs.value');
   }, 100);
-
-  
 }
 
 function isDashboard(route: RouteLocationMatched) {

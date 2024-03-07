@@ -60,7 +60,7 @@ export function useNode() {
     const { id, updateTime: oldTime } = node;
     const { success, info } = await getNodeUpdateTime(id);
     if (success) {
-      let isLatest = info && info === oldTime;
+      const isLatest = info && info === oldTime;
       return { isLatest, updateTime: info };
     }
   }

@@ -124,7 +124,6 @@ import { reactive, ref, toRefs, watch, nextTick, onMounted } from 'vue';
 import { ElForm, ElInput, ElMessage } from 'element-plus';
 import router from '@/router';
 import { setToken } from '@/utils/auth';
-import SvgIcon from '@/components/SvgIcon/index.vue';
 import { Iphone, Lock } from '@element-plus/icons-vue';
 
 // 状态管理依赖
@@ -179,25 +178,24 @@ const {
   loginRules,
   loading,
   passwordType,
-  capslockTooltipDisabled
 } = toRefs(state);
 
-function checkCapslock(e: any) {
-  const { key } = e;
-  state.capslockTooltipDisabled =
-    key && key.length === 1 && key >= 'A' && key <= 'Z';
-}
+// function checkCapslock(e: any) {
+//   const { key } = e;
+//   state.capslockTooltipDisabled =
+//     key && key.length === 1 && key >= 'A' && key <= 'Z';
+// }
 
-function showPwd() {
-  if (passwordType.value === 'password') {
-    passwordType.value = '';
-  } else {
-    passwordType.value = 'password';
-  }
-  nextTick(() => {
-    passwordRef.value.focus();
-  });
-}
+// function showPwd() {
+//   if (passwordType.value === 'password') {
+//     passwordType.value = '';
+//   } else {
+//     passwordType.value = 'password';
+//   }
+//   nextTick(() => {
+//     passwordRef.value.focus();
+//   });
+// }
 
 const count = ref(60);
 const isCodeSent = ref(false);
@@ -298,7 +296,6 @@ const toDDLogin = async () => {
   const res = await getDingLoginUrl();
   if (res.success) {
     const { href } = location;
-    //@ts-ignore
     window.location.href = res.info + encodeURIComponent(href + '&auth=');
   }
 };
@@ -434,7 +431,7 @@ $light_gray: #eee;
     color: #fff;
   }
   img {
-    width: 1.6vw;
+    width: 1.2vw;
     display: block;
     margin-right: 5px;
   }

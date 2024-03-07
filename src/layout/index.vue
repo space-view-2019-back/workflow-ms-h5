@@ -5,12 +5,15 @@ import { AppMain, Navbar, Settings, TagsView } from './components/index';
 import Sidebar from './components/Sidebar/index.vue';
 import RightPanel from '@/components/RightPanel/index.vue';
 import Breadcrumb from '@/components/Breadcrumb/index.vue';
+import { Tools } from '@element-plus/icons-vue';
 
 import { DeviceType, useAppStore } from '@/store/modules/app';
 import { useSettingsStore } from '@/store/modules/settings';
+import { useWorkingHours } from '@/store/modules/workingHours';
+
+import EvenBus from '@/utils/eventbus';
 
 const { width } = useWindowSize();
-
 /**
  * 响应式布局容器固定宽度
  *
@@ -22,6 +25,7 @@ const WIDTH = 992;
 
 const appStore = useAppStore();
 const settingsStore = useSettingsStore();
+const workingHoursStore = useWorkingHours();
 
 const fixedHeader = computed(() => settingsStore.fixedHeader);
 const showTagsView = computed(() => settingsStore.tagsView);
@@ -53,6 +57,10 @@ watchEffect(() => {
 function handleOutsideClick() {
   appStore.closeSideBar(false);
 }
+
+const backWorkingHours = () => {
+  workingHoursStore.setIsShowWorkingHours(true);
+};
 </script>
 
 <template>
@@ -70,7 +78,28 @@ function handleOutsideClick() {
         <navbar />
         <!-- <tags-view v-if="showTagsView" /> -->
         <!-- 面包屑导航栏 -->
-        <breadcrumb />
+        <div class="breadcrumb-bar">
+          <breadcrumb class="breadcrumb"  />
+          <div class="btns">
+            <el-button
+              v-if="!workingHoursStore.isShowWorkingHours"
+              type="primary"
+              class="export"
+              color="#0c419a"
+              @click="backWorkingHours"
+            >
+              返回工时填报
+            </el-button>
+            <el-button
+              v-if="workingHoursStore.isShowWorkingHours"
+              type="primary"
+              class="export"
+              color="#0c419a"
+            >
+              <img src="@/assets/icons/export.svg" alt="" /> 导出
+            </el-button>
+          </div>
+        </div>
       </div>
 
       <!--主页面-->
@@ -117,5 +146,29 @@ function handleOutsideClick() {
 }
 .mobile .fixed-header {
   width: 100%;
+}
+
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background-color: #0c419a;
+
+  .breadcrumb {
+    flex: 1;
+  }
+  .btns {
+    padding-right: 20px;
+    text-align: right;
+    img {
+      margin-right: 10px;
+      width: 10px;
+    }
+  }
+
+  .export {
+    border-color: #fff;
+    font-weight: bold;
+  }
 }
 </style>
