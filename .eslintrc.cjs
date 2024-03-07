@@ -50,36 +50,6 @@ module.exports = {
       },
     },
     'import/extensions': ['.js', '.jsx', '.ts', '.tsx', '.mjs'], // 支持的文件扩展名
-    'import/order': [
-      'error',
-      {
-        // 对导入模块进行分组
-        groups: [
-          'builtin',
-          'external',
-          ['internal', 'parent', 'sibling', 'index', 'object', 'type'],
-          'unknown',
-        ],
-        // 通过路径自定义分组
-        pathGroups: [
-          {
-            // pattern：当前组中模块的最短路径匹配
-            pattern: '@app/**', // 在规定的组中选其一，index、sibling、parent、internal、external、builtin、object、type、unknown
-            group: 'external',
-            // 定义组的位置，after、before
-            position: 'after',
-          },
-        ],
-        pathGroupsExcludedImportTypes: ['builtin'],
-        // newlines-between 不同组之间是否进行换行
-        'newlines-between': 'always',
-        // alphabetize 根据字母顺序对每个组内的顺序进行排序
-        alphabetize: {
-          order: 'asc',
-          caseInsensitive: true,
-        },
-      },
-    ],
   },
   // 自定义规则，包括禁用特定的 ESLint 规则
   rules: {
