@@ -35,8 +35,11 @@ module.exports = {
   vueIndentScriptAndStyle: false,
   // 根据操作系统选择为CRLF或LF换行符
   endOfLine: 'auto',
+  importOrder: ['^@core/(.*)$', '^@server/(.*)$', '^@ui/(.*)$', '^[./]'],
+  importOrderSeparation: true,
+  importOrderSortSpecifiers: true,
   plugins: [
-    'prettier-plugin-organize-imports',
+    '@trivago/prettier-plugin-sort-imports',
     'prettier-plugin-tailwindcss', // 必须放在最后
   ],
   overrides: [

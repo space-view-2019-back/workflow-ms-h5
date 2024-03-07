@@ -39,6 +39,7 @@
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
     "@types/js-cookie": "^3.0.6",
+    "@vue/compiler-sfc": "^3.4.21",
     "@vueuse/core": "^10.9.0",
     "axios": "^1.6.7",
     "better-scroll": "^2.5.1",
@@ -63,6 +64,7 @@
   "devDependencies": {
     "@commitlint/cli": "^19.0.3",
     "@commitlint/config-conventional": "^19.0.3",
+    "@trivago/prettier-plugin-sort-imports": "^4.3.0",
     "@types/eslint": "^8.56.5",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "^20.11.24",
@@ -85,7 +87,6 @@
     "postcss": "^8.4.35",
     "postcss-html": "^1.6.0",
     "prettier": "^3.2.5",
-    "prettier-plugin-organize-imports": "^3.2.4",
     "prettier-plugin-tailwindcss": "^0.5.11",
     "sass": "^1.71.1",
     "stylelint": "^16.2.1",
