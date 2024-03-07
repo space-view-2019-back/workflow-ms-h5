@@ -155,6 +155,6 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
   width: 80px;
   height: 28px;
   padding: 7px 15px;
-  background-color: #f5f5f7;
+  background-color: #fff;
 }
 </style>

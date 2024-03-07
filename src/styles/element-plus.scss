@@ -45,7 +45,12 @@
 
   --el-button-hover-bg-color: #eebe77 !important;
 
-  background-color: e6a23c !important;
+  background-color: #e6a23c !important;
+}
+
+.el-button--info {
+  background-color: #c0c0c0 !important;
+  border-color: #c0c0c0 !important;
 }
 
 .el-breadcrumb__inner,

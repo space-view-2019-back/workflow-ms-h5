@@ -111,11 +111,9 @@ onUnmounted(() => {
     height: 100%;
     padding: 12px;
     overflow: auto;
-    background-color: #f5f5f7;
+    background-color: #fff;
 
-    // scroll-behavior: smooth;
     &::-webkit-scrollbar {
-      // background-color: ;
       display: unset !important;
       width: 10px;
       height: 10px;

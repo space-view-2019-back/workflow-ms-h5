@@ -244,10 +244,10 @@ async function addCard(card: { propsData: Card; nodeType: NodeTypeEnum }) {
     // 分支内部加card, 分支的状态需要重新计算，分支的时间需要重新计算，分支需要更新
     const branch = getBranchByCardParentId(cloneFlowMainData, newCard.parentId)
     computedBranchStatus(branch)
-    const promise = await updateNodeList(branch)
-    if (promise.success) {
-      updateBranchUpdateTime(branch, promise.info)
-    }
+    // const promise = await updateNodeList(branch)
+    // if (promise.success) {
+    //   updateBranchUpdateTime(branch, promise.info)
+    // }
   } else {
     // 分支外部添加card, 只更新当前节点，其他全部不动
   }
@@ -472,8 +472,9 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 10000px;
-    min-height: 6000px;
+
+    //    min-width: 10000px;
+    //    min-height: 6000px;
 
     // height: 100%;
     .flow-editor-node {
@@ -658,7 +659,7 @@ onUnmounted(() => {
           display: block;
           width: 50%;
           height: 4px;
-          background-color: #f5f6f7;
+          background-color: #fff;
         }
 
         &.approval {
@@ -784,23 +785,23 @@ onUnmounted(() => {
           }
 
           .flow-editor-node.branch:first-child > .top-line-mask {
-            top: -31px;
+            top: -32px;
             left: 0;
           }
 
           .flow-editor-node.branch:last-child > .top-line-mask {
-            top: -31px;
+            top: -32px;
             right: 0;
           }
 
           .flow-editor-node.branch:first-child > .bottom-line-mask {
-            bottom: -2px;
-            left: 0;
+            bottom: -3px;
+            left: -1px;
           }
 
           .flow-editor-node.branch:last-child > .bottom-line-mask {
-            right: 0;
-            bottom: -2px;
+            right: -1px;
+            bottom: -3px;
           }
 
           .flow-editor-node.branch > .bottom-v-line {
@@ -903,11 +904,11 @@ onUnmounted(() => {
 
           :first-child > .bottom-line-mask {
             bottom: -2px;
-            left: 0;
+            left: -1px;
           }
 
           :first-child > .top-line-mask {
-            top: -31px;
+            top: -32px;
             left: 0;
           }
         }
