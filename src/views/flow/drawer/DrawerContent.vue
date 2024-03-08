@@ -167,6 +167,7 @@
             <div class="item">
               <div>实际工期</div>
               <div>{{ actualDuration }}</div>
+              <div class="delay-desc">{{ nodeDetails.delayDescription }}</div>
             </div>
             <div class="item">
               <div>实际结束时间</div>
@@ -704,18 +705,6 @@ const changeAccessStatus = async (val: string | number | boolean) => {
     getNodeLogs(props.nodeDetails.id)
   }
   accessStatusLoading.value = false
-  // const nodeId = props.nodeDetails.id!
-  // const { success } = await setNodeAccessApi(accessStatus, nodeId)
-  // if (success) {
-  //   const { card } = getCardAndBranchByCardId(
-  //     workFlowStore.flowMainData,
-  //     props.nodeDetails.id!
-  //   )
-  //   form.value.accessStatus = accessStatus
-  //   card!.accessStatus = accessStatus
-  //   ElMessage.success('接入状态更新成功')
-  // }
-  // accessStatusLoading.value = false
 }
 
 const changeSubType = async (value: NodeTypeEnum) => {
@@ -757,7 +746,6 @@ const changeSubType = async (value: NodeTypeEnum) => {
       updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
       updateFlowTime(workFlowStore.flowMainData)
       // branch && computedBranchStatus(branchRaw)
-      console.log(workFlowStore.flowMainData)
     }
   } else {
     if (branch) {
@@ -1022,6 +1010,9 @@ const delay = async () => {
       card.actualStartTime = operateInfo.actualStartTime
       card.nodeStatus = operateInfo.nodeStatus
       card.updateTime = operateInfo.updateTime
+      card.delayDescription = workFlowStore.nodeDelayList.find(
+        (e) => e.value === delayText.value
+      )!.label
       ElMessage.success('状态更新成功')
       getNodeLogs(props.nodeDetails.id)
     }
@@ -1236,6 +1227,10 @@ watch(
               span {
                 margin-left: 6px;
               }
+            }
+
+            .delay-desc {
+              color: #b33f2e;
             }
           }
 

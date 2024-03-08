@@ -231,6 +231,7 @@ export const createEmptyUser = (): User => {
  * 创建指令
  */
 export interface Card {
+  delayDescription: string
   groupType: GroupTypeEnum
   nodeType: NodeTypeEnum
   processId: string | undefined
@@ -257,6 +258,7 @@ export interface Card {
 }
 export const createCard = (nodeType?: NodeTypeEnum): Card => {
   return {
+    delayDescription: '',
     groupType: GroupTypeEnum.CARD,
     nodeType: nodeType || NodeTypeEnum.TECHNOLOGY,
     processId: workFlowStore.defaultConfig?.id,
