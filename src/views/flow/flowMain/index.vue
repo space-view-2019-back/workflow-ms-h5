@@ -126,7 +126,7 @@ async function addBranch(preNode: Card | Branch) {
   let backupFlow = cloneDeep(flowMainData.value)
   workFlowStore.computedTime()
   try {
-    const { success, info } = await updateNodeList(newBranch)
+    const { success, info } = await updateNodeList(newBranch, true)
     if (success) {
       updateBranchUpdateTime(newBranch, info)
     } else {
@@ -155,8 +155,8 @@ async function addSiblingBranch(branch: any) {
   // computedBranchStatus(branch)
   workFlowStore.computedTime()
   branch.preNodeId = null
-  success = (await updateNodeList(branch)).success
-  if (success) {
+  const { success: success2 } = await updateNodeList(branch, true)
+  if (success2) {
     updateBranchUpdateTime(branch, info)
   } else {
     workFlowStore.setFlowMainData(backupTree)
@@ -187,7 +187,10 @@ async function delBranch(group: Group) {
           flowMainData.value.splice(i, 0, ...cards)
           const cloneFlowMainData = cloneDeep(flowMainData.value)
           workFlowStore.computedTime()
-          const { success, info } = await updateNodeList(flowMainData.value)
+          const { success, info } = await updateNodeList(
+            flowMainData.value,
+            true
+          )
           if (success) {
             updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
             break
@@ -208,7 +211,10 @@ async function delBranch(group: Group) {
               const cloneFlowMainData = cloneDeep(flowMainData.value)
               // computedBranchStatus(element)
               workFlowStore.computedTime()
-              const { success, info } = await updateNodeList(flowMainData.value)
+              const { success, info } = await updateNodeList(
+                flowMainData.value,
+                true
+              )
               if (success) {
                 updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
                 break
@@ -291,7 +297,7 @@ async function delCard(currentCard: any) {
     // )
     // computedBranchStatus(tempBranch)
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const { success, info } = await updateNodeList(tempFlowMainDate)
+    const { success, info } = await updateNodeList(tempFlowMainDate, true)
     if (success) {
       // const branch = getBranchByCardParentId(
       //   flowMainData.value,
@@ -303,7 +309,7 @@ async function delCard(currentCard: any) {
     }
   } else {
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const { success, info } = await updateNodeList(tempFlowMainDate)
+    const { success, info } = await updateNodeList(tempFlowMainDate, true)
     if (success) {
       updateFlowTime(flowMainData.value)
       updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
@@ -350,7 +356,7 @@ const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
   }
   workFlowStore.setFlowMainData(newFlowMainData)
   workFlowStore.computedTime()
-  const { success, info } = await updateNodeList([node])
+  const { success, info } = await updateNodeList([node], true)
   if (success && node.groupType === GroupTypeEnum.BRANCH) {
     updateBranchUpdateTime(node, info)
   } else if (
@@ -414,7 +420,7 @@ async function cardToBranch(card: any) {
   let backupFlow = cloneDeep(flowMainData.value)
   workFlowStore.computedTime()
   try {
-    const { success, info } = await updateNodeList(flowMainData.value)
+    const { success, info } = await updateNodeList(flowMainData.value, true)
     if (success) {
       updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
     } else {

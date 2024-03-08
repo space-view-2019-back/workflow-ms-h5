@@ -319,12 +319,7 @@ import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
 import { PropType, computed, ref, watch } from 'vue'
 
-import {
-  Card,
-  createEmptyUser,
-  judgePreviousNodeCompletedOrNot,
-  useMaps,
-} from '../hooks'
+import { Card, createEmptyUser, useMaps } from '../hooks'
 import { useNode, useNodeUtil } from '../hooks/useNode'
 import { useProcess } from '../hooks/useProcess'
 import {
@@ -436,8 +431,11 @@ const handleNodeStatus = async () => {
           props.nodeDetails.id!
         )
         const node = await changeStatus(props.nodeDetails, true, branch)
-        const { success: listSuccess, info: updateInfo } =
-          await updateNodeList(node)
+        const isNotStatusAccessChanged = true
+        const { success: listSuccess, info: updateInfo } = await updateNodeList(
+          node,
+          isNotStatusAccessChanged
+        )
         if (!listSuccess) return
         if (node.groupType === GroupTypeEnum.BRANCH) {
           updateBranchUpdateTime(branch, updateInfo)
@@ -653,7 +651,11 @@ const changeProcessName = async (value: string) => {
   }
   let cloneNode = cloneDeep(props.nodeDetails)
   cloneNode.name = value
-  const { success, info } = await updateNodeList(cloneNode)
+  const isNotStatusAccessChanged = true
+  const { success, info } = await updateNodeList(
+    cloneNode,
+    isNotStatusAccessChanged
+  )
   if (success) {
     const { card } = getCardAndBranchByCardId(
       workFlowStore.flowMainData,
@@ -684,7 +686,11 @@ const changeAccessStatus = async (val: string | number | boolean) => {
   )
   card!.accessStatus = accessStatus
   const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-  const { success, info } = await updateNodeList(tempFlowMainDate)
+  const isNotStatusAccessChanged = false
+  const { success, info } = await updateNodeList(
+    tempFlowMainDate,
+    isNotStatusAccessChanged
+  )
   if (success) {
     const { card: cardRef } = getCardAndBranchByCardId(
       workFlowStore.flowMainData,
@@ -695,6 +701,7 @@ const changeAccessStatus = async (val: string | number | boolean) => {
     updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
     updateFlowTime(workFlowStore.flowMainData)
     ElMessage.success('接入状态更新成功')
+    getNodeLogs(props.nodeDetails.id)
   }
   accessStatusLoading.value = false
   // const nodeId = props.nodeDetails.id!
@@ -729,12 +736,16 @@ const changeSubType = async (value: NodeTypeEnum) => {
 
   card!.nodeType = value
   setTechGroupType(card)
+  const isNotStatusAccessChanged = true
   // 分支内修改类型时，需重新计算分支状态（不考虑前置节点状态时，这里不再更新分支状态）
   // branch && computedBranchStatus(branch)
   if (value === NodeTypeEnum.MILEPOST) {
     card!.workDuration = 0
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const { success, info } = await updateNodeList(tempFlowMainDate)
+    const { success, info } = await updateNodeList(
+      tempFlowMainDate,
+      isNotStatusAccessChanged
+    )
     if (success) {
       ElMessage.success('类型更新成功')
       estimatedDuration.value.days = 0
@@ -750,7 +761,10 @@ const changeSubType = async (value: NodeTypeEnum) => {
     }
   } else {
     if (branch) {
-      const { success, info } = await updateNodeList(branch)
+      const { success, info } = await updateNodeList(
+        branch,
+        isNotStatusAccessChanged
+      )
       if (success) {
         const { branch } = getCardAndBranchByCardId(
           workFlowStore.flowMainData,
@@ -764,7 +778,10 @@ const changeSubType = async (value: NodeTypeEnum) => {
         setTechGroupType(cardRef)
       }
     } else {
-      const { success, info } = await updateNodeList(card)
+      const { success, info } = await updateNodeList(
+        card,
+        isNotStatusAccessChanged
+      )
       if (success) {
         if (info[props.nodeDetails.fakeId]) {
           cardRef!.updateTime = info[props.nodeDetails.fakeId].updateTime
@@ -793,7 +810,11 @@ const changeDutyPerson = async (value: string) => {
   if (!dutyUser) return
   cloneNodeDetails.dutyUser = { ...dutyUser }
   setTechGroupType(cloneNodeDetails)
-  const { success, info } = await updateNodeList(cloneNodeDetails)
+  const isNotStatusAccessChanged = true
+  const { success, info } = await updateNodeList(
+    cloneNodeDetails,
+    isNotStatusAccessChanged
+  )
   if (success) {
     const { card } = getCardAndBranchByCardId(
       workFlowStore.flowMainData,
@@ -826,7 +847,11 @@ const changeApprover = async (id: string) => {
 
   let cloneNodeDetails = cloneDeep(props.nodeDetails)
   cloneNodeDetails.approveUser = currentApprover
-  const { success, info } = await updateNodeList(cloneNodeDetails)
+  const isNotStatusAccessChanged = true
+  const { success, info } = await updateNodeList(
+    cloneNodeDetails,
+    isNotStatusAccessChanged
+  )
   if (success) {
     const { card } = getCardAndBranchByCardId(
       workFlowStore.flowMainData,
@@ -923,7 +948,11 @@ const changeWorkDuration = async (
     }
     card!.workDuration = workDuration
     const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const { success, info } = await updateNodeList(tempFlowMainDate)
+    const isNotStatusAccessChanged = true
+    const { success, info } = await updateNodeList(
+      tempFlowMainDate,
+      isNotStatusAccessChanged
+    )
     if (success) {
       const { card: cardRef } = getCardAndBranchByCardId(
         workFlowStore.flowMainData,

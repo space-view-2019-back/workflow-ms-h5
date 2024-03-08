@@ -14,7 +14,7 @@ import { GroupTypeEnum, NodeTypeEnum, StatusEnum } from '../types'
 
 export function useNode() {
   async function saveOrUpdateNode(params: any) {
-    const { success, info } = await saveOrUpdateApi(params)
+    const { success } = await saveOrUpdateApi(params)
     return success
   }
 
@@ -30,8 +30,8 @@ export function useNode() {
     return { success, info }
   }
 
-  // 更新流程节点 node为branch或card
-  async function updateNodeList(node: any) {
+  // 更新流程节点 node为branch或card, isNotStatusAccessChanged状态是否没有发生改变
+  async function updateNodeList(node: any, isNotStatusAccessChanged: boolean) {
     let nodeList: any[] = []
     if (node?.groupType === GroupTypeEnum.CARD) {
       nodeList.push(node)
@@ -40,7 +40,13 @@ export function useNode() {
     } else if (Array.isArray(node)) {
       nodeList = extractTree(cloneDeep(node))
     }
-
+    if (isNotStatusAccessChanged) {
+      // 节点状态没有改变时，移除accessStatus字段
+      nodeList = cloneDeep(nodeList)
+      nodeList.forEach((node) => {
+        delete node.accessStatus
+      })
+    }
     const { success, info } = await updateNodeListApi({
       processNodeList: nodeList,
     })
