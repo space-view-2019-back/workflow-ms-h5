@@ -134,10 +134,23 @@
         class="card-hover-btns"
         v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
       >
-        <el-button size="small" link @click.stop="delCard">
+        <el-button
+          size="small"
+          link
+          @click.stop="delCard"
+          v-debounce
+          v-if="getDelAuth"
+        >
           <svg-icon icon-class="delete" />
         </el-button>
-        <el-button size="small" link @click.stop="linkNode">
+        <el-button
+          size="small"
+          link
+          :loading="joinProcessLoading"
+          @click.stop="getJoinProcess"
+          v-if="Boolean(data.joinProcessId)"
+          v-debounce
+        >
           <svg-icon icon-class="link2" />
         </el-button>
       </div>
@@ -196,8 +209,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { joinNodeApi } from '@/api/node'
+import { getNodeListApi, joinNodeApi } from '@/api/node'
+import { getProcessById, getProcessTimeApi } from '@/api/process'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
@@ -217,7 +232,18 @@ const props = defineProps({
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
+const appStore = useAppStore()
+
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
+
+/**
+ * 获取删除节点权限
+ */
+const getDelAuth = computed(() => {
+  const { joinProcessId, joinNodeId, associated } = props.data
+  return Boolean(!joinProcessId && !joinNodeId && !associated)
+})
+
 /**
  * 获取缩写名称
  */
@@ -341,7 +367,42 @@ function delCard() {
   }
 }
 
-const linkNode = () => {}
+/**
+ * 获取子流程
+ */
+const joinProcessLoading = ref(false)
+const getJoinProcess = async () => {
+  if (!props.data.joinProcessId) return
+  workFlowStore.setCurrentNodeId('')
+  joinProcessLoading.value = true
+  const processId = props.data.joinProcessId
+  Promise.all([getProcessById(processId), getNodeListApi(processId)])
+    .then((res) => {
+      const [process, nodeList] = res
+      if (process.success && nodeList.success) {
+        workFlowStore.setCurrentFlow('flowChildData')
+        workFlowStore.setDefaultConfig(process.info)
+        workFlowStore.setFlowMainData(nodeList.info)
+        appStore.setStatusInfo(workFlowStore.getFlowName)
+      }
+    })
+    .then(() => {
+      setProcessInfo(processId)
+    })
+    .finally(() => {
+      joinProcessLoading.value = false
+    })
+}
+
+/**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
+  }
+}
 
 /**
  * 添加分支或操作
@@ -372,8 +433,8 @@ function addBranchOrCard(type: 1 | 2 | 3) {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
     height: 24px;
+    padding: 0 8px;
     background-color: #fff;
     border-radius: 5px;
     box-shadow: 0 0 4px 0 rgb(0 0 0 / 30%);

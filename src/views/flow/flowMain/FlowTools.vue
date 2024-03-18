@@ -79,11 +79,13 @@ const handleBack = async () => {
       if (success) {
         workFlowStore.setFlowMainData(info)
         const { getCardAndBranchByCardId } = useNodeUtil()
-        const { card } = getCardAndBranchByCardId(
-          workFlowStore.flowMainData,
-          workFlowStore.currentNodeId
-        )
-        EvenBus.$emit('showDrawer', card)
+        if (workFlowStore.currentNodeId) {
+          const { card } = getCardAndBranchByCardId(
+            workFlowStore.flowMainData,
+            workFlowStore.currentNodeId
+          )
+          EvenBus.$emit('showDrawer', card)
+        }
         appStore.setStatusInfo(defaultConfig.value.name)
         await setProcessInfo(processId)
       }

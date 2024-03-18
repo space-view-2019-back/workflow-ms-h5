@@ -142,12 +142,33 @@
               user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'
             "
           >
-            <el-button size="small" link @click.stop="delCard">
-              <svg-icon icon-class="delete" />
-            </el-button>
-            <el-button size="small" link @click.stop="linkNode">
-              <svg-icon icon-class="link2" />
-            </el-button>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="删除节点"
+              placement="bottom"
+              v-if="getDelAuth"
+            >
+              <el-button size="small" link @click.stop="delCard" v-debounce>
+                <svg-icon icon-class="delete" />
+              </el-button>
+            </el-tooltip>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="查看子流程"
+              placement="bottom"
+              v-if="Boolean(data.joinProcessId)"
+            >
+              <el-button
+                size="small"
+                link
+                @click.stop="getJoinProcess"
+                :loading="joinProcessLoading"
+              >
+                <svg-icon icon-class="link2" />
+              </el-button>
+            </el-tooltip>
           </div>
           <!-- 是否关联流程、节点和被关联 -->
           <div class="join-process-node">
@@ -220,8 +241,9 @@
 </template>
 <script setup lang="ts">
 import { getNodeListApi, joinNodeApi } from '@/api/node'
-import { getProcessTimeApi } from '@/api/process'
+import { getProcessById, getProcessTimeApi } from '@/api/process'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
@@ -236,9 +258,19 @@ import { AccessStatusEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
+const appStore = useAppStore()
+
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 const props = defineProps({
   data: { required: true, type: Object as PropType<Card> },
+})
+
+/**
+ * 获取删除节点权限
+ */
+const getDelAuth = computed(() => {
+  const { joinProcessId, joinNodeId, associated } = props.data
+  return Boolean(!joinProcessId && !joinNodeId && !associated)
 })
 
 /**
@@ -374,7 +406,33 @@ function delCard() {
   EvenBus.$emit('delCard', props.data)
 }
 
-const linkNode = () => {}
+/**
+ * 获取子流程
+ */
+const joinProcessLoading = ref(false)
+const getJoinProcess = async () => {
+  if (!props.data.joinProcessId) return
+  workFlowStore.setCurrentNodeId('')
+  joinProcessLoading.value = true
+  const processId = props.data.joinProcessId
+  Promise.all([getProcessById(processId), getNodeListApi(processId)])
+    .then((res) => {
+      const [process, nodeList] = res
+      if (process.success && nodeList.success) {
+        workFlowStore.setCurrentFlow('flowChildData')
+        workFlowStore.setDefaultConfig(process.info)
+        workFlowStore.setFlowMainData(nodeList.info)
+        appStore.setStatusInfo(workFlowStore.getFlowName)
+      }
+    })
+    .then(() => {
+      setProcessInfo(processId)
+    })
+    .finally(() => {
+      joinProcessLoading.value = false
+    })
+}
+
 /**
  * 添加分支或操作
  */
@@ -443,8 +501,8 @@ function cardToBranch() {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
     height: 24px;
+    padding: 0 8px;
     background-color: #fff;
     border-radius: 5px;
     box-shadow: 0 0 4px 0 rgb(0 0 0 / 30%);

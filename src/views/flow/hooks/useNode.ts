@@ -103,7 +103,7 @@ export function useNodeUtil() {
    */
   function getCardAndBranchByCardId(
     tree: any[],
-    cardId: string
+    cardId: string | null
   ): {
     card: Card | null
     branch: Branch | null
@@ -111,6 +111,7 @@ export function useNodeUtil() {
     let card = null
     let branch = null
     for (let i = 0; i < tree.length; i++) {
+      if (!cardId) break
       let nodeFlag = false
       const node = tree[i]
       if (node.id === cardId) {

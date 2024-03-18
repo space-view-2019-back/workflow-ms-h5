@@ -22,6 +22,7 @@
                   <div class="expand-bottom-btn"></div>
                   <div class="bottom-btn-hover">
                     <div
+                      v-debounce
                       @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
                     >
                       <svg-icon icon-class="setting" />
@@ -324,8 +325,6 @@ function blinkBorderColor(id: string) {
   if (!element) {
     return
   }
-  const originalBorderColor = element.style.borderColor // 保存原始背景颜色
-
   const color1 = '#05ff00' // 闪烁颜色1
   const color2 = 'blue' // 闪烁颜色2
   let currentColor = color1
@@ -338,7 +337,7 @@ function blinkBorderColor(id: string) {
   }, interval)
   setTimeout(() => {
     clearInterval(intervalId)
-    element!.style.borderColor = originalBorderColor
+    element!.style.borderColor = '#aaaaaa'
   }, 2000) // 总闪烁时间：2秒
 }
 

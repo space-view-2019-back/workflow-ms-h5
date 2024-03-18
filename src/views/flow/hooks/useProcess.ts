@@ -43,12 +43,13 @@ function computedAccessTime(flow: any, targetId: string | null) {
   if (!targetId) {
     // 根节点添加时
     startTime = workFlowStore.getConfig?.startTime
-    const findFirstAccessNode = flow.find(
-      (node: Card | Branch) => node.accessStatus === AccessStatusEnum.ACCESS
-    )
-    if (findFirstAccessNode) {
-      endTime = (findFirstAccessNode as Card | Branch).scheduledLastStartTime
-    }
+    endTime = startTime
+    // const findFirstAccessNode = flow.find(
+    //   (node: Card | Branch) => node.accessStatus === AccessStatusEnum.ACCESS
+    // )
+    // if (findFirstAccessNode) {
+    //   endTime = (findFirstAccessNode as Card | Branch).scheduledLastStartTime
+    // }
   } else {
     // 非根节点添加时
     const { getCardAndBranchByCardId } = useNodeUtil()
@@ -82,16 +83,17 @@ function computedAccessTime(flow: any, targetId: string | null) {
         // 没有找到说明前边节点都是未接入，使用流程开始时间
         startTime = workFlowStore.getConfig?.startTime
       }
-      const findPostFirstAccessNode = flow.slice(findIndex + 1).find((e) => {
-        return e.accessStatus === AccessStatusEnum.ACCESS
-      })
-      if (findPostFirstAccessNode) {
-        endTime = (findPostFirstAccessNode as Card | Branch)
-          .scheduledLastStartTime
-      } else {
-        // 没有找到说明后边没有节点或全部是未接入节点，结束时间跟开始时间一样
-        endTime = startTime
-      }
+      endTime = startTime
+      // const findPostFirstAccessNode = flow.slice(findIndex + 1).find((e) => {
+      //   return e.accessStatus === AccessStatusEnum.ACCESS
+      // })
+      // if (findPostFirstAccessNode) {
+      //   endTime = (findPostFirstAccessNode as Card | Branch)
+      //     .scheduledLastStartTime
+      // } else {
+      //   // 没有找到说明后边没有节点或全部是未接入节点，结束时间跟开始时间一样
+      //   endTime = startTime
+      // }
     }
   }
 
