@@ -1,46 +1,71 @@
 <template>
   <div class="user-add-edit-form">
-    <el-form ref="ruleFormRef" :model="from" :rules="rules">
-      <el-form-item label="手机号" class="def-el-form-item" prop="mobile">
+    <el-form
+      ref="ruleFormRef"
+      :model="from"
+      :rules="rules"
+      label-width="150"
+      label-position="left"
+    >
+      <el-form-item label="手机号：" class="def-el-form-item" prop="mobile">
         <el-input
           v-model="from.mobile"
-          placeholder="输入手机号"
+          placeholder="请输入手机号"
           size="large"
+          style="width: 100%"
           :disabled="props.type === 'edit'"
         />
       </el-form-item>
 
-      <el-form-item label="昵称" class="def-el-form-item" prop="nickname">
-        <el-input v-model="from.nickname" placeholder="输入昵称" size="large" />
+      <el-form-item label="部门/科室：" class="def-el-form-item" prop="deptId">
+        <el-cascader
+          placeholder="请选择部门/科室"
+          v-model="from.deptId"
+          :options="User.deptSelect"
+          :show-all-levels="false"
+          style="width: 100%"
+        />
       </el-form-item>
 
-      <el-form-item label="角色" class="def-el-form-item" prop="role">
+      <el-form-item label="专业组：" class="def-el-form-item" prop="techGroup">
         <el-select
-          v-model="from.role"
-          class="m-2"
-          placeholder="选择角色"
+          v-model="from.techGroup"
+          class="multiple m-2"
+          multiple
+          placeholder="选择专业组"
+          collapse-tags
           size="large"
+          style="width: 100%"
         >
           <el-option
-            v-for="item in workFlow.roleList"
-            :key="item.value"
+            v-for="item in workFlow.userGroupList"
+            :key="item.label"
             :label="item.label"
             :value="item.value"
           />
         </el-select>
       </el-form-item>
 
-      <el-form-item label="分组" class="def-el-form-item" prop="techGroup">
-        <el-select
-          v-model="from.techGroup"
-          class="m-2"
-          multiple
-          placeholder="选择分组"
+      <el-form-item label="姓名：" class="def-el-form-item" prop="nickname">
+        <el-input
+          style="width: 100%"
+          v-model="from.nickname"
+          placeholder="输入昵称"
           size="large"
+        />
+      </el-form-item>
+
+      <el-form-item label="角色：" class="def-el-form-item" prop="role">
+        <el-select
+          v-model="from.role"
+          class="m-2"
+          placeholder="选择角色"
+          size="large"
+          style="width: 100%"
         >
           <el-option
-            v-for="item in workFlow.userGroupList"
-            :key="item.label"
+            v-for="item in workFlow.roleList"
+            :key="item.value"
             :label="item.label"
             :value="item.value"
           />
@@ -52,6 +77,7 @@
 
 <script setup lang="ts">
 import { saveOrUpdate } from '@/api/user/index'
+import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
@@ -81,18 +107,19 @@ type PropsType = {
 const props = withDefaults(defineProps<PropsType>(), {
   type: 'add',
   visible: false,
-  user: {
+  user: () => ({
     role: '',
     techGroup: [],
     mobile: '',
     username: '',
     nickname: '',
     isQueryDetail: true,
-  },
+  }),
 })
 
 const ruleFormRef = ref<FormInstance>()
 const workFlow = useWorkFlowStore()
+const User = useUserStore()
 const Emits = defineEmits(['success'])
 
 const from = ref({
@@ -101,25 +128,26 @@ const from = ref({
   mobile: '',
   username: '',
   nickname: '',
+  deptId: [],
   isQueryDetail: true,
 })
 
 const rules = reactive<FormRules>({
   nickname: [
-    { required: true, message: '请输入用户昵称', trigger: 'blur' },
-    { min: 2, max: 10, message: '用户昵称输入有误', trigger: 'change' },
+    { required: true, message: ' ', trigger: 'blur' },
+    { min: 2, max: 10, message: ' ', trigger: 'change' },
   ],
+  deptId: [{ required: true, message: ' ', trigger: 'blur' }],
   mobile: [
-    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { required: true, message: ' ', trigger: 'blur' },
     {
-      pattern:
-        /^(0|86|17951)?(13[0-9]|15[012356789]|166|17[3678]|18[0-9]|14[57])[0-9]{8}$/,
-      message: '手机号输入有误',
-      trigger: 'change',
+      pattern: /^1[3456789]\d{9}$/,
+      message: ' ',
+      trigger: 'blur',
     },
   ],
-  role: [{ required: true, message: '请选择用户分组', trigger: 'blur' }],
-  techGroup: [{ required: true, message: '请选择用户角色', trigger: 'blur' }],
+  role: [{ required: true, message: ' ', trigger: 'blur' }],
+  techGroup: [{ required: true, message: ' ', trigger: 'blur' }],
 })
 
 const addEditUser = () => {
@@ -128,9 +156,15 @@ const addEditUser = () => {
   }
   ruleFormRef.value.validate(async (valid, fields) => {
     if (valid) {
-      from.value.username = from.value.mobile
-      from.value.techGroup = ',' + from.value.techGroup.join(',')
-      const res = await saveOrUpdate(from.value)
+      const query: any = {
+        ...from.value,
+      }
+      if (query.deptId && Array.isArray(query.deptId)) {
+        query.deptId = query.deptId[query.deptId.length - 1]
+      }
+      query.techGroup = query.techGroup.join(',')
+
+      const res = await saveOrUpdate(query)
       if (res.success) {
         ElMessage({
           message: `${props.type === 'add' ? '添加' : '修改'}成功!`,
@@ -194,7 +228,7 @@ defineExpose({
 
     ::v-deep(.el-form-item__content) {
       flex: none;
-      width: 60%;
+      width: 280px;
     }
 
     ::v-deep(.el-select) {

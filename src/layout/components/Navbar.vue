@@ -96,18 +96,12 @@ watch(
       <div class="userinfo">
         <div class="userinfo-name">{{ userStore.nickname }}</div>
         <div class="userinfo-techGroup">
-          {{ getTechGroup(userStore.techGroup) }}
+          {{ userStore.deptInfo }} - {{ getTechGroup(userStore.techGroup) }}
         </div>
       </div>
       <el-dropdown trigger="click">
         <div class="flex items-center justify-center pr-[20px]">
-          <!-- <img :src="src" class="w-[40px] h-[40px] rounded-lg" /> -->
-          <el-button
-            class="user-icon"
-            color="#ededed"
-            :icon="UserFilled"
-            circle
-          />
+          <img :src="userStore.avatar" class="h-[40px] w-[40px] rounded-lg" />
         </div>
 
         <template #dropdown>

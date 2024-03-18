@@ -52,7 +52,14 @@
         </el-button>
       </el-form-item>
 
-      <el-form-item prop="username" v-if="false">
+      <div class="app-login">
+        <div class="dd" @click="toDDLogin">
+          <img src="@/assets/icons/dd.png" alt="钉钉登录" title="钉钉登录" />
+          钉钉登录
+        </div>
+      </div>
+
+      <!-- <el-form-item prop="username" v-if="false">
         <span class="svg-container">
           <svg-icon icon-class="user" />
         </span>
@@ -96,7 +103,7 @@
             />
           </span>
         </el-form-item>
-      </el-tooltip>
+      </el-tooltip> -->
 
       <el-button
         class="login-btn"
@@ -112,14 +119,15 @@
 <script setup lang="ts">
 // API依赖
 import { sendSmsCodeApi } from '@/api/auth'
-// 组件依赖
-import SvgIcon from '@/components/SvgIcon/index.vue'
+import { getDingLoginUrl } from '@/api/user/index'
 import router from '@/router'
 // 状态管理依赖
 import { useUserStore } from '@/store/modules/user'
+// 组件依赖
+import { setToken } from '@/utils/auth'
 import { Iphone, Lock } from '@element-plus/icons-vue'
 import { ElForm, ElInput, ElMessage } from 'element-plus'
-import { nextTick, reactive, ref, toRefs, watch } from 'vue'
+import { nextTick, onMounted, reactive, ref, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const logo = ref<string>(
@@ -191,7 +199,7 @@ function showPwd() {
 const count = ref(60)
 const isCodeSent = ref(false)
 const smsCodeLoading = ref(false)
-let timer: number | undefined
+let timer: number | undefined | NodeJS.Timeout
 const getVerificationCode = async () => {
   const { mobile } = state.loginData
   if (mobile.length !== 11) {
@@ -266,6 +274,30 @@ function getOtherQuery(query: any) {
     }
     return acc
   }, {})
+}
+
+/**
+ * 钉钉登录
+ */
+onMounted(() => {
+  const { query } = route
+  if (query.auth) {
+    const auth = query.auth as string
+    const authData = decodeURIComponent(auth)
+    userStore.token = authData
+    setToken(authData)
+    router.push({ path: state.redirect || '/', query: state.otherQuery })
+    state.loading = false
+  } else {
+    localStorage.removeItem('accessToken')
+  }
+})
+const toDDLogin = async () => {
+  const res = await getDingLoginUrl()
+  if (res.success) {
+    const { href } = location
+    window.location.href = res.info + encodeURIComponent(href + '&auth=')
+  }
 }
 </script>
 
@@ -399,6 +431,23 @@ $light-gray: #eee;
     font-weight: 600;
     color: #07275c;
     background-color: #ecf5ff !important;
+  }
+}
+
+.app-login {
+  div {
+    display: flex;
+    align-items: center;
+    font-size: 2vh;
+    font-weight: normal;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  img {
+    display: block;
+    width: 1.2vw;
+    margin-right: 5px;
   }
 }
 </style>

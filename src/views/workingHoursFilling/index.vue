@@ -1,0 +1,799 @@
+<template>
+  <div class="CalendarView-main">
+    <div class="content" v-if="workingHoursStore.isShowWorkingHours">
+      <div class="user-select">
+        <el-form-item class="def-el-form-item">
+          <CascaderWithFloatingLabel
+            v-model="queryParams.user"
+            label="请选择"
+            :options="deptList"
+            :show-all-levels="false"
+            @change="setUser"
+          />
+        </el-form-item>
+
+        <div class="working-hours">月总工时: {{ workTimeTotal }}</div>
+        <div class="working-hours">日均工时: {{ workTimeAvg }}</div>
+
+        <div class="set-date">
+          <UseSelect
+            :options="yearOptions"
+            :value="currentYear"
+            @change-value="changeYearValue"
+          />
+          <UseSelect
+            :options="monthOptions"
+            :value="currentMonth"
+            @change-value="changeMonthValue"
+          />
+          <el-button
+            type="danger"
+            color="#ffffff"
+            class="ml-2"
+            @click="backCurrentDay"
+          >
+            返回今日
+          </el-button>
+        </div>
+      </div>
+      <el-calendar v-model="calendarValue" id="calendar">
+        <template #date-cell="{ data }">
+          <div
+            class="calendar-content"
+            :class="{ weekend: isWeekend(data.day) }"
+          >
+            <div class="content" @click.stop="clickDay(data)">
+              <div class="calendar-day">
+                <div class="day">
+                  {{ data.day.split('-').slice(2).join('-') }}
+                </div>
+
+                <!-- 工作日 -->
+                <div class="tag current" v-if="data.day == currentTime">今</div>
+
+                <div v-else>
+                  <!-- 工作日 -->
+                  <!-- <div class="tag" v-if="getDayCode(data.day) == 0">日</div> -->
+
+                  <!-- 节假日 -->
+                  <div class="tag" v-if="getDayCode(data.day) == 1">休</div>
+
+                  <!-- 调休日（上班 -->
+                  <div
+                    class="tag work-overtime"
+                    v-if="getDayCode(data.day) == 3"
+                  >
+                    班
+                  </div>
+                </div>
+              </div>
+              <div class="calendar-events" v-if="getEvens(data.day).length < 3">
+                <div
+                  class="event primary"
+                  v-for="(item, index) in getEvens(data.day)"
+                  :key="index"
+                >
+                  <span v-if="data.type != 'next-month'">{{ item.name }}</span>
+                  <span class="hours" v-if="data.type != 'next-month'">
+                    {{ item.workTime }}</span
+                  >
+                </div>
+              </div>
+
+              <div class="calendar-events" v-else>
+                <el-popover
+                  popper-class="popper-calendar-events"
+                  placement="right-end"
+                  :width="200"
+                  trigger="hover"
+                  :teleported="false"
+                >
+                  <div
+                    class="event primary"
+                    v-for="(item, index) in getEvens(data.day)"
+                    :key="index"
+                  >
+                    <span v-if="data.type != 'next-month'">{{
+                      item.name
+                    }}</span>
+                    <span class="hours" v-if="data.type != 'next-month'">
+                      {{ item.workTime }}h</span
+                    >
+                  </div>
+                  <template #reference>
+                    <div class="event-list">
+                      <div
+                        class="event primary"
+                        v-for="(item, index) in getEvens(data.day)"
+                        :key="index"
+                      >
+                        <span v-if="data.type != 'next-month'"
+                          >{{ item.name }}
+                        </span>
+                        <span class="hours" v-if="data.type != 'next-month'"
+                          >{{ item.workTime }}h</span
+                        >
+                      </div>
+                    </div>
+                  </template>
+                </el-popover>
+              </div>
+
+              <div class="calendar-day-footer" v-if="dayDetailMap[data.day]">
+                <span
+                  :class="[
+                    getInputType(data.day),
+                    { 'input-type': getInputType(data.day) },
+                  ]"
+                ></span>
+                <span v-if="data.type != 'next-month'"
+                  >共 {{ dayDetailMap[data.day].workTimeTotal }}h</span
+                >
+              </div>
+            </div>
+          </div>
+        </template>
+      </el-calendar>
+
+      <div class="set-working-hours">
+        <SetWorkingHours
+          :user-target-time="userTargetTime"
+          :user-id="queryParams.user"
+          @change="getWorkTimeRecordTotal"
+        />
+      </div>
+    </div>
+
+    <!-- 分类配置 -->
+    <div class="setting" v-else-if="workingHoursStore.isShowClassifySetting">
+      <Classification />
+    </div>
+
+    <!-- 导出 -->
+    <div v-else class="setting">
+      <Export />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  deptSelectList,
+  workTimeRecordTotal,
+} from '@/api/workingHoursFilling/index'
+import { DeptSelectListRES } from '@/api/workingHoursFilling/types'
+import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
+import { useWorkingHours } from '@/store/modules/workingHours'
+import DateUtils from '@/utils/dateUtil'
+import EvenBus from '@/utils/eventbus'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import Classification from './components/Classification.vue'
+import Export from './components/Export.vue'
+import SetWorkingHours from './components/SetWorkingHours.vue'
+import UseSelect from './components/UseSelect.vue'
+import { WorkInputType, week } from './enum/index'
+
+const workingHoursStore = useWorkingHours()
+workingHoursStore.setIsShowWorkingHours(true)
+const queryParams = ref<{ user: string[] }>({
+  user: [],
+})
+
+const calendarValue = ref(new Date())
+// 当前时间
+const currentTime = ref()
+// 用户点击日期
+const userTargetTime = ref<string>()
+
+const setWeek = () => {
+  const weekList = document.querySelectorAll('.el-calendar-table th')
+  console.log(weekList, 'weekList')
+
+  if (!weekList.length) {
+    return setTimeout(() => {
+      // setWeek()
+    }, 10)
+  }
+
+  weekList.forEach((item, index) => {
+    item.innerHTML = week[index]
+  })
+}
+
+onMounted(() => {
+  setWeek()
+  setDayHeight()
+  window.addEventListener('resize', () => {
+    setDayHeight()
+  })
+  document.getElementById('calendar')?.addEventListener('click', () => {
+    setDayHeight()
+  })
+
+  getWorkTimeRecordTotal()
+  getDeptSelectList()
+})
+
+watch([() => workingHoursStore.isShowWorkingHours], () => {
+  if (workingHoursStore.isShowWorkingHours) {
+    setWeek()
+    setDayHeight()
+  }
+})
+
+onBeforeUnmount(() => {
+  workingHoursStore.setIsShowExport(false)
+  workingHoursStore.setClassifySetting(false)
+  workingHoursStore.setIsShowWorkingHours(false)
+})
+
+const isWeekend = (day: string): boolean => {
+  if (!dayDetailMap.value[day]) {
+    return false
+  }
+  return dayDetailMap.value[day].dayCode == 2
+}
+
+const deptList = ref<DeptSelectListRES[]>([])
+const getDeptSelectList = async () => {
+  const res = await deptSelectList()
+  console.log(res, 'res ---')
+  deptList.value = res.info
+}
+
+/**
+ * 填写状态
+ */
+const getInputType = (day: string): string => {
+  if (!dayDetailMap.value[day]) {
+    return ''
+  }
+  return WorkInputType[dayDetailMap.value[day].inputType]
+}
+
+const getEvens = (
+  day: string,
+  showType: 'list' | 'popper' = 'popper'
+): any[] => {
+  if (!dayDetailMap.value[day]) {
+    return []
+  }
+  if (dayDetailMap.value[day].detailList.length > 3 && showType == 'list') {
+    return dayDetailMap.value[day].detailList.slice(0, 3)
+  }
+  return dayDetailMap.value[day].detailList
+}
+
+const getDayCode = (day: string): number => {
+  if (!dayDetailMap.value[day]) {
+    return -1
+  }
+  return dayDetailMap.value[day].dayCode
+}
+
+const setDayHeight = () => {
+  const mainHeight =
+    document.querySelector('.CalendarView-main .content')?.clientHeight || 0
+
+  if (!mainHeight) {
+    setTimeout(() => {
+      setDayHeight()
+    }, 10)
+  }
+
+  const length = document.querySelectorAll(
+    '.el-calendar-table .el-calendar-table__row'
+  ).length
+
+  const boxHeight = (mainHeight - 54 - 90) / length
+  document
+    .querySelectorAll('.el-calendar__body .el-calendar-day')
+    .forEach((item: any) => {
+      item.style.height = `${boxHeight}px`
+    })
+}
+
+/**
+ * 设置分类树
+ */
+const visible = ref(false)
+EvenBus.$on('showSetClassification', () => {
+  visible.value = true
+})
+EvenBus.$on('backWorkingHours', () => {
+  visible.value = false
+})
+
+/**
+ * 获取年选择项
+ */
+const yearOptions = ref<{ label: number; value: number }[]>([])
+const currentYear = ref(0)
+function getYearPicker() {
+  const year = new Date().getFullYear() // 获取当前年份
+  currentYear.value = year
+  for (let i = year - 30; i <= year + 30; i++) {
+    yearOptions.value.push({ label: i, value: i })
+  }
+}
+getYearPicker()
+const changeYearValue = (year: number) => {
+  currentYear.value = year
+}
+
+/**
+ * 获取月份选项
+ */
+const monthOptions = ref<{ label: string; value: number }[]>([])
+const currentMonth = ref(0)
+const getMonth = () => {
+  const month = new Date().getMonth() + 1 // 获取当前年份
+  currentMonth.value = month
+  for (let i = 1; i <= 12; i++) {
+    monthOptions.value.push({ label: i + '月', value: i })
+  }
+}
+getMonth()
+const changeMonthValue = (month: number) => {
+  currentMonth.value = month
+}
+
+/**
+ * 返回今日
+ */
+const backCurrentDay = () => {
+  const year = new Date().getFullYear() // 获取当前年份
+  currentYear.value = year
+  const month = new Date().getMonth() + 1 // 获取当前年份
+  currentMonth.value = month
+  calendarValue.value = new Date()
+  userTargetTime.value = DateUtils.formatByDefault(new Date()).split(' ')[0]
+  nextTick(() => {
+    setDayHeight()
+  })
+}
+
+/**
+ * 获取填报统计(月)
+ */
+const dayDetailMap = ref<any>({})
+const workTimeAvg = ref<number>(0)
+const workTimeTotal = ref<number>(0)
+const getWorkTimeRecordTotal = async () => {
+  const date = new Date()
+  const time = DateUtils.formatByDefault(date).split(' ')[0]
+  currentTime.value = time
+  const month =
+    String(currentMonth.value).length > 1
+      ? currentMonth.value
+      : `0${currentMonth.value}`
+  const query = {
+    date: `${currentYear.value}-${month}-01`,
+  }
+  if (queryParams.value.user?.length) {
+    query['userId'] = queryParams.value.user[queryParams.value.user.length - 1]
+  }
+  calendarValue.value = new Date(query.date)
+  const res = await workTimeRecordTotal(query)
+  res.info.dayDetailList.forEach((item: any) => {
+    dayDetailMap.value[item.workDate] = item
+  })
+  workTimeTotal.value = res.info.workTimeTotal || 0
+  workTimeAvg.value = res.info.workTimeAvg || 0
+  if (String(workTimeAvg.value).indexOf('.') > -1) {
+    workTimeAvg.value = Number(String(workTimeAvg.value.toFixed(3)))
+  }
+  nextTick(() => {
+    setDayHeight()
+  })
+}
+
+watch([() => currentMonth.value, () => currentYear.value], () => {
+  getWorkTimeRecordTotal()
+})
+
+const clickDay = (data: any) => {
+  const [year, month] = data.day.split('-')
+  userTargetTime.value = data.day
+  currentYear.value = year
+  currentMonth.value = Number(month)
+  if (String(month)[0] == '0') {
+    currentMonth.value = Number(String(month)[1])
+  }
+}
+
+const setUser = (ids: string[]) => {
+  console.log(ids, 'ids')
+  if (!ids) {
+    getWorkTimeRecordTotal()
+    return
+  }
+  if (ids.length != 3) {
+    setTimeout(() => {
+      queryParams.value.user = []
+    }, 10)
+    return
+  }
+  getWorkTimeRecordTotal()
+}
+</script>
+<style scoped lang="scss">
+.CalendarView-main {
+  position: relative;
+  height: 100%;
+
+  .user-select {
+    position: absolute;
+    top: 22px;
+    left: 16px;
+    display: flex;
+    width: calc(100% - 440px);
+
+    .working-hours {
+      width: 114px;
+      height: 28px;
+      margin-left: 12px;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 28px;
+      color: #18181b;
+      text-align: center;
+      background-color: #f4f4f5;
+      border-radius: 4px;
+    }
+
+    .set-date {
+      display: flex;
+      flex: 1;
+      justify-content: flex-end;
+
+      .el-button {
+        height: 28px;
+        font-size: 12px;
+        border: 1px solid #0c419a;
+      }
+    }
+  }
+
+  .content {
+    display: flex;
+    align-content: center;
+    height: 100%;
+  }
+
+  .tiny-calendar-view {
+    flex: 1;
+  }
+
+  .set-working-hours {
+    min-width: 400px;
+    height: 100%;
+  }
+
+  :deep(.el-dialog__body) {
+    padding-bottom: 10px;
+  }
+
+  .dialog-footer {
+    :deep(.el-button:hover) {
+      color: #07275c;
+      background-color: #f0f0f0;
+      border-color: transparent;
+    }
+  }
+}
+
+:deep(.tiny-calendar-view) {
+  .tiny-calendar-view__header {
+    flex-direction: row-reverse;
+    justify-content: right;
+    width: 100%;
+    padding: 20px 0 16px;
+    margin-bottom: 0;
+
+    .tiny-radio-group,
+    .tiny-calendar-view__tool {
+      display: none !important;
+    }
+
+    button {
+      margin-left: 10px;
+    }
+  }
+
+  // 隐藏箭头
+  .tiny-calendar-view-month__header {
+    .header-left,
+    .header-right {
+      display: none;
+    }
+  }
+
+  .header-main {
+    li {
+      flex: 1;
+      height: auto !important;
+      padding-left: 10px;
+      border-left: 1px solid #e8e8e8;
+
+      span {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+        color: #969696;
+      }
+    }
+  }
+
+  .main-container {
+    .date {
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+      color: #969696;
+    }
+  }
+}
+
+:deep(.el-calendar) {
+  .el-calendar__header {
+    height: 66px;
+    border-bottom: 0;
+
+    .el-calendar__title,
+    .el-calendar__button-group {
+      display: none;
+    }
+  }
+
+  .el-calendar-day {
+    padding: 0 !important;
+
+    .day {
+      font-size: 14px;
+      color: #969696;
+    }
+  }
+
+  .el-calendar-table__row {
+    .prev,
+    .next {
+      position: relative;
+
+      &::before {
+        position: absolute;
+        top: 0;
+        left: 1px;
+        width: calc(100% - 2px);
+        height: 100%;
+        content: ' ';
+        background-color: #fafafa;
+      }
+
+      .day {
+        color: #e0e0e0;
+      }
+    }
+
+    .is-today {
+      background-color: #eff6ff !important;
+    }
+
+    .is-selected {
+      background: none !important;
+
+      .calendar-content {
+        background: none !important;
+      }
+    }
+  }
+
+  .calendar-content {
+    height: 100%;
+    padding: 8px;
+    padding-bottom: 0 !important;
+
+    .content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    &:hover {
+      background-color: #eff6ff !important;
+    }
+
+    .calendar-day {
+      position: relative;
+      margin-bottom: 11px;
+
+      .day {
+        font-size: 14px;
+      }
+
+      .tag {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 24px;
+        height: 24px;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 24px;
+        color: #fff;
+        text-align: center;
+        background: #0c419a;
+        border: 0;
+        border-radius: 30px;
+        border-radius: 50%;
+      }
+
+      .work-overtime {
+        background-color: #b33f2e;
+      }
+
+      .current {
+        background-color: #006755;
+      }
+    }
+
+    .calendar-events {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      align-items: center;
+      height: 100%;
+      overflow-y: auto;
+
+      .event {
+        position: relative;
+        width: 100%;
+        height: 18px;
+        padding: 4px 6px;
+        padding-right: 28px;
+        margin-bottom: 2px;
+        overflow: hidden; // 溢出隐藏
+        font-size: 10px;
+        line-height: 12px;
+        text-overflow: ellipsis; // 省略号
+        white-space: nowrap; // 强制文本不换行
+        border-radius: 4px;
+
+        .hours {
+          position: absolute;
+          top: 50%;
+          right: 6px;
+          transform: translateY(-50%);
+        }
+      }
+
+      .el-tooltip__trigger {
+        width: 100% !important;
+      }
+
+      .primary {
+        color: #0c419a;
+        background-color: #e7ecf5;
+
+        .hours {
+          color: #0c419a;
+        }
+      }
+
+      .info {
+        color: #585757;
+        background-color: #eee;
+
+        .hours {
+          color: #585757;
+        }
+      }
+
+      .warn {
+        color: #f0b323;
+        background-color: #fdf7e9;
+
+        .hours {
+          color: #f0b323;
+        }
+      }
+    }
+
+    .popper-calendar-events {
+      .calendar-events {
+        overflow-y: hidden;
+      }
+
+      .event {
+        width: 100%;
+        margin-bottom: 2px;
+      }
+    }
+
+    .calendar-day-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5px;
+      margin-top: 5px;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 700;
+      color: #0c419a;
+
+      .input-type {
+        width: 8px;
+        height: 8px;
+        background-color: #585757;
+        border-radius: 50%;
+      }
+
+      .NORMAL {
+        background-color: #047857;
+      }
+
+      .CANDIDATE {
+        background-color: #0c419a;
+      }
+
+      .MISSING {
+        background-color: #b33f2e;
+      }
+    }
+  }
+
+  .weekend {
+    background-color: #fafafa;
+  }
+
+  .el-calendar-table {
+    th {
+      padding-left: 10px;
+      font-size: 14px;
+      color: #898989;
+      text-align: left;
+      border: 1px solid #e8e8e8;
+
+      &:nth-child(1),
+      &:nth-child(7) {
+        background-color: #fafafa;
+      }
+    }
+  }
+
+  .el-calendar__body {
+    padding-top: 0;
+  }
+}
+
+.setting {
+  height: 100%;
+  padding: 24px 16px 16px;
+}
+
+::v-deep(.def-el-form-item) {
+  position: relative;
+
+  .el-form-item__label {
+    position: absolute;
+    top: -2px;
+    left: 20px;
+    z-index: 1;
+    height: 5px;
+    padding: 0 10px;
+    font-size: 10px;
+    line-height: 5px;
+    background-color: #fff;
+  }
+
+  .el-input__wrapper {
+    width: 140px;
+    height: 28px;
+  }
+}
+</style>

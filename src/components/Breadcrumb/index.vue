@@ -11,8 +11,9 @@
             item.redirect === 'noredirect' || index === breadcrumbs.length - 1
           "
           class="breadcrumb-text text-[#ffffff]"
-          >{{ item.meta.title }}</span
         >
+          {{ getLabel(item) }}
+        </span>
         <!-- 非最后一个 -->
         <a
           v-else
@@ -28,11 +29,14 @@
 
 <script setup lang="ts">
 import router from '@/router'
+import { useWorkingHours } from '@/store/modules/workingHours'
 import { compile } from 'path-to-regexp'
 import { onBeforeMount, ref, watch } from 'vue'
 import { RouteLocationMatched, useRoute } from 'vue-router'
 
 const currentRoute = useRoute()
+const workingHoursStore = useWorkingHours()
+
 const pathCompile = (path: string) => {
   const { params } = currentRoute
   const toPath = compile(path)
@@ -56,6 +60,16 @@ function getBreadcrumb() {
       return item.meta && item.meta.title && item.meta.breadcrumb !== false
     })
   }, 100)
+}
+
+const getLabel = (item: RouteLocationMatched) => {
+  if (workingHoursStore.isShowClassifySetting) {
+    return '分类设置'
+  }
+  if (workingHoursStore.isShowExport || workingHoursStore.isShowWorkingHours) {
+    return '工时填报'
+  }
+  return item.meta.title
 }
 
 function isDashboard(route: RouteLocationMatched) {

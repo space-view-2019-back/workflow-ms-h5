@@ -2,6 +2,7 @@ import { loginByMobileApi, logoutApi } from '@/api/auth'
 import { LoginByMobileData } from '@/api/auth/types'
 import { getUserInfos } from '@/api/user'
 import { UserInfo } from '@/api/user/types'
+import { DeptListRES } from '@/api/workingHoursFilling/types'
 import { resetRouter } from '@/router'
 import { store } from '@/store'
 import { getToken, removeToken, setToken } from '@/utils/auth'
@@ -21,7 +22,11 @@ export const useUserStore = defineStore('user', () => {
   const status = ref<number>()
   const techGroup = ref<string>('')
   const username = ref<string>('')
+  const deptInfo = ref<string>('')
   const isSYS_MANAGE = ref<boolean>(false)
+  const avatar = ref<string>('')
+  const deptList = ref<DeptListRES[]>([])
+  const deptSelect = ref<DeptListRES[]>([])
 
   // actions
   // 登录
@@ -59,6 +64,8 @@ export const useUserStore = defineStore('user', () => {
           status.value = info.status
           techGroup.value = info.techGroup
           username.value = info.username
+          avatar.value = info.avatar
+          deptInfo.value = info.deptInfo
           setRole(role.value)
           resolve(info)
         })
@@ -100,8 +107,52 @@ export const useUserStore = defineStore('user', () => {
     status.value = 0
     techGroup.value = ''
     username.value = ''
+    deptInfo.value = ''
+    avatar.value = ''
     isSYS_MANAGE.value = false
   }
+
+  // 部门列表
+  function setDeptList(params: DeptListRES[]) {
+    deptList.value = []
+    const deep = (list, data) => {
+      list.forEach((item) => {
+        const _data: any = {
+          label: item.deptName,
+          value: item.id,
+          children: null,
+        }
+        if (item.children && item.children.length) {
+          _data.children = []
+          deep(item.children, _data.children)
+        }
+        data.push(_data)
+      })
+    }
+    deep(params, deptList.value)
+  }
+
+  // 部门可选择列表
+  function setDeptSelect(params: DeptListRES[]) {
+    deptSelect.value = []
+    const deep = (list, data) => {
+      list.forEach((item) => {
+        const _data: any = {
+          label: item.deptName,
+          value: item.id,
+          children: null,
+        }
+        if (item.children && item.children.length) {
+          _data.children = []
+          deep(item.children, _data.children)
+        }
+        data.push(_data)
+      })
+    }
+    deep(params, deptSelect.value)
+  }
+
+  //
 
   return {
     token,
@@ -114,8 +165,14 @@ export const useUserStore = defineStore('user', () => {
     techGroup,
     username,
     isSYS_MANAGE,
+    deptInfo,
+    avatar,
+    deptList,
+    deptSelect,
+    setDeptList,
     loginByMobile,
     getInfos,
+    setDeptSelect,
     logout,
     resetToken,
   }

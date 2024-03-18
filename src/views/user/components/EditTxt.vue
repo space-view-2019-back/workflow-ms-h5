@@ -14,7 +14,14 @@
 <script lang="ts" setup>
 import { defineEmits, defineProps, onMounted, ref, watch } from 'vue'
 
-const props = defineProps(['value', 'row'])
+const props = defineProps({
+  value: {
+    type: String,
+  },
+  row: {
+    type: String,
+  },
+})
 const Emit = defineEmits(['onChange'])
 const isEdit = ref<boolean>(false)
 const text = ref<string>()
@@ -31,10 +38,13 @@ const change = () => {
   Emit('onChange', text.value, props.value, props.row)
 }
 
-const ipt = ref('ipt')
+const ipt = ref<any>(null)
 const showInput = () => {
   isEdit.value = true
   setTimeout(() => {
+    if (!ipt.value) {
+      return
+    }
     ipt.value.input.focus()
   }, 0)
 }
