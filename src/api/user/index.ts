@@ -49,3 +49,17 @@ export function changeUserStatus(
 export function userLogout(data: any): Promise<BasicModel<UserInfo>> {
   return http.postForm('/user/userLogout', data)
 }
+
+/**
+ * 钉钉登录
+ */
+export function getDingLoginUrl(): Promise<BasicModel<any>> {
+  return http.get('/user/getDingLoginUrl')
+}
+
+/**
+ * token登录
+ */
+export function loginByToken(data: any): Promise<BasicModel<any>> {
+  return http.postForm('/user/loginByToken', data)
+}

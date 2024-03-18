@@ -14,5 +14,6 @@ import Table from './components/Table.vue'
 .user-manage {
   height: 100%;
   padding: 4px;
+  padding-bottom: 0;
 }
 </style>

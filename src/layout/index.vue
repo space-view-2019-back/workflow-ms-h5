@@ -3,6 +3,7 @@ import Breadcrumb from '@/components/Breadcrumb/index.vue'
 import RightPanel from '@/components/RightPanel/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { useSettingsStore } from '@/store/modules/settings'
+import { useWorkingHours } from '@/store/modules/workingHours'
 import { useWindowSize } from '@vueuse/core'
 import { computed, watchEffect } from 'vue'
 
@@ -22,6 +23,7 @@ const WIDTH = 992
 
 const appStore = useAppStore()
 const settingsStore = useSettingsStore()
+const workingHoursStore = useWorkingHours()
 
 const fixedHeader = computed(() => settingsStore.fixedHeader)
 const showTagsView = computed(() => settingsStore.tagsView)
@@ -55,6 +57,18 @@ function handleOutsideClick() {
 }
 
 const statusInfo = computed(() => appStore.statusInfo)
+
+const backWorkingHours = () => {
+  workingHoursStore.setIsShowWorkingHours(true)
+  workingHoursStore.setIsShowExport(false)
+  workingHoursStore.setClassifySetting(false)
+}
+
+const showExport = () => {
+  workingHoursStore.setIsShowWorkingHours(false)
+  workingHoursStore.setClassifySetting(false)
+  workingHoursStore.setIsShowExport(true)
+}
 </script>
 
 <template>
@@ -75,7 +89,37 @@ const statusInfo = computed(() => appStore.statusInfo)
         <!-- 状态栏 -->
         <StatusBar v-if="statusInfo" :status-info="statusInfo" />
         <!-- 面包屑导航栏 -->
-        <breadcrumb v-else />
+        <div class="breadcrumb-bar" v-else>
+          <breadcrumb class="breadcrumb" />
+          <div class="btns">
+            <el-button
+              v-if="
+                workingHoursStore.isShowWorkingHours &&
+                !workingHoursStore.isShowExport
+              "
+              type="primary"
+              class="preview"
+              color="#0c419a"
+              @click="showExport"
+            >
+              <img src="@/assets/icons/preview.svg" alt="" />
+              预览
+            </el-button>
+
+            <el-button
+              v-else-if="
+                workingHoursStore.isShowExport ||
+                workingHoursStore.isShowClassifySetting
+              "
+              type="primary"
+              class="export"
+              color="#0c419a"
+              @click="backWorkingHours"
+            >
+              返回工时填报
+            </el-button>
+          </div>
+        </div>
       </div>
 
       <!--主页面-->
@@ -126,5 +170,38 @@ const statusInfo = computed(() => appStore.statusInfo)
 
 .mobile .fixed-header {
   width: 100%;
+}
+
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background-color: #0c419a;
+
+  .breadcrumb {
+    flex: 1;
+  }
+
+  .btns {
+    padding-right: 20px;
+    text-align: right;
+
+    img {
+      width: 10px;
+      margin-right: 10px;
+    }
+  }
+
+  .export,
+  .preview {
+    font-weight: 500;
+    border-color: #fff;
+  }
+
+  .preview {
+    img {
+      width: 17px;
+    }
+  }
 }
 </style>
