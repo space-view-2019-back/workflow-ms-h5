@@ -1,8 +1,8 @@
 <template>
   <div>
     <vxe-table
-      border
       align="center"
+      border="inner"
       show-overflow
       :column-config="{ resizable: true }"
       max-height="400"
@@ -10,7 +10,7 @@
       :edit-config="{ trigger: 'dblclick', mode: 'cell' }"
       :row-config="{ isHover: true }"
     >
-      <vxe-column type="seq" width="60"></vxe-column>
+      <vxe-column type="seq" width="60" title="序号"></vxe-column>
       <vxe-column field="name" title="名称" width="250"> </vxe-column>
       <vxe-column field="name" title="配置详情">
         <template #default="{ row }">
@@ -38,9 +38,12 @@
 
       <vxe-column title="操作" width="180">
         <template #default="{ row }">
-          <div>
-            <el-button @click="showAddEnum(row)">添加</el-button>
-            <el-button v-if="!showClear" @click="setShowClear(true)"
+          <div class="operate">
+            <el-button type="primary" @click="showAddEnum(row)">添加</el-button>
+            <el-button
+              type="danger"
+              v-if="!showClear"
+              @click="setShowClear(true)"
               >删除</el-button
             >
             <el-button v-else @click="setShowClear(false)" type="primary"
@@ -159,6 +162,11 @@ watch([() => addDialogVisible.value], () => {
   max-height: 200px;
   padding: 10px 0;
   overflow-y: auto;
+
+  .el-tag {
+    --el-tag-bg-color: '#fff';
+    --el-tag-border-color: '#0c419a';
+  }
 }
 
 ::v-deep(.vxe-cell) {
@@ -168,6 +176,40 @@ watch([() => addDialogVisible.value], () => {
 ::v-deep(.clear) {
   color: #f56c6c;
   cursor: pointer;
+}
+
+:deep(.operate) {
+  button {
+    width: 50px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .el-button--primary {
+    color: #0c419a !important;
+    background-color: #fff !important;
+    border: 1px solid #0c419a !important;
+  }
+
+  .el-button--danger {
+    color: #a60202 !important;
+    background-color: #fff !important;
+    border: 1px solid #a60202 !important;
+  }
+}
+
+:deep(.vxe-body--column) {
+  font-size: 12px;
+}
+
+:deep(.vxe-header--column) {
+  background: none !important;
+  background-color: #fff !important;
+}
+
+:deep(.vxe-cell--title) {
+  font-size: 12px;
+  color: #646466;
 }
 
 ::v-deep(.vxe-table--body-wrapper) {

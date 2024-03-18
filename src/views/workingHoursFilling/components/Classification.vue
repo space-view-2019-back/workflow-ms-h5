@@ -15,7 +15,7 @@
 
       <div class="right">
         <el-button
-          type="primary"
+          v-if="checkoutFilling"
           class="add"
           color="#fff"
           @click="setShowConfigList(true)"
@@ -24,7 +24,7 @@
         </el-button>
 
         <el-button
-          type="primary"
+          v-if="checkoutFilling"
           class="add"
           @click="setShowConfigList(false)"
           color="#fff"
@@ -34,7 +34,6 @@
 
         <el-button
           v-if="user.isSYS_MANAGE && !checkoutFilling"
-          type="primary"
           class="add"
           color="#fff"
           @click="addEvent"
@@ -69,7 +68,11 @@
       :edit-config="{ trigger: 'click', mode: 'row' }"
       :scroll-y="{ enabled: true }"
     >
-      <vxe-column type="checkbox" width="60"></vxe-column>
+      <vxe-column
+        type="checkbox"
+        width="60"
+        v-if="checkoutFilling"
+      ></vxe-column>
       <vxe-column field="path" title="序号" tree-node align="left"></vxe-column>
       <vxe-column field="name" title="分类名称" :edit-render="{}">
         <template #edit="{ row }">
@@ -77,7 +80,7 @@
             v-if="hideRemove(row)"
             v-model="row.name"
             autofocus
-            @keyup.enter="cloneEdit(row)"
+            @keyup.enter="cloneEdit"
             @blur="saveAddData(row)"
           />
           <div v-else>{{ row.name }}</div>
@@ -145,10 +148,10 @@
 import {
   showConfig,
   workTypeList,
-  workTypeModelList,
   workTypeRemove,
   workTypeSave,
   workTypeSwap,
+  workTypeUpdate,
 } from '@/api/workingHoursFilling/index'
 import { WorkTypeList } from '@/api/workingHoursFilling/types'
 // store
@@ -211,18 +214,13 @@ const checkoutHide = async () => {
  * 是否展示删除
  */
 const hideRemove = (row: WorkTypeList): boolean => {
+  if (checkoutFilling.value) {
+    return false
+  }
   if (row.name == '型号项目' && row.level == 1) {
     return false
   }
   return true
-}
-
-/**
- * 获取模块列表
- */
-const getWorkTypeModelList = async () => {
-  const res = await workTypeModelList()
-  console.log(res)
 }
 
 /**
@@ -259,7 +257,6 @@ const getHeight = () => {
 onMounted(() => {
   getHeight()
   getList()
-  getWorkTypeModelList()
   rowDrop()
 })
 
@@ -475,7 +472,12 @@ const saveAddData = async (row: any, isUpdate?: boolean, title?: string) => {
         delete data.id
       }
     }
-    const res = await workTypeSave(data)
+    let res: any = null
+    if (data.id) {
+      res = await workTypeUpdate(data)
+    } else {
+      res = await workTypeSave(data)
+    }
 
     if (title && res.success) {
       ElMessage.success(title + '成功')
@@ -498,7 +500,7 @@ const cloneEdit = () => {
  * 新增
  */
 const addEvent = async () => {
-  const data = {
+  const data: any = {
     id: null,
     name: '',
     type: '',
@@ -516,7 +518,7 @@ const addEvent = async () => {
     list.value = newArray
   })
   setTimeout(() => {
-    xTableRef.value?.setEditRow(data, true)
+    xTableRef.value?.setEditRow(data, 'name')
   }, 10)
 }
 
@@ -746,6 +748,7 @@ const setShowConfig = async (row: any) => {
     margin-right: 10px;
     font-weight: bold;
     color: #0c419a;
+    text-align: center;
     border-color: #0c419a;
   }
 

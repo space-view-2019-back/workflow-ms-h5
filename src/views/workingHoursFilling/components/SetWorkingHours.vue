@@ -22,16 +22,12 @@
     <div class="day">
       <div class="time">
         <span class="garden"></span>
-        今天 2024-03-04
+        今天 {{ props.userTargetTime }}
       </div>
-      <div
-        class="checkout-set"
-        v-if="showInput"
-        @click="showInput = !showInput"
-      >
+      <div class="checkout-set" v-if="showInput" @click="changeShowInput">
         填报
       </div>
-      <div class="checkout-set" v-else @click="showInput = !showInput">
+      <div class="checkout-set" v-else @click="showInputFun">
         <el-icon><Edit color="#60480e" /></el-icon>
         <span class="ml-1"> 工时共{{ dayHours }}小时</span>
       </div>
@@ -41,8 +37,12 @@
         <!-- 型号 -->
         <div class="model" v-if="isModel(item)">
           <div class="title">
-            {{ item.groupName }}
-            <img src="@/assets/icons/plus.svg" @click="showAddDialog" />
+            <span class="text"> {{ item.groupName }}</span>
+            <img
+              v-if="showInput"
+              src="@/assets/icons/plus.svg"
+              @click="showAddDialog"
+            />
           </div>
 
           <div
@@ -65,21 +65,34 @@
               class="children-node"
               v-for="childrenNode in children.detailList"
               :key="childrenNode.signKey"
+              :class="{ 'allow-clear': childrenNode.recordType == 2 }"
             >
               <div class="label">
-                {{ childrenNode.subName }} >>
-                {{ childrenNode.mainName }}
+                <span class="mr-2"
+                  >{{ childrenNode.mainName }} >>
+                  {{ childrenNode.subName }}</span
+                >
+                <span
+                  class="clear"
+                  v-if="childrenNode.recordType == 2 && showInput"
+                  @click="showDelDialog(childrenNode)"
+                >
+                  <el-icon><Close color="#212121" /></el-icon>
+                </span>
               </div>
               <div class="ipt">
-                <el-input
-                  v-if="showInput"
-                  v-model="childrenNode.workTime"
-                  class="w-50 m-2"
-                  placeholder=" "
-                  clearable
-                  type="number"
-                  @blur="setWorkTimeUpdateRecord(childrenNode, item)"
-                />
+                <div v-if="showInput">
+                  <el-input
+                    v-if="showInput"
+                    v-model="childrenNode.workTime"
+                    class="w-50 m-2"
+                    placeholder=" "
+                    @blur="setWorkTimeUpdateRecord(childrenNode, item)"
+                    @keyup.enter="inputBlur"
+                  />
+                  <div class="text">时</div>
+                </div>
+
                 <span v-else class="hours">
                   {{ childrenNode.workTime }} 时
                 </span>
@@ -97,20 +110,22 @@
             v-for="children in item.detailList"
             :key="children.reqId"
           >
-            <div class="label">
+            <div class="label" :class="{ labelDelete: children.delete }">
               {{ children.subName }} >>
               {{ children.mainName }}
             </div>
             <div class="ipt">
-              <el-input
-                v-if="showInput"
-                v-model="children.workTime"
-                class="w-50 m-2"
-                placeholder=" "
-                clearable
-                type="number"
-                @blur="setWorkTimeUpdateRecord(children, item)"
-              />
+              <div v-if="showInput">
+                <el-input
+                  v-model="children.workTime"
+                  class="w-50 m-2"
+                  placeholder=" "
+                  :disabled="children.delete"
+                  @blur="setWorkTimeUpdateRecord(children, item)"
+                  @keyup.enter="inputBlur"
+                />
+                <div class="text">时</div>
+              </div>
 
               <span v-else class="hours"> {{ children.workTime }} 时 </span>
             </div>
@@ -119,12 +134,14 @@
       </div>
     </div>
 
+    <!-- 创建其他节点 -->
     <el-dialog v-model="addVisible" title="创建其他" width="480" class="dialog">
       <el-form
         label-position="left"
         :model="form"
         :rules="rules"
         label-width="100"
+        ref="addProcessRef"
         style="max-width: 600px"
       >
         <el-form-item label="型号: " prop="styleId">
@@ -133,6 +150,8 @@
             v-model="form.styleId"
             :options="options"
             style="width: 100%"
+            @change="getProcessSelectList"
+            popper-class="cascader-popper"
           />
         </el-form-item>
 
@@ -140,19 +159,40 @@
           <el-cascader
             :show-all-levels="false"
             v-model="form.typeId"
-            :options="options"
+            :options="processList"
             style="width: 100%"
+            popper-class="cascader-popper"
           />
         </el-form-item>
 
         <el-form-item label="描述: " prop="description">
-          <el-input v-model="form.description" />
+          <el-input v-model="form.description" placeholder="请输入描述" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="addVisible = false">取消</el-button>
-          <el-button color="#0c419a">确认</el-button>
+          <el-button
+            color="#0c419a"
+            :loading="addLoading"
+            @click="addWorkTimeAddStyleRecord"
+            >确认</el-button
+          >
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 删除节点 -->
+    <el-dialog v-model="delVisible" width="480" class="del-dialog">
+      是否删除 {{ delNode.mainName }} >> {{ delNode.subName }} 流程节点
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="delVisible = false" text class="clone"
+            >取消</el-button
+          >
+          <el-button color="#0c419a" :loading="delLoading" @click="delProcess"
+            >确认</el-button
+          >
         </div>
       </template>
     </el-dialog>
@@ -161,21 +201,46 @@
 
 <script setup lang="ts">
 import {
+  processSelectList,
+  removeRecord,
+  workTimeAddStyleRecord,
   workTimeRecordDetail,
   workTimeUpdateRecord,
+  workTypeModelList,
 } from '@/api/workingHoursFilling/index'
-import { WorkTimeRecordDetail } from '@/api/workingHoursFilling/types'
+import {
+  ProcessSelectList,
+  WorkTimeRecordDetail,
+  WorkTypeModelList,
+} from '@/api/workingHoursFilling/types'
+import { useUserStore } from '@/store/modules/user'
 import { useWorkingHours } from '@/store/modules/workingHours'
 import DateUtils from '@/utils/dateUtil'
-import { Edit, Select } from '@element-plus/icons-vue'
-import { onMounted, reactive, ref } from 'vue'
+import { Close, Edit, Select } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import type { FormInstance } from 'element-plus'
+import {
+  defineEmits,
+  defineProps,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+  withDefaults,
+} from 'vue'
+
+type PropsType = {
+  userTargetTime: string
+  userId: string[]
+}
+const props = withDefaults(defineProps<PropsType>(), {
+  userTargetTime: DateUtils.formatByDefault(new Date()).split(' ')[0],
+  userId: () => [],
+})
 
 const workingHoursStore = useWorkingHours()
-
-/**
- * 当前时间
- */
-const currentTime = ref('')
+const User = useUserStore()
+const Emits = defineEmits(['change'])
 
 /**
  * 是否展示选择框
@@ -188,48 +253,96 @@ const showInput = ref(false)
 const addVisible = ref(false)
 const form = reactive({
   description: '',
-  styleId: 0,
-  typeId: 0,
+  styleId: [],
+  typeId: '',
   workDate: '',
 })
-const options = [
-  {
-    value: 'resource',
-    label: 'Resource',
-    children: [
-      {
-        value: 'axure',
-        label: 'Axure Components',
-      },
-      {
-        value: 'sketch',
-        label: 'Sketch Templates',
-      },
-      {
-        value: 'docs',
-        label: 'Design Documentation',
-      },
-    ],
-  },
-]
 const rules = reactive({
   description: [{ required: true, message: ' ', trigger: 'blur' }],
-  typeId: [{ required: true, message: ' ', trigger: 'blur' }],
-  styleId: [{ required: true, message: ' ', trigger: 'blur' }],
+  typeId: [{ required: true, message: ' ', trigger: 'change' }],
+  styleId: [{ required: true, message: ' ', trigger: 'change' }],
 })
+
+const options = ref<WorkTypeModelList[]>([])
+const getModelList = async () => {
+  const res = await workTypeModelList()
+  options.value = res.info
+}
+
+const changeShowInput = () => {
+  showInput.value = !showInput.value
+  Emits('change')
+}
+
+const showInputFun = () => {
+  if (props.userId && props.userId.includes(User.id)) {
+    showInput.value = true
+    return
+  }
+  if (props.userId.length) {
+    return
+  }
+  showInput.value = true
+}
+
+/**
+ * 获取流程节点选项
+ */
+const processList = ref<ProcessSelectList[]>([])
+const getProcessSelectList = async () => {
+  form.typeId = ''
+  const res = await processSelectList(form.styleId[form.styleId.length - 1])
+  processList.value = res.info
+}
+
+/**
+ * 新增型号填报记录
+ */
+const addLoading = ref(false)
+const addProcessRef = ref<FormInstance>()
+const addWorkTimeAddStyleRecord = () => {
+  if (!addProcessRef.value) return
+  addProcessRef.value.validate(async (valid) => {
+    if (valid) {
+      addLoading.value = true
+      try {
+        await workTimeAddStyleRecord({
+          ...form,
+          styleId: form.styleId[form.styleId.length - 1],
+          typeId: form.typeId[form.typeId.length - 1],
+          workDate: props.userTargetTime,
+        })
+        addProcessRef.value?.resetFields()
+        addVisible.value = false
+        getWorkTimeRecordDetail()
+        Emits('change')
+      } catch (error) {
+        addLoading.value = false
+      }
+      addLoading.value = false
+    } else {
+      console.log('error submit!')
+      return false
+    }
+  })
+}
+
 const showAddDialog = () => {
   addVisible.value = true
+  getModelList()
 }
 
 const showSetClassification = () => {
+  workingHoursStore.setClassifySetting(true)
   workingHoursStore.setIsShowWorkingHours(false)
+  workingHoursStore.setIsShowExport(false)
 }
 
 /**
  * 判断是否是型号项目
  */
 const isModel = (row: WorkTimeRecordDetail): boolean => {
-  if (row.groupName == '型号项目' && row.model) {
+  if (row.model) {
     return true
   }
   return false
@@ -249,40 +362,79 @@ const getHours = (data: WorkTimeRecordDetail[]) => {
     }
   })
 }
-
 const getWorkTimeRecordDetail = async () => {
-  const res = await workTimeRecordDetail({
-    date: currentTime.value,
-  })
-
-  getHours(res.info)
-  detailList.value = res.info
+  const query = {
+    date: props.userTargetTime,
+  }
+  if (props.userId) {
+    query['userId'] = props.userId[props.userId.length - 1]
+  }
+  const res = await workTimeRecordDetail(query)
+  dayHours.value = 0
+  getHours(res.info || [])
+  detailList.value = res.info || []
 }
+
+watch([() => props.userTargetTime, () => props.userId], () => {
+  getWorkTimeRecordDetail()
+  if (props.userId && !props.userId.includes(User.id)) {
+    showInput.value = false
+  }
+})
+onMounted(() => {
+  getWorkTimeRecordDetail()
+})
 
 /**
  * 更新数据
  */
 const setWorkTimeUpdateRecord = async (data: any, parentNode: any) => {
-  if (!data.workTime) {
+  const reg = /^[1-9]\d*$/
+  if (!reg.test(data.workTime)) {
+    ElMessage.warning('请填写大于0的正整数')
     return
   }
   const query = {
     ...data,
-    workDate: currentTime.value,
+    workDate: props.userTargetTime,
     typeId: data.reqId,
-    recordType: parentNode.model ? 1 : 2,
   }
-  const res = await workTimeUpdateRecord(query)
-  console.log('🚀 ~ setWorkTimeUpdateRecord ~ res:', res)
-  dayHours.value = 0
+  await workTimeUpdateRecord(query)
   getWorkTimeRecordDetail()
+  Emits('change')
 }
 
-onMounted(() => {
-  const date = new Date()
-  currentTime.value = DateUtils.formatByDefault(date).split(' ')[0]
-  getWorkTimeRecordDetail()
-})
+const inputBlur = (e: any) => {
+  if (!e) return
+  e.target?.blur()
+}
+
+/**
+ * 删除流程节点
+ */
+const delVisible = ref(false)
+const delLoading = ref(false)
+const delNode = ref<{ deleteId: string }>({})
+const showDelDialog = (row: { deleteId: string }) => {
+  delNode.value = row
+  console.log(row)
+  delVisible.value = true
+}
+const delProcess = async () => {
+  delLoading.value = true
+  try {
+    const res = await removeRecord(delNode.value.deleteId)
+    if (res.success) {
+      delLoading.value = false
+      ElMessage.success('删除成功')
+      getWorkTimeRecordDetail()
+      Emits('change')
+      delVisible.value = false
+    }
+  } catch (error) {
+    delLoading.value = false
+  }
+}
 </script>
 
 <style scoped lang="scss">
@@ -329,8 +481,9 @@ onMounted(() => {
         height: 24px;
         font-size: 10px;
         line-height: 24px;
-        background: #e6f7f4;
-        border: 1px solid #66cdbb;
+        color: #004439 !important;
+        background: #e6f7f4 !important;
+        border-color: #004439 !important;
         border-radius: 100px;
       }
     }
@@ -404,13 +557,20 @@ onMounted(() => {
         padding: 0 10px;
         margin-bottom: 8px;
         font-size: 12px;
-        line-height: 20px;
+        line-height: 18px;
         color: #fff;
+        vertical-align: middle;
         background: #8b5cf6;
         border-radius: 6px;
 
+        .text {
+          vertical-align: middle;
+        }
+
         img {
           display: inline-block;
+          margin-left: 5px;
+          vertical-align: middle;
           cursor: pointer;
         }
       }
@@ -419,6 +579,7 @@ onMounted(() => {
       .children-node {
         display: flex;
         align-items: center;
+        min-height: 24px;
         padding-left: 8px;
         margin-bottom: 8px;
         font-size: 12px;
@@ -430,16 +591,24 @@ onMounted(() => {
           display: -webkit-box; // 特别显示模式
           width: 65%;
           max-width: 210px;
-          overflow: hidden; // 溢出内容隐藏
-          line-height: 28px;
-          text-overflow: -o-ellipsis-lastline;
-          text-overflow: ellipsis; // 文本溢出部分用省略号表示
-          -webkit-line-clamp: 2; // 行数
-          line-clamp: 2;
+
+          // overflow: hidden; // 溢出内容隐藏
+          font-weight: 350;
+          line-height: 14px;
+
+          // text-overflow: -o-ellipsis-lastline;
+          // text-overflow: ellipsis; // 文本溢出部分用省略号表示
+          // -webkit-line-clamp: 2; // 行数
+          // line-clamp: 2;
           -webkit-box-orient: vertical; // 盒子中内容竖直排列
         }
 
+        .labelDelete {
+          text-decoration: line-through; /* 添加删除线 */
+        }
+
         .ipt {
+          position: relative;
           flex: 1;
           margin-left: 20px;
 
@@ -450,6 +619,15 @@ onMounted(() => {
 
           .el-input {
             margin: 0;
+            font-size: 12px;
+          }
+
+          .text {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            font-size: 12px;
+            transform: translateY(-50%);
           }
         }
 
@@ -461,7 +639,20 @@ onMounted(() => {
           line-height: normal;
           color: #0c419a;
           text-align: right;
-          letter-spacing: 4px;
+          letter-spacing: 0.1em;
+        }
+      }
+
+      .allow-clear {
+        .label {
+          color: #b33f2e;
+          vertical-align: middle;
+        }
+
+        .clear {
+          font-weight: bold;
+          vertical-align: middle;
+          cursor: pointer;
         }
       }
 
@@ -470,6 +661,8 @@ onMounted(() => {
 
         .header {
           display: flex;
+          align-items: center;
+          margin-bottom: 7px;
         }
 
         .children-title {
@@ -488,6 +681,24 @@ onMounted(() => {
   .el-dialog__title {
     font-size: 14px;
     font-weight: 700;
+  }
+}
+
+:deep(.del-dialog) {
+  --el-dialog-margin-top: 30vh;
+
+  .el-dialog__body {
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    letter-spacing: 0.09px;
+  }
+
+  .dialog-footer {
+    .clone {
+      color: #0c419a;
+    }
   }
 }
 </style>

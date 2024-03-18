@@ -57,6 +57,14 @@ function handleOutsideClick() {
 
 const backWorkingHours = () => {
   workingHoursStore.setIsShowWorkingHours(true)
+  workingHoursStore.setIsShowExport(false)
+  workingHoursStore.setClassifySetting(false)
+}
+
+const showExport = () => {
+  workingHoursStore.setIsShowWorkingHours(false)
+  workingHoursStore.setClassifySetting(false)
+  workingHoursStore.setIsShowExport(true)
 }
 </script>
 
@@ -79,21 +87,30 @@ const backWorkingHours = () => {
           <breadcrumb class="breadcrumb" />
           <div class="btns">
             <el-button
-              v-if="!workingHoursStore.isShowWorkingHours"
+              v-if="
+                workingHoursStore.isShowWorkingHours &&
+                !workingHoursStore.isShowExport
+              "
+              type="primary"
+              class="preview"
+              color="#0c419a"
+              @click="showExport"
+            >
+              <img src="@/assets/icons/preview.svg" alt="" />
+              预览
+            </el-button>
+
+            <el-button
+              v-else-if="
+                workingHoursStore.isShowExport ||
+                workingHoursStore.isShowClassifySetting
+              "
               type="primary"
               class="export"
               color="#0c419a"
               @click="backWorkingHours"
             >
               返回工时填报
-            </el-button>
-            <el-button
-              v-if="workingHoursStore.isShowWorkingHours"
-              type="primary"
-              class="export"
-              color="#0c419a"
-            >
-              <img src="@/assets/icons/export.svg" alt="" /> 导出
             </el-button>
           </div>
         </div>
@@ -169,9 +186,16 @@ const backWorkingHours = () => {
     }
   }
 
-  .export {
-    font-weight: bold;
+  .export,
+  .preview {
+    font-weight: 500;
     border-color: #fff;
+  }
+
+  .preview {
+    img {
+      width: 17px;
+    }
   }
 }
 </style>

@@ -22,6 +22,8 @@ export interface UserInfo {
   status: number
   techGroup: string
   username: string
+  deptInfo: string
+  avatar: string
 }
 
 /**

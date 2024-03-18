@@ -119,7 +119,7 @@
 
 <script setup lang="ts">
 // API依赖
-import { onMounted, sendSmsCodeApi } from '@/api/auth'
+import { sendSmsCodeApi } from '@/api/auth'
 import { getDingLoginUrl } from '@/api/user/index'
 import router from '@/router'
 // 状态管理依赖
@@ -128,7 +128,7 @@ import { useUserStore } from '@/store/modules/user'
 import { setToken } from '@/utils/auth'
 import { Iphone, Lock } from '@element-plus/icons-vue'
 import { ElForm, ElInput, ElMessage } from 'element-plus'
-import { nextTick, reactive, ref, toRefs, watch } from 'vue'
+import { nextTick, onMounted, reactive, ref, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const logo = ref<string>(
@@ -200,7 +200,7 @@ function showPwd() {
 const count = ref(60)
 const isCodeSent = ref(false)
 const smsCodeLoading = ref(false)
-let timer: number | undefined
+let timer: number | undefined | NodeJS.Timeout
 const getVerificationCode = async () => {
   const { mobile } = state.loginData
   if (mobile.length !== 11) {

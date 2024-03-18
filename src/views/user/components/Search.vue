@@ -2,50 +2,56 @@
   <div class="user-search">
     <el-form ref="ruleFormRef" :model="query" :inline="true">
       <el-form-item class="title">
-        <span class="text-base font-bold">查询条件：</span>
+        <div class="structure">
+          <span class="font-bold">组织架构</span>
+          <el-button size="small" @click="addDeptVisible = true">
+            <img src="@/assets/icons/add.svg" alt="" />
+            <span class="ml-1" style="color: #0c419a">添加</span>
+          </el-button>
+        </div>
       </el-form-item>
 
-      <el-form-item label="手机号" class="def-el-form-item">
-        <el-input v-model="query.mobile" placeholder="输入手机号" clearable />
+      <el-form-item class="title">
+        <span class="font-bold">查询条件：</span>
       </el-form-item>
 
-      <el-form-item label="昵称" class="def-el-form-item">
-        <el-input v-model="query.nickname" placeholder="输入昵称" clearable />
+      <el-form-item label=" ">
+        <InputWidthFloatingLabel label="手机号" v-model="query.mobile" />
       </el-form-item>
 
-      <el-form-item label="角色" class="def-el-form-item">
-        <el-select v-model="query.role" placeholder="选择角色" clearable>
-          <el-option
-            v-for="item in workFlow.roleList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+      <el-form-item label=" ">
+        <InputWidthFloatingLabel label="姓名" v-model="query.nickname" />
+      </el-form-item>
+
+      <el-form-item label=" ">
+        <div style="width: 158px">
+          <SelectWithFloatingLabel
+            v-model="query.role"
+            label="角色"
+            :options="workFlow.roleList"
           />
-        </el-select>
+        </div>
       </el-form-item>
 
-      <el-form-item label="状态" class="def-el-form-item">
-        <el-select v-model="query.status" placeholder="选择状态" clearable>
-          <el-option
-            v-for="item in statusList"
-            :key="item.label"
-            :label="item.label"
-            :value="item.value"
+      <el-form-item label=" ">
+        <div style="width: 158px">
+          <SelectWithFloatingLabel
+            v-model="query.likeTechGroup"
+            label="专业组"
+            :options="workFlow.userGroupList"
           />
-        </el-select>
+        </div>
       </el-form-item>
     </el-form>
     <div class="total">
-      <el-button
-        @click="showDictionaryDialog = true"
-        :icon="Plus"
-        plain
-        color="#0C419A"
-        >字典配置</el-button
+      <el-button class="btn" @click="showDictionaryDialog = true" color="#fff">
+        <img src="@/assets/icons/add.svg" alt="" />
+        <span>字典配置</span></el-button
       >
-      <el-button @click="showAddUserDialog" :icon="Plus" plain color="#0C419A"
-        >添加用户</el-button
-      >
+      <el-button class="btn" @click="showAddUserDialog" color="#fff">
+        <img src="@/assets/icons/add.svg" alt="" />
+        <span> 添加用户 </span>
+      </el-button>
     </div>
   </div>
 
@@ -53,7 +59,8 @@
   <el-dialog
     v-model="addUserConfig.visible"
     :title="type === 'add' ? '添加用户' : '修改用户'"
-    width="30%"
+    width="480"
+    class="add-dept-dialog add-user"
   >
     <AddEditForm
       ref="AddEditUserRef"
@@ -64,7 +71,9 @@
     />
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="addUserConfig.visible = false">取消</el-button>
+        <el-button @click="addUserConfig.visible = false" class="clone"
+          >取消</el-button
+        >
         <el-button @click="addUser(AddEditUserRef)" type="primary">{{
           type === 'add' ? '确定' : '修改'
         }}</el-button>
@@ -73,7 +82,12 @@
   </el-dialog>
 
   <!-- 字典弹窗 -->
-  <el-dialog v-model="showDictionaryDialog" title="字典配置" width="60%">
+  <el-dialog
+    v-model="showDictionaryDialog"
+    class="add-dept-dialog"
+    title="字典配置"
+    width="60%"
+  >
     <DictionaryTable
       :enum-list="enumList"
       :update="update"
@@ -83,21 +97,57 @@
 
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="showDictionaryDialog = false">取消</el-button>
+        <el-button @click="showDictionaryDialog = false" class="clear"
+          >取消</el-button
+        >
         <el-button @click="showDictionaryDialog = false" type="primary"
           >确定</el-button
         >
       </span>
     </template>
   </el-dialog>
+
+  <!-- 添加部门弹窗 -->
+  <el-dialog
+    v-model="addDeptVisible"
+    title="添加"
+    width="480"
+    class="add-dept-dialog"
+  >
+    <el-form
+      :model="form"
+      :rules="rules"
+      label-position="left"
+      label-width="124px"
+      style="max-width: 600px"
+    >
+      <el-form-item label="部门:" prop="deptName">
+        <el-input v-model="form.deptName" placeholder="请填写部门" />
+      </el-form-item>
+    </el-form>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="cloneAddDept" text class="clone">取消</el-button>
+        <el-button color="#0c419a" :loading="addDeptLoading" @click="addDept"
+          >确认</el-button
+        >
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
+import { deptList, deptSave } from '@/api/workingHoursFilling/index'
+import { DeptListRES } from '@/api/workingHoursFilling/types'
+import InputWidthFloatingLabel from '@/components/Form/InputWidthFloatingLabel.vue'
+import SelectWithFloatingLabel from '@/components/Form/SelectWithFloatingLabel.vue'
+import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { useOptions } from '@/views/flow/hooks/useOptionsList'
-import { Plus } from '@element-plus/icons-vue'
-import { onMounted, reactive, ref, watch } from 'vue'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 
 import { OptionsEnum } from '../enum/index'
 import { useAddUser } from '../hooks/index'
@@ -112,6 +162,7 @@ const query = reactive({
   username: '',
   nickname: '',
   isQueryDetail: true,
+  likeTechGroup: '',
   size: localStorage.getItem('userListSize') || 10,
 })
 
@@ -121,6 +172,38 @@ const { showDictionaryDialog, enumList, update, showClear, setShowClear } =
   useEnumList()
 
 const AddEditUserRef = ref()
+
+// 添加部门弹窗
+const addDeptVisible = ref<boolean>(false)
+const addDeptLoading = ref<boolean>(false)
+const rules = reactive<FormRules<{ deptName: string }>>({
+  deptName: [{ required: true, message: ' ', trigger: 'blur' }],
+})
+const form = ref({
+  deptName: '',
+})
+const addDept = async () => {
+  const res = await deptSave({
+    deptName: form.value.deptName,
+    deptType: '1',
+  })
+  if (res.success) {
+    ElMessage.success('添加成功')
+    nextTick(() => {
+      EvenBus.$emit('changeDept')
+    })
+    addDeptVisible.value = false
+  }
+}
+
+watch([() => addDeptVisible.value], () => {
+  if (!addDeptVisible.value) {
+    form.value.deptName = ''
+  }
+})
+const cloneAddDept = () => {
+  addDeptVisible.value = false
+}
 
 const statusList = [
   {
@@ -158,7 +241,24 @@ getOptions(OptionsEnum.USER_GROUP_LIST)
 const { addUser, addUserConfig } = useAddUser()
 const showAddUserDialog = () => {
   type.value = 'add'
+  getDeptList()
   addUserConfig.visible = true
+}
+
+/**
+ * 更新部门列表
+ */
+const deptArray = ref<DeptListRES[]>([])
+const User = useUserStore()
+const getDeptList = async () => {
+  deptArray.value = []
+  const res = await deptList()
+  res.info.forEach((item) => {
+    if (item.children && item.children.length) {
+      deptArray.value.push(item)
+    }
+  })
+  User.setDeptSelect(deptArray.value)
 }
 
 // 编辑用户
@@ -180,32 +280,31 @@ const userAddEditSuccess = () => {
 .user-search {
   display: flex;
   flex-wrap: wrap;
-  margin: 16px 32px 10px 16px;
+  margin: 16px 32px 0 0;
   border-bottom: 1px solid #dadada;
 
   .el-form {
     .title {
       margin-right: 10px;
+      font-size: 14px;
+    }
+
+    .structure {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 240px;
+      padding: 0 16px;
+
+      .el-button {
+        padding: 5px;
+        border-color: #0c419a;
+      }
     }
 
     ::v-deep(.el-form-item__label) {
       height: 52px;
       line-height: 52px;
-    }
-
-    ::v-deep(.def-el-form-item) {
-      position: relative;
-
-      .el-form-item__label {
-        position: absolute;
-        top: -2px;
-        left: 20px;
-        z-index: 1;
-        height: 5px;
-        padding: 0 10px;
-        line-height: 5px;
-        background-color: #fff;
-      }
     }
   }
 
@@ -214,6 +313,72 @@ const userAddEditSuccess = () => {
     flex: 1;
     flex-wrap: wrap;
     justify-content: flex-end;
+
+    .btn {
+      padding: 14px;
+      margin-right: 10px;
+      font-weight: bold;
+      color: #0c419a;
+      text-align: center;
+      border-color: #0c419a;
+    }
+  }
+}
+</style>
+
+<style lang="scss">
+.add-dept-dialog {
+  padding: 24px;
+
+  .el-dialog__title {
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .el-dialog__header {
+    padding-bottom: 24px;
+  }
+
+  .dialog-footer {
+    button {
+      &:nth-child(1) {
+        font-weight: 600;
+        color: #0c419a;
+      }
+    }
+
+    .clear {
+      border: 0;
+    }
+  }
+}
+
+.add-user {
+  .el-form {
+    .el-form-item {
+      margin-bottom: 12px;
+
+      .el-form-item__label {
+        height: 32px;
+        line-height: 32px;
+      }
+
+      .el-select {
+        margin: 0 !important;
+      }
+
+      input,
+      .el-select__wrapper {
+        height: 32px;
+        min-height: 0;
+      }
+    }
+  }
+}
+
+.dialog-footer {
+  .clone {
+    border: 0;
   }
 }
 </style>

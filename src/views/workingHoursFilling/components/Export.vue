@@ -1,0 +1,542 @@
+<template>
+  <div class="export">
+    <div class="search-bar">
+      <div class="left">
+        <CascaderWithFloatingLabel
+          v-model="query.type"
+          label="类型"
+          :options="typeOptions"
+          :show-all-levels="false"
+          class="search-type"
+        />
+        <CascaderWithFloatingLabel
+          v-if="isShowModel"
+          v-model="query.model"
+          label="型号"
+          :options="modelOptions"
+          :show-all-levels="false"
+          class="search-model"
+        />
+        <div class="search-time">
+          <DatePickerWithFloatingLabel v-model="query.time" type="daterange" />
+        </div>
+
+        <el-button link type="primary" class="ml-5" @click="getList"
+          >查询</el-button
+        >
+      </div>
+      <div class="right">
+        <el-button type="primary" @click="exportVisible = true">导出</el-button>
+      </div>
+    </div>
+
+    <div class="table-content">
+      <vxe-toolbar ref="xToolbar" class="xToolbar"> </vxe-toolbar>
+      <vxe-grid v-bind="gridOptions" ref="TableRef" :height="tableHeight">
+      </vxe-grid>
+    </div>
+
+    <!-- 删除节点 -->
+    <el-dialog v-model="exportVisible" width="480" class="del-dialog">
+      导出Excel
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="exportVisible = false" text class="clone"
+            >取消</el-button
+          >
+          <el-button
+            color="#0c419a"
+            :loading="exportLoading"
+            @click="exportEvent"
+            >确认</el-button
+          >
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { workTypeModelList } from '@/api/workingHoursFilling/index'
+import {
+  wbsReportTotal,
+  workTimeReportTotal,
+} from '@/api/workingHoursFilling/index'
+import {
+  WbsReportTotalRES,
+  WorkTimeReportTotalRES,
+  WorkTypeModelList,
+} from '@/api/workingHoursFilling/types'
+import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
+import DatePickerWithFloatingLabel from '@/components/Form/DatePickerWithFloatingLabel.vue'
+import { ElMessage } from 'element-plus'
+import { nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
+import { VxeGridProps } from 'vxe-table'
+
+const query = ref({
+  type: '',
+  time: '',
+  model: '',
+})
+
+const typeOptions = [
+  { label: 'WBS工时统计', value: 1 },
+  { label: '分类公时', value: 2 },
+]
+
+const isShowModel = ref<boolean>(false)
+watch([() => query.value.type], () => {
+  if (query.value.type && query.value.type[0] == '1') {
+    isShowModel.value = true
+  } else {
+    isShowModel.value = false
+  }
+})
+
+const modelOptions = ref<WorkTypeModelList[]>([])
+const getModelList = async () => {
+  const res = await workTypeModelList()
+  modelOptions.value = res.info
+}
+
+const tableHeight = ref<number>(0)
+const getHeight = () => {
+  const parentNode = document.querySelector('.CalendarView-main')
+
+  if (!parentNode) {
+    return setTimeout(() => {
+      getHeight()
+    }, 100)
+  }
+  tableHeight.value = parentNode.clientHeight - 36 - 40
+}
+onMounted(() => {
+  getModelList()
+  getHeight()
+})
+
+/**
+ * 获取列表
+ */
+const tableLoading = ref<boolean>(false)
+const getList = async () => {
+  let params: any = {
+    styleId: null,
+  }
+
+  if (!query.value.type) {
+    return ElMessage.warning('请选择类型')
+  }
+  if (query.value.type && query.value.type[0] == '1') {
+    if (!query.value.model || !Array.isArray(query.value.model)) {
+      return ElMessage.warning('请选择型号')
+    } else {
+      params.styleId = query.value.model[query.value.model.length - 1]
+    }
+  }
+  if (!query.value.time || !Array.isArray(query.value.time)) {
+    return ElMessage.warning('请选择日期')
+  }
+
+  params = {
+    endTime: query.value.time[1],
+    startDate: query.value.time[0],
+    styleId: params.styleId,
+  }
+
+  let res: any = null
+  tableLoading.value = true
+  if (query.value.type[0] == '1') {
+    res = await wbsReportTotal(params)
+  } else {
+    res = await workTimeReportTotal(params.endTime, params.startDate)
+  }
+
+  if (res.success && res.info.length) {
+    // WBS 表格
+    if (query.value.type[0] == '1') {
+      setWBSTable(res.info)
+    } else {
+      // 设置分类公式表格
+      setWorkTimeReportTotal(res.info)
+    }
+  } else {
+    gridOptions.data = []
+    gridOptions.columns = [
+      { type: 'seq', title: '序号', width: '100' },
+      { field: '-', title: '任务名称' },
+      { field: '-', title: '专业组' },
+      { field: '-', title: '合计' },
+      { field: '-', title: '-' },
+    ]
+  }
+  tableLoading.value = false
+}
+
+// WBS 表格
+const setWBSTable = (info: WbsReportTotalRES[]) => {
+  const title = info[0]
+  gridOptions.data = []
+
+  gridOptions.columns = [
+    {
+      type: 'seq',
+      width: '150',
+      title: '序号',
+      treeNode: true,
+      field: 'taskName',
+    },
+    {
+      title: title.taskName,
+      field: 'seqNo',
+      minWidth: 100,
+    },
+    {
+      title: title.techGroupList[0],
+      field: 'techGroupList',
+      minWidth: 150,
+    },
+    {
+      title: title.workTimeTotal,
+      field: 'workTimeTotal',
+      minWidth: 150,
+    },
+    ...title.detailDataList.map((item, index) => ({
+      title: item,
+      field: `field${index}`,
+      minWidth: 100,
+    })),
+  ]
+
+  for (let i = 0; i < info.length; i++) {
+    if (i) {
+      const item = info[i]
+      const data = { ...item }
+      const deep = (children: any) => {
+        children.forEach((n) => {
+          n.detailDataList.forEach((item, _i) => {
+            n[`field${_i}`] = item
+          })
+          if (n.children && n.children.length) {
+            deep(n.children)
+          }
+        })
+      }
+
+      item.detailDataList.forEach((n, _i) => {
+        data[`field${_i}`] = n
+      })
+      if (item.children && item.children.length) {
+        deep(item.children)
+      }
+      gridOptions.data.push(data)
+    }
+  }
+}
+
+// 设置分类公式表格
+const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
+  const row1 = res[0]
+  const row2 = res[1]
+  const row3 = res[2]
+  // 合并行
+  const setMergeCell = (data) => {
+    const mergeArr: number[] = []
+    let mask = ''
+    data.detailDataList.forEach((item: string, index) => {
+      if (!mask) {
+        mask = item
+        mergeArr.push(1)
+        return
+      }
+      if (mask == item) {
+        mergeArr.push(mergeArr[mergeArr.length - 1])
+        return
+      }
+      if (mask != item) {
+        mask = item
+        mergeArr.push(mergeArr[mergeArr.length - 1] + 1)
+      }
+    })
+
+    return mergeArr
+  }
+  const mergeConfig1 = setMergeCell(row1)
+  const mergeConfig2 = setMergeCell(row2)
+  const mergeConfig3 = setMergeCell(row3)
+
+  gridOptions.border = true
+  gridOptions.columns = [
+    { type: 'seq', width: 100, title: row1.seqNo, field: 'seqNo' },
+    { width: 150, title: row1.mainDept, field: 'mainDept' },
+    { width: 150, title: row1.subDept, field: 'subDept' },
+    {
+      width: 150,
+      title: row1.techGroup,
+      field: 'techGroup',
+    },
+    { width: 150, title: row1.userName, field: 'userName' },
+    {
+      width: 150,
+      title: row1.workTimeTotal,
+      field: 'workTimeTotal',
+    },
+
+    ...row1.detailDataList
+      .map((item, index) => {
+        const row1Mack = mergeConfig1[index]
+        if (row1Mack != mergeConfig1[index + 1]) {
+          return {
+            title: item,
+            minWidth: '150',
+            children: row2.detailDataList
+              .map((i, _index) => {
+                const row2Mack = mergeConfig2[_index]
+                if (
+                  mergeConfig1[_index] == row1Mack &&
+                  row2Mack != mergeConfig2[_index + 1]
+                ) {
+                  return {
+                    title: i,
+                    minWidth: '150',
+                    children: row3.detailDataList
+                      .map((n, _nIndex) => {
+                        const row3Mack = mergeConfig3[_nIndex]
+
+                        if (row2Mack == mergeConfig2[_nIndex]) {
+                          return {
+                            title: n,
+                            minWidth: '150',
+                            field: [`field${_nIndex}`],
+                          }
+                        }
+                      })
+                      .filter((i) => i),
+                  }
+                }
+              })
+              .filter((i) => i),
+          }
+        }
+      })
+      .filter((i) => i),
+  ]
+
+  gridOptions.data = []
+
+  for (let i = 0; i < res.length; i++) {
+    if (i > 2) {
+      const item = res[i]
+      const data = { ...item }
+      item.detailDataList.forEach((value, index) => {
+        data[`field${index}`] = value
+      })
+      gridOptions.data?.push(data)
+    }
+  }
+}
+
+const gridOptions = reactive<any>({
+  height: 600,
+  align: 'center',
+  border: 'none',
+  stripe: true,
+  exportConfig: {},
+  scrollY: { enabled: true },
+  scrollX: { enabled: true },
+  treeConfig: {
+    children: 'children',
+  },
+  columns: [
+    { type: 'seq', title: '序号', width: '100' },
+    { field: '-', title: '任务名称' },
+    { field: '-', title: '专业组' },
+    { field: '-', title: '合计' },
+    { field: '-', title: '-' },
+  ],
+  toolbarConfig: {
+    slots: {
+      buttons: 'toolbar_buttons',
+    },
+  },
+  data: [],
+})
+
+// 将表格和工具栏进行关联
+const xToolbar = ref<VxeToolbarInstance>()
+const TableRef = ref<VxeTableInstance>()
+nextTick(() => {
+  const $table = TableRef.value
+  const $toolbar = xToolbar.value
+  if (!$toolbar || !$table) return
+  $table.connect($toolbar)
+})
+
+const exportVisible = ref<boolean>(false)
+const exportLoading = ref<boolean>(false)
+
+const exportEvent = () => {
+  if (!TableRef.value) {
+    return
+  }
+  TableRef.value.setAllTreeExpand(true)
+  setTimeout(() => {
+    let label = ''
+    const getModelName = (list, value) => {
+      list.forEach((i) => {
+        if (i.value == value) {
+          label = i.label
+        }
+        if (i.children && i.children.length) {
+          getModelName(i.children, value)
+        }
+      })
+    }
+    getModelName(
+      modelOptions.value,
+      query.value.model[query.value.model.length - 1]
+    )
+
+    const fileName =
+      typeOptions.find((i) => i.value == Number(query.value.type))?.label +
+      label +
+      query.value.time[0] +
+      '-' +
+      query.value.time[1]
+
+    TableRef.value?.exportData({
+      filename: fileName,
+      sheetName: 'Sheet1',
+      type: 'xlsx',
+    })
+
+    exportVisible.value = false
+  }, 10)
+}
+</script>
+
+<style scoped lang="scss">
+.export {
+  width: 100%;
+}
+
+:deep(.xToolbar) {
+  position: absolute;
+  top: 8px;
+  right: 15px;
+  z-index: 10;
+  height: 34px;
+  background-color: #f8f8f9;
+  transform: translateY(50%);
+}
+
+:deep(.search-bar) {
+  display: flex;
+  align-items: center;
+
+  .left {
+    display: flex;
+    flex: 1;
+    justify-content: flex-start;
+  }
+
+  .search-type,
+  .search-model {
+    width: 158px;
+    height: 36px;
+    margin-right: 32px;
+
+    label {
+      font-size: 14px;
+    }
+
+    .label-floating {
+      font-size: 11px;
+    }
+  }
+
+  input {
+    font-size: 14px;
+  }
+
+  .el-input,
+  .el-input__wrapper {
+    height: 100%;
+  }
+
+  .label-floating {
+    color: #0c419a !important;
+  }
+
+  .search-time {
+    width: 280px;
+    height: 36px;
+
+    label {
+      font-size: 14px;
+    }
+
+    .label-floating {
+      font-size: 11px;
+    }
+  }
+}
+
+:deep(.table-content) {
+  position: relative;
+  width: 100%;
+
+  /* 默认显示所有vxe-table的滚动条 */
+  * {
+    scrollbar-width: auto !important;
+
+    &::-webkit-scrollbar {
+      display: block;
+      width: 10px !important;
+      height: 10px !important;
+      background-color: #f5f5f5 !important;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #cfcfcf !important;
+      border-radius: 10px;
+    }
+
+    &::-webkit-scrollbar-track {
+      border-radius: 10px;
+      box-shadow: inset 0 0 5px #f5f5f5 !important;
+    }
+  }
+
+  .vxe-header--column {
+    background-color: #fff !important;
+    background-image: linear-gradient(#ebeef5, #ebeef5),
+      linear-gradient(var(#ebeef5), var(#ebeef5));
+  }
+
+  .vxe-body--column {
+    background-color: #f9fbff;
+    background-image: none !important;
+  }
+}
+
+:deep(.del-dialog) {
+  --el-dialog-margin-top: 30vh;
+
+  .el-dialog__body {
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    letter-spacing: 0.09px;
+  }
+
+  .dialog-footer {
+    .clone {
+      color: #0c419a;
+    }
+  }
+}
+</style>

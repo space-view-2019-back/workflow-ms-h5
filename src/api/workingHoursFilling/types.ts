@@ -43,7 +43,7 @@ export interface WorkTypeSwap {
 export interface WorkTimeUpdateRecord {
   recordType: 1 | 2
   signKey: string
-  typeId: number
+  typeId: number | string
   workDate: string
   workTime: number
 }
@@ -78,13 +78,16 @@ export interface WorkTypeList {
 export interface WorkTimeRecordDetail {
   groupName: string
   model: boolean
+  workTime?: string | number
   detailList: DetailList2[]
 }
 
 interface DetailList2 {
+  groupName?: string
+  model?: boolean
   mainName: string
   subName?: null | string | string
-  workTime?: number
+  workTime?: string | number
   reqId?: string
   styleId: string
   delete: boolean
@@ -108,6 +111,128 @@ interface DetailList {
 export interface WorkTimeAddStyleRecord {
   description?: string
   styleId?: number
-  typeId?: number
+  typeId?: number | string
   workDate?: string
+}
+
+export interface WorkTypeModelList {
+  label: string
+  value: string
+  children: Child[]
+}
+
+interface Child {
+  label: string
+  value: string
+  children: any[]
+}
+
+export interface ProcessSelectList {
+  label: string
+  value: string
+  children?: any
+}
+
+export interface WorkTimeRecordTotal {
+  workTimeTotal: number
+  inputType?: number
+  workDate: string
+  dayCode: number
+  workTimeAvg: number
+  dayDetailList: DetailList[]
+}
+
+interface DetailList {
+  name: string
+  workTime: number
+}
+
+export interface WbsReportTotal {
+  endTime: string
+  startDate: string
+  styleId: string | null
+}
+
+export interface WbsReportTotalRES {
+  seqNo: string
+  taskName: string
+  techGroupList: string[]
+  workTimeTotal: string
+  detailDataList: string[]
+  children: Child[]
+  userTimeMap: UserTimeMap
+  techGroupSet: string[]
+  workTimeTempTotal: number
+}
+
+interface UserTimeMap {
+  [key: string]: number
+}
+
+interface Child {
+  seqNo: string
+  taskName: string
+  techGroupList: any[]
+  workTimeTotal: string
+  detailDataList: string[]
+  children: any[]
+  userTimeMap: UserTimeMap
+  techGroupSet: any[]
+  workTimeTempTotal: number
+}
+
+export interface WorkTimeReportTotalRES {
+  seqNo: string
+  mainDept: string
+  subDept: string
+  techGroup: string
+  userName: string
+  workTimeTotal: string
+  detailDataList: string[]
+  styleTimeMap: StyleTimeMap
+  workTimeTempTotal: number
+}
+
+interface StyleTimeMap {
+  [key: string]: number
+}
+
+// DEPT(1, "部门"),
+// GROUP(2, "科室"),
+type DeptType = '1' | '2'
+
+export interface DeptSave {
+  deptName: string
+
+  deptType: DeptType
+  id?: number | string
+  parentId?: number | string
+}
+
+export interface DeptListRES {
+  id: string
+  deptName: string
+  parentId: string
+  deptType: DeptType
+  children: DeptListRESChild[]
+}
+
+interface DeptListRESChild {
+  id: string
+  deptName: string
+  parentId: string
+  deptType: DeptType
+  children?: any
+}
+
+export interface DeptSelectListRES {
+  label: string
+  value: string
+  children: deptListRESChild[]
+}
+
+interface deptListRESChild {
+  label: string
+  value: string
+  children: deptListRESChild[]
 }

@@ -1,0 +1,814 @@
+<template>
+  <div class="mobile-working">
+    <div class="header">
+      <div class="working-hours">
+        <div class="month">月总工时: {{ workTimeTotal }}</div>
+        <div class="day">日均工时: {{ workTimeAvg }}</div>
+      </div>
+      <div class="user">
+        <img src="@/assets/icons/working-user.svg" />
+        <span>{{ User.nickname }}</span>
+      </div>
+    </div>
+    <div class="select-date">
+      <div class="select-box">
+        <UseSelect
+          :options="yearOptions"
+          :value="currentYear"
+          @change-value="changeYearValue"
+        />
+        <UseSelect
+          class="month-select"
+          :options="monthOptions"
+          :value="currentMonth"
+          @change-value="changeMonthValue"
+        />
+      </div>
+      <el-button
+        type="danger"
+        color="#ffffff"
+        @click="backCurrentDay"
+        class="back-day ml-2"
+      >
+        返回今日
+      </el-button>
+    </div>
+
+    <div class="working">
+      <el-calendar v-model="calendarValue" id="calendar">
+        <template #date-cell="{ data }">
+          <div
+            class="calendar-content"
+            :class="{ weekend: isWeekend(data.day) }"
+          >
+            <div class="content" @click.stop="clickDay(data)">
+              <div class="calendar-day">
+                <div class="day">
+                  {{ data.day.split('-').slice(2).join('-') }}
+                </div>
+
+                <!-- 工作日 -->
+                <div class="tag current" v-if="data.day == currentTime">今</div>
+
+                <div v-else>
+                  <!-- 工作日 -->
+                  <!-- <div class="tag" v-if="getDayCode(data.day) == 0">日</div> -->
+
+                  <!-- 节假日 -->
+                  <div class="tag" v-if="getDayCode(data.day) == 1">休</div>
+
+                  <!-- 调休日（上班 -->
+                  <div
+                    class="tag work-overtime"
+                    v-if="getDayCode(data.day) == 3"
+                  >
+                    班
+                  </div>
+                </div>
+              </div>
+              <div class="events"></div>
+              <div class="calendar-day-footer" v-if="dayDetailMap[data.day]">
+                <span
+                  :class="[
+                    getInputType(data.day),
+                    { 'input-type': getInputType(data.day) },
+                  ]"
+                ></span>
+                <span v-if="data.type != 'next-month'">
+                  {{ dayDetailMap[data.day].workTimeTotal }}h</span
+                >
+              </div>
+            </div>
+          </div>
+        </template>
+      </el-calendar>
+    </div>
+
+    <div class="set-working-hours">
+      <SetWorkingHours
+        :user-target-time="userTargetTime"
+        :user-id="queryParams.user"
+        @change="getWorkTimeRecordTotal"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  deptSelectList,
+  workTimeRecordTotal,
+} from '@/api/workingHoursFilling/index'
+import { DeptSelectListRES } from '@/api/workingHoursFilling/types'
+import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
+import { useUserStore } from '@/store/modules/user'
+import { useWorkingHours } from '@/store/modules/workingHours'
+import DateUtils from '@/utils/dateUtil'
+import EvenBus from '@/utils/eventbus'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import SetWorkingHours from './components/SetWorkingHours.vue'
+import UseSelect from './components/UseSelect.vue'
+import { WorkInputType, week } from './enum/index'
+
+const workTimeAvg = ref<number>(100)
+const workTimeTotal = ref<number>(20)
+// 当前时间
+const calendarValue = ref(new Date())
+// 用户点击日期
+const userTargetTime = ref<string>()
+const currentTime = ref()
+const User = useUserStore()
+const queryParams = ref<{ user: string[] }>({
+  user: [],
+})
+
+/**
+ * 获取月份选项
+ */
+const monthOptions = ref<{ label: string; value: number }[]>([])
+const currentMonth = ref(0)
+const getMonth = () => {
+  const month = new Date().getMonth() + 1 // 获取当前年份
+  currentMonth.value = month
+  for (let i = 1; i <= 12; i++) {
+    monthOptions.value.push({ label: i + '月', value: i })
+  }
+}
+getMonth()
+const changeMonthValue = (month: number) => {
+  currentMonth.value = month
+}
+
+/**
+ * 获取年选择项
+ */
+const yearOptions = ref<{ label: number; value: number }[]>([])
+const currentYear = ref(0)
+function getYearPicker() {
+  const year = new Date().getFullYear() // 获取当前年份
+  currentYear.value = year
+  for (let i = year - 30; i <= year + 30; i++) {
+    yearOptions.value.push({ label: i, value: i })
+  }
+}
+getYearPicker()
+const changeYearValue = (year: number) => {
+  currentYear.value = year
+}
+
+/**
+ * 返回今日
+ */
+const backCurrentDay = () => {
+  const year = new Date().getFullYear() // 获取当前年份
+  currentYear.value = year
+  const month = new Date().getMonth() + 1 // 获取当前年份
+  currentMonth.value = month
+  calendarValue.value = new Date()
+  userTargetTime.value = DateUtils.formatByDefault(new Date()).split(' ')[0]
+}
+
+const setWeek = () => {
+  const weekList = document.querySelectorAll('.el-calendar-table th')
+  console.log(weekList, 'weekList')
+
+  if (!weekList.length) {
+    return setTimeout(() => {
+      setWeek()
+    }, 10)
+  }
+
+  weekList.forEach((item, index) => {
+    item.innerHTML = week[index]
+  })
+}
+onMounted(() => {
+  setWeek()
+  getWorkTimeRecordTotal()
+})
+
+/**
+ * 获取填报统计(月)
+ */
+const dayDetailMap = ref<any>({})
+const getWorkTimeRecordTotal = async () => {
+  const date = new Date()
+  const time = DateUtils.formatByDefault(date).split(' ')[0]
+  currentTime.value = time
+  const month =
+    String(currentMonth.value).length > 1
+      ? currentMonth.value
+      : `0${currentMonth.value}`
+  const query = {
+    date: `${currentYear.value}-${month}-01`,
+  }
+
+  calendarValue.value = new Date(query.date)
+  const res = await workTimeRecordTotal(query)
+  res.info.dayDetailList.forEach((item: any) => {
+    dayDetailMap.value[item.workDate] = item
+  })
+  workTimeTotal.value = res.info.workTimeTotal || 0
+  workTimeAvg.value = res.info.workTimeAvg || 0
+  if (String(workTimeAvg.value).indexOf('.') > -1) {
+    workTimeAvg.value = Number(String(workTimeAvg.value.toFixed(3)))
+  }
+}
+
+const clickDay = (data: any) => {
+  const [year, month] = data.day.split('-')
+  userTargetTime.value = data.day
+  currentYear.value = year
+  currentMonth.value = Number(month)
+  if (String(month)[0] == '0') {
+    currentMonth.value = Number(String(month)[1])
+  }
+}
+
+const getDayCode = (day: string): number => {
+  if (!dayDetailMap.value[day]) {
+    return -1
+  }
+  return dayDetailMap.value[day].dayCode
+}
+
+/**
+ * 填写状态
+ */
+const getInputType = (day: string): string => {
+  if (!dayDetailMap.value[day]) {
+    return ''
+  }
+  return WorkInputType[dayDetailMap.value[day].inputType]
+}
+
+const isWeekend = (day: string): boolean => {
+  if (!dayDetailMap.value[day]) {
+    return false
+  }
+  return dayDetailMap.value[day].dayCode == 2
+}
+
+// 设置rem函数
+const setRem = () => {
+  const designWidth = 750 / 2
+  // 获取屏幕宽度
+  const screenWidth =
+    document.documentElement.clientWidth || document.body.clientWidth
+  // 设置html的根字体大小
+  document.documentElement.style.fontSize = screenWidth / designWidth + 'px'
+}
+onMounted(() => {
+  setRem()
+  // 监听屏幕尺寸变化
+  window.addEventListener('resize', setRem)
+})
+</script>
+
+<style scoped lang="scss">
+.mobile-working {
+  height: 100%; /* 假设设计稿上的高度为50px */
+  padding: 10rem 12rem;
+  font-size: 14rem;
+
+  .header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10rem;
+
+    .working-hours {
+      display: flex;
+      align-items: center;
+      height: 24rem;
+      color: #18181b;
+
+      .month,
+      .day {
+        width: 100rem;
+        padding: 4rem 8rem;
+        margin-right: 12rem;
+        font-size: 12rem;
+        line-height: 16rem; /* 133.333% */
+        background-color: #f4f4f5;
+        border-radius: 4px;
+      }
+    }
+
+    .user {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 12rem;
+
+      img {
+        width: 10rem;
+        height: 10rem;
+        margin-right: 2rem;
+      }
+    }
+  }
+
+  .select-date {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10rem;
+
+    .select-box {
+      display: flex;
+      flex: 1;
+      align-items: center;
+
+      :deep(.select) {
+        .left,
+        .right {
+          i {
+            font-size: 12rem !important;
+          }
+        }
+      }
+    }
+
+    :deep(.el-select) {
+      width: 74rem;
+      height: 28rem;
+      padding: 4rem 8rem;
+      background-color: #f4f4f5;
+      border-radius: 4rem;
+
+      .el-select__wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 0;
+        margin-top: 0 !important;
+        line-height: 16rem !important;
+        background-color: #f4f4f5;
+      }
+
+      .el-select__input {
+        height: 0 !important;
+      }
+
+      .el-select__selected-item {
+        span {
+          margin-left: 0 !important;
+          font-size: 10rem;
+        }
+      }
+    }
+
+    :deep(.select) {
+      width: 132rem;
+      height: 28rem;
+      margin-right: 12rem;
+      margin-left: 0;
+
+      .icon {
+        right: 35rem;
+        width: 14rem;
+        height: 15rem;
+      }
+
+      .left,
+      .right {
+        width: 28rem;
+        height: 28rem;
+        margin-right: 1rem;
+        border-radius: 6rem 0 0 6rem;
+      }
+
+      .right {
+        margin: 0;
+        margin-left: 1rem;
+        border-radius: 0 6rem 6rem 0;
+      }
+    }
+
+    :deep(.month-select) {
+      width: 114rem;
+    }
+  }
+
+  .back-day {
+    width: 52rem;
+    height: 21rem;
+    font-size: 10rem;
+    color: #0c419a;
+    border: 1px solid #0c419a;
+  }
+
+  :deep(.el-calendar) {
+    .el-calendar__header {
+      display: none;
+      border-bottom: 0;
+    }
+
+    .el-calendar-day {
+      padding: 0 !important;
+
+      .day {
+        font-size: 14px;
+        color: #969696;
+      }
+    }
+
+    .el-calendar-table__row {
+      .prev,
+      .next {
+        position: relative;
+
+        &::before {
+          position: absolute;
+          top: 0;
+          left: 1px;
+          width: calc(100% - 2px);
+          height: 100%;
+          content: ' ';
+          background-color: #fafafa;
+        }
+
+        .day {
+          color: #e0e0e0;
+        }
+      }
+
+      .is-today {
+        background-color: #eff6ff !important;
+      }
+
+      .is-selected {
+        background: none !important;
+
+        .calendar-content {
+          background: none !important;
+        }
+      }
+    }
+
+    .calendar-content {
+      height: 100%;
+      padding: 3rem;
+      padding-bottom: 0 !important;
+
+      .content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+
+      &:hover {
+        background-color: #eff6ff !important;
+      }
+
+      .calendar-day {
+        position: relative;
+        height: 19rem;
+
+        .tag {
+          position: absolute;
+          top: 3rem;
+          right: 0;
+          width: 12rem;
+          height: 12rem;
+          font-size: 9rem;
+          font-style: normal;
+          font-weight: 400;
+          line-height: 12rem;
+          color: #fff;
+          text-align: center;
+          background: #0c419a;
+          border: 0;
+          border-radius: 30px;
+          border-radius: 50%;
+        }
+
+        .work-overtime {
+          background-color: #b33f2e;
+        }
+
+        .current {
+          background-color: #006755;
+        }
+      }
+
+      .events {
+        height: 14rem;
+      }
+
+      .calendar-day-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 3rem;
+        padding-right: 0;
+        font-size: 9rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+        color: #0c419a;
+
+        .input-type {
+          width: 4rem;
+          height: 4rem;
+          background-color: #585757;
+          border-radius: 50%;
+        }
+
+        .NORMAL {
+          background-color: #047857;
+        }
+
+        .CANDIDATE {
+          background-color: #0c419a;
+        }
+
+        .MISSING {
+          background-color: #b33f2e;
+        }
+      }
+    }
+
+    .weekend {
+      background-color: #fafafa;
+    }
+
+    .el-calendar-table {
+      th {
+        padding: 3rem !important;
+        font-size: 10rem;
+        color: #898989;
+        text-align: left;
+        border: 1px solid #e8e8e8;
+
+        &:nth-child(1),
+        &:nth-child(7) {
+          background-color: #fafafa;
+        }
+      }
+    }
+
+    .el-calendar__body {
+      padding: 0;
+
+      .el-calendar-day {
+        height: 51rem;
+
+        .day {
+          font-size: 12rem;
+        }
+      }
+    }
+  }
+
+  .set-working-hours {
+    border: 1px;
+
+    :deep(.SetWorkingHours) {
+      padding: 0;
+      box-shadow: none;
+
+      .config {
+        display: none;
+      }
+    }
+  }
+}
+
+:deep(.dialog),
+:deep(.del-dialog) {
+  width: 94% !important;
+  padding: 16rem;
+
+  .el-dialog__title {
+    font-size: 13rem;
+  }
+
+  .el-dialog__header {
+    padding-bottom: 16rem;
+  }
+
+  .el-dialog__headerbtn {
+    width: 48rem;
+    height: 48rem;
+  }
+
+  .el-form {
+    width: 100%;
+    max-width: 100% !important;
+
+    .el-form-item {
+      align-items: center;
+    }
+  }
+
+  .el-form-item__label {
+    width: 100rem !important;
+    font-size: 12rem;
+  }
+
+  .el-form-item__content {
+    font-size: 12rem;
+    line-height: 32rem;
+  }
+
+  .el-form-item--default {
+    margin-bottom: 18rem;
+  }
+
+  .el-input__wrapper {
+    height: 32rem;
+  }
+
+  .el-button {
+    width: 57rem;
+    height: 32rem;
+    font-size: 14rem;
+  }
+
+  input {
+    font-size: 12rem;
+  }
+}
+
+:deep(.SetWorkingHours) {
+  padding: 16rem;
+
+  .config {
+    .left {
+      .garden {
+        width: 8rem;
+        height: 8rem;
+        margin-right: 8rem;
+      }
+    }
+
+    .right {
+      flex: 1;
+      padding-right: 16rem;
+      text-align: right;
+
+      .config-button {
+        height: 24rem;
+        font-size: 10rem;
+        line-height: 24rem;
+        border-radius: 100rem;
+      }
+    }
+  }
+
+  .day {
+    padding-right: 16rem;
+    margin-top: 16rem;
+    margin-bottom: 10rem;
+    font-size: 13rem;
+    line-height: 20rem; /* 153.846% */
+
+    .garden {
+      display: inline-block;
+      width: 8rem;
+      height: 8rem;
+      margin-right: 8rem;
+    }
+
+    .checkout-set {
+      padding: 0 10rem;
+      font-size: 12rem;
+      border-radius: 100rem;
+    }
+  }
+
+  .working-hours {
+    height: calc(100% - 65rem);
+    padding-right: 16rem;
+
+    &::-webkit-scrollbar {
+      width: 6rem !important;
+      height: 6rem !important;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 6rem;
+    }
+
+    &::-webkit-scrollbar-track {
+      border-radius: 6rem;
+    }
+
+    .item {
+      margin-bottom: 20rem;
+
+      .title {
+        height: 20rem;
+        padding: 0 10rem;
+        margin-bottom: 8rem;
+        font-size: 12rem;
+        line-height: 18rem;
+        border-radius: 6rem;
+
+        img {
+          width: 12rem;
+        }
+      }
+
+      .item-list,
+      .children-node {
+        min-height: 24rem;
+        padding-left: 8rem;
+        margin-bottom: 8rem;
+        font-size: 12rem;
+        line-height: 20rem;
+
+        .label {
+          display: -webkit-box; // 特别显示模式
+          max-width: 210rem;
+          font-weight: 350;
+          line-height: 14rem;
+          -webkit-box-orient: vertical; // 盒子中内容竖直排列
+        }
+
+        .labelDelete {
+          text-decoration: line-through; /* 添加删除线 */
+        }
+
+        .ipt {
+          margin-left: 20rem;
+
+          :deep(.el-input__wrapper) {
+            width: 140rem;
+            height: 28rem;
+          }
+
+          .el-input {
+            font-size: 12rem;
+          }
+
+          .text {
+            right: 8rem;
+            font-size: 12rem;
+          }
+        }
+
+        .hours {
+          font-size: 12rem;
+          letter-spacing: 0.1em;
+        }
+      }
+
+      .model-item-list {
+        .header {
+          margin-bottom: 7rem;
+        }
+
+        .children-title {
+          margin-left: 10rem;
+          font-size: 12rem;
+        }
+      }
+    }
+  }
+}
+
+:deep(.del-dialog) {
+  .el-dialog__body {
+    padding: 20rem 0;
+    font-size: 14rem;
+  }
+
+  .el-dialog__close {
+    font-size: 14rem;
+  }
+}
+</style>
+
+<style lang="scss">
+.cascader-popper {
+  li {
+    height: 34rem;
+    font-size: 10rem;
+  }
+
+  .el-cascader-menu {
+    min-width: 120rem;
+  }
+
+  .el-scrollbar__wrap {
+    height: 204rem;
+  }
+
+  .el-scrollbar {
+    .el-cascader-node__label {
+      padding-left: 10rem;
+    }
+
+    &:nth-child(2) {
+      .el-cascader-node__label {
+        padding-left: 15rem;
+      }
+    }
+  }
+}
+</style>

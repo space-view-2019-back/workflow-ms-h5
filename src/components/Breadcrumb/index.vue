@@ -11,11 +11,8 @@
             item.redirect === 'noredirect' || index === breadcrumbs.length - 1
           "
           class="text-base text-[#ffffff]"
-          >{{ item.meta.title }}
-          <span v-if="workingHoursStore.isShowWorkingHours">{{
-            item.meta.title
-          }}</span>
-          <span v-else> 分类管理 </span>
+        >
+          <span>{{ getLabel(item) }}</span>
         </span>
         <!-- 非最后一个 -->
         <a
@@ -63,6 +60,16 @@ function getBreadcrumb() {
       return item.meta && item.meta.title && item.meta.breadcrumb !== false
     })
   }, 100)
+}
+
+const getLabel = (item: RouteLocationMatched) => {
+  if (workingHoursStore.isShowClassifySetting) {
+    return '分类设置'
+  }
+  if (workingHoursStore.isShowExport || workingHoursStore.isShowWorkingHours) {
+    return '工时填报'
+  }
+  return item.meta.title
 }
 
 function isDashboard(route: RouteLocationMatched) {
