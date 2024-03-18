@@ -4,21 +4,22 @@
     <el-timeline>
       <el-timeline-item v-for="(log, index) in nodeLogs" :key="index">
         <template #dot>
-          <div class="node-index">{{ index + 1 > 99 ? '99+' : index + 1 }}</div>
+          <div class="node-index">
+            {{ index + 1 }}
+          </div>
         </template>
         <div>
           <span class="change-type">{{ getType(log) }}</span>
           <span>{{ log.createTime }}</span>
         </div>
-        <div class="change-status" v-if="log.logType === 3">
-          <!-- 状态变更 -->
-          <span>{{ getStatus(log, 'pre') }}</span>
-          <el-icon><Right /></el-icon>
-          <span>{{ getStatus(log, 'post') }}</span>
-        </div>
-        <div class="change-user" v-else>
-          <!-- 人员变更 -->
-          <div>类型：{{ log.logType === 1 ? '责任人' : '审核人' }}</div>
+        <!-- 人员变更 -->
+        <div
+          class="change-user"
+          v-if="
+            log.logType === LogTypeEnum.HANDLE_USER_CHANGE ||
+            log.logType === LogTypeEnum.APPLY_USER_CHANGE
+          "
+        >
           <div class="change-user-detail">
             <span style="color: #888">人员：</span>
             <span>{{ getUser(log, 'pre') }}</span>
@@ -26,7 +27,34 @@
             <span>{{ getUser(log, 'post') }}</span>
           </div>
         </div>
-        <div>操作人：{{ getOperateUser(log) }}</div>
+
+        <!-- 状态变更 -->
+        <div
+          class="change-status"
+          v-if="log.logType === LogTypeEnum.NODE_STATUS"
+        >
+          <span>{{ getStatus(log, 'pre') }}</span>
+          <el-icon><Right /></el-icon>
+          <span>{{ getStatus(log, 'post') }}</span>
+        </div>
+
+        <!-- 接入状态变更 -->
+        <div
+          class="change-user"
+          v-if="log.logType === LogTypeEnum.ACCESS_STATUS"
+        >
+          <div class="change-user-detail">
+            <span style="color: #888">接入状态：</span>
+            <span style="color: #888">{{ getAccessStatus(log, 'pre') }}</span>
+            <el-icon><Right /></el-icon>
+            <span
+              :style="{ color: log.nowValue == '0' ? '#e6a23c' : '#67c23a' }"
+              >{{ getAccessStatus(log, 'post') }}</span
+            >
+          </div>
+        </div>
+
+        <div>操作人：{{ getNickname(log) }}</div>
         <div v-if="log.description" class="description">
           说明：{{ log.description }}
         </div>
@@ -37,13 +65,11 @@
 </template>
 
 <script lang="ts" setup>
-import { NodeLogsType } from '@/api/node/types'
+import { LogTypeEnum, NodeLogsType } from '@/api/node/types'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { Right } from '@element-plus/icons-vue'
-import { computed } from 'vue'
 
 const workFlowStore = useWorkFlowStore()
-const userList = computed(() => workFlowStore.dutyUserList)
 
 const StatusLableMaps = {
   1: '未启动',
@@ -74,28 +100,38 @@ const getStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
 /**
  * 获取操作人
  */
-const getOperateUser = (log: NodeLogsType) => {
-  return userList.value.find((user) => {
-    return user.id === log.createUserId
-  })?.nickname
+const getNickname = (log: NodeLogsType) => {
+  return workFlowStore.userIdInfoMaps[log.createUserId]?.label
 }
 
 const getUser = (log: NodeLogsType, type: 'pre' | 'post') => {
-  if (type === 'pre') {
-    return userList.value.find((user) => {
-      return user.id === log.beforeValue
-    })?.nickname
-  } else {
-    return userList.value.find((user) => {
-      return user.id === log.nowValue
-    })?.nickname
-  }
+  const key = type === 'pre' ? 'beforeValue' : 'nowValue'
+  return workFlowStore.userIdInfoMaps[log[key]]?.label
 }
 const getType = (log: NodeLogsType) => {
-  if (log.logType === 3) {
-    return '状态变更'
+  switch (log.logType) {
+    case LogTypeEnum.HANDLE_USER_CHANGE:
+      return '责任人切换'
+    case LogTypeEnum.APPLY_USER_CHANGE:
+      return '审核人切换'
+    case LogTypeEnum.NODE_STATUS:
+      return '节点状态更改'
+    case LogTypeEnum.ACCESS_STATUS:
+      return '接入状态更改'
+    default:
+      return '变更'
+  }
+}
+
+const getAccessStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
+  const accessStatusLableMaps = {
+    1: '接入',
+    0: '不接入',
+  }
+  if (type === 'pre') {
+    return accessStatusLableMaps[log.beforeValue]
   } else {
-    return '人员变更'
+    return accessStatusLableMaps[log.nowValue]
   }
 }
 </script>
@@ -135,8 +171,8 @@ const getType = (log: NodeLogsType) => {
 
   .change-type {
     display: inline-block;
-    width: 70px;
     height: 20px;
+    padding: 0 4px;
     margin-right: 8px;
     line-height: 18px;
     color: #0c419a;
@@ -150,16 +186,19 @@ const getType = (log: NodeLogsType) => {
     display: flex;
     align-items: center;
     color: #0c419a;
+  }
 
-    .el-icon {
-      margin: 0 4px;
-    }
+  .el-icon {
+    margin: 0 4px;
   }
 
   .change-user {
+    margin-top: 8px;
+
     .change-user-detail {
       display: flex;
       align-items: center;
+      margin: 2px 0;
       color: #0c419a;
     }
   }

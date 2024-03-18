@@ -4,6 +4,9 @@ import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
 import { AccessStatusEnum, GroupTypeEnum } from '@/views/flow/types'
 
+import { Branch, Card } from '.'
+import { useNodeUtil } from './useNode'
+
 const workFlowStore = useWorkFlowStore()
 
 export function useProcess() {
@@ -16,7 +19,7 @@ export function useProcess() {
     const { success, info } = await getProcessById(processId)
     if (success) {
       const newCreateTime = info.createTime
-      const oldCreateTime = workFlowStore.defaultConfig?.createTime
+      const oldCreateTime = workFlowStore.getConfig?.createTime
       if (newCreateTime && oldCreateTime) {
         return newCreateTime === oldCreateTime
       }
@@ -27,6 +30,114 @@ export function useProcess() {
     isProcessLatest,
     updateBranchUpdateTime,
     updateAllNodeUpdateTime,
+    computedAccessTime,
+  }
+}
+
+/**
+ * 传入流程和节点targetId（targetId为null时为根节点），返回startTime和endTime
+ */
+function computedAccessTime(flow: any, targetId: string | null) {
+  let startTime = ''
+  let endTime = ''
+  if (!targetId) {
+    // 根节点添加时
+    startTime = workFlowStore.getConfig?.startTime
+    const findFirstAccessNode = flow.find(
+      (node: Card | Branch) => node.accessStatus === AccessStatusEnum.ACCESS
+    )
+    if (findFirstAccessNode) {
+      endTime = (findFirstAccessNode as Card | Branch).scheduledLastStartTime
+    }
+  } else {
+    // 非根节点添加时
+    const { getCardAndBranchByCardId } = useNodeUtil()
+    const { branch, card } = getCardAndBranchByCardId(flow, targetId)
+    if (branch) {
+      //如果是分支内部添加
+      if (branch.accessStatus === AccessStatusEnum.ACCESS) {
+        // 分支是接入状态时
+        const times = computedBranchInnerNodeTime(branch!, card!)
+        startTime = times.startTime
+        endTime = times.endTime
+      } else {
+        // 分支是未接入状态时，相当于求上一个节点的startTime和endTime
+        const findIndex = flow.findIndex((e) => e.id === branch.id)
+        const preTargetId = findIndex > 0 ? flow[findIndex - 1].id : null
+        const times = computedAccessTime(flow, preTargetId)
+        startTime = times.startTime
+        endTime = times.endTime
+      }
+    } else {
+      // 分支外部
+      const findIndex = flow.findIndex((e) => e.id === targetId)
+      const findPreFirstAccessNode = flow
+        .slice(0, findIndex + 1)
+        .findLast((e) => {
+          return e.accessStatus === AccessStatusEnum.ACCESS
+        })
+      if (findPreFirstAccessNode) {
+        startTime = (findPreFirstAccessNode as Card | Branch).scheduledEndTime
+      } else {
+        // 没有找到说明前边节点都是未接入，使用流程开始时间
+        startTime = workFlowStore.getConfig?.startTime
+      }
+      const findPostFirstAccessNode = flow.slice(findIndex + 1).find((e) => {
+        return e.accessStatus === AccessStatusEnum.ACCESS
+      })
+      if (findPostFirstAccessNode) {
+        endTime = (findPostFirstAccessNode as Card | Branch)
+          .scheduledLastStartTime
+      } else {
+        // 没有找到说明后边没有节点或全部是未接入节点，结束时间跟开始时间一样
+        endTime = startTime
+      }
+    }
+  }
+
+  if (!endTime) {
+    endTime = startTime
+  }
+  return {
+    startTime,
+    endTime,
+  }
+}
+
+/**
+ * 分支内部添加节点时，获取新节点的开始时间和结束时间
+ */
+function computedBranchInnerNodeTime(branch: Branch, card: Card) {
+  const findGroup = branch!.children.find(
+    (group) => group.id === card?.parentId
+  )
+  const findCardIndex = findGroup!.children.findIndex((e) => e.id === card.id)
+  let startTime = ''
+  let endTime = ''
+  const preAccessNode = findGroup!.children
+    .slice(0, findCardIndex + 1)
+    .findLast((e) => {
+      return e.accessStatus === AccessStatusEnum.ACCESS
+    })
+  if (preAccessNode) {
+    startTime = preAccessNode.scheduledEndTime
+  } else {
+    startTime = branch.scheduledStartTime
+  }
+  const postAccessNode = findGroup!.children
+    .slice(findCardIndex + 1)
+    .find((e) => {
+      return e.accessStatus === AccessStatusEnum.ACCESS
+    })
+
+  if (postAccessNode) {
+    endTime = postAccessNode.scheduledLastStartTime
+  } else {
+    endTime = branch.scheduledEndTime
+  }
+  return {
+    startTime,
+    endTime,
   }
 }
 
@@ -90,9 +201,8 @@ function updateAllNodeUpdateTime(flowMainData: any, info: any) {
  * scheduledEndTime 预计最早结束时间
  */
 function computedTime(flowMainData: any) {
-  const defaultConfig = workFlowStore.defaultConfig
-  if (!defaultConfig) return
-  const startTime = defaultConfig.startTime
+  const startTime = workFlowStore.getConfig?.startTime
+  if (!startTime) return
   for (let i = 0; i < flowMainData.length; i++) {
     const node = flowMainData[i]
     if (i === 0) {
@@ -142,10 +252,10 @@ function calculateEndTime(startTime: string, durationHours: string | number) {
 
   // 定义检查是否为工作日的函数
   function isWorkDay(date: Date) {
-    const isHolidayWork = workFlowStore.defaultConfig?.holidayCfg?.includes(
+    const isHolidayWork = workFlowStore.getConfig?.holidayCfg?.includes(
       HolidayEnum.Holiday
     )
-    const isWeekendWork = workFlowStore.defaultConfig?.holidayCfg?.includes(
+    const isWeekendWork = workFlowStore.getConfig?.holidayCfg?.includes(
       HolidayEnum.Weekend
     )
 
@@ -284,10 +394,10 @@ function calculateStartTime(endTime: string, durationHours: string | number) {
     const isWeekend = day === 6 || day === 0 // 0是周日，6是周六
     const currentDate = date.toISOString().split('T')[0]
     const isHoliday = workFlowStore.unWageMaps![currentDate] === 1
-    const isHolidayWork = workFlowStore.defaultConfig?.holidayCfg?.includes(
+    const isHolidayWork = workFlowStore.getConfig?.holidayCfg?.includes(
       HolidayEnum.Holiday
     )
-    const isWeekendWork = workFlowStore.defaultConfig?.holidayCfg?.includes(
+    const isWeekendWork = workFlowStore.getConfig?.holidayCfg?.includes(
       HolidayEnum.Weekend
     )
     return (!isWeekend || isWeekendWork) && (!isHoliday || isHolidayWork)

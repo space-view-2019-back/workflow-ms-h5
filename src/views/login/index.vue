@@ -100,11 +100,10 @@
 
       <el-button
         class="login-btn"
-        size="default"
         :loading="loading"
         style="width: 100%; margin-bottom: 30px"
         @click.prevent="handleLogin"
-        >登 录
+        ><span style="font-size: 16px">登 录</span>
       </el-button>
     </el-form>
   </div>
@@ -393,10 +392,10 @@ $light-gray: #eee;
     }
   }
 
-  .login-btn {
+  .login-btn.el-button {
     margin-top: 6%;
     font-family: '黑体', system-ui;
-    font-size: 16px;
+    font-size: 16px !important;
     font-weight: 600;
     color: #07275c;
     background-color: #ecf5ff !important;

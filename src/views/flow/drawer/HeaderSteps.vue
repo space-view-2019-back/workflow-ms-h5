@@ -1,7 +1,7 @@
 <template>
   <div
     class="steps-container"
-    v-if="nodeDetails.nodeType !== NodeOperateTypeEnum.MILEPOST"
+    v-if="nodeDetails?.nodeType !== NodeOperateTypeEnum.MILEPOST"
   >
     <div v-for="(item, index) in steps" :key="index" class="step-item">
       <div :class="{ active: index + 1 === currentStep }">
@@ -35,7 +35,7 @@ const props = defineProps({
 })
 
 const currentStep = computed(() => {
-  let nodeStatus = props.nodeDetails.nodeStatus as StatusEnum
+  let nodeStatus = props.nodeDetails?.nodeStatus as StatusEnum
   if (nodeStatus <= 4) {
     return nodeStatus
   } else {

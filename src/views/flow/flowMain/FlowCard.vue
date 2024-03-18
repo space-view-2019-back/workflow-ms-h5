@@ -1,5 +1,10 @@
 <template>
   <div class="flow-editor-node approval">
+    <!-- 顶部箭头 -->
+    <div class="top-arrow">
+      <el-icon color="#c4c4c4"><ArrowDownBold /></el-icon>
+    </div>
+
     <el-popover
       placement="right"
       trigger="contextmenu"
@@ -10,7 +15,8 @@
           <!-- 技术工作节点，矩形 -->
           <div
             class="larkflow-steps-rectangle-card"
-            :class="getClass(data.nodeStatus)"
+            :id="data.id"
+            :class="getClass(data)"
             v-if="data.nodeType === NodeTypeEnum.TECHNOLOGY"
           >
             <div class="larkflow-card-content" v-if="perspectiveMode">
@@ -68,7 +74,8 @@
           <!-- 质量工作节点，椭圆 -->
           <div
             class="larkflow-steps-ellipse-card"
-            :class="getClass(data.nodeStatus)"
+            :class="getClass(data)"
+            :id="data.id"
             v-else-if="data.nodeType === NodeTypeEnum.QUALITY"
           >
             <div class="larkflow-card-content" v-if="perspectiveMode">
@@ -117,7 +124,7 @@
             </div>
           </div>
           <!-- 里程碑 -->
-          <div class="larkflow-steps-circular-card" v-else>
+          <div class="larkflow-steps-circular-card" v-else :id="data.id">
             <div class="larkflow-card-content" v-if="true">
               <el-tooltip
                 class="box-item"
@@ -129,13 +136,28 @@
               </el-tooltip>
             </div>
           </div>
-          <div class="card-hover-btns" v-if="user.isSYS_MANAGE">
+          <div
+            class="card-hover-btns"
+            v-if="
+              user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'
+            "
+          >
             <el-button size="small" link @click.stop="delCard">
               <svg-icon icon-class="delete" />
             </el-button>
             <el-button size="small" link @click.stop="linkNode">
               <svg-icon icon-class="link2" />
             </el-button>
+          </div>
+          <!-- 是否关联流程、节点和被关联 -->
+          <div class="join-process-node">
+            <svg-icon
+              icon-class="joinProcess"
+              color="#0c419a"
+              v-if="data.joinProcessId"
+            />
+            <svg-icon icon-class="joinNode" v-if="data.joinNodeId" />
+            <svg-icon icon-class="associated" v-if="data.associated" />
           </div>
         </div>
       </template>
@@ -144,14 +166,17 @@
         link
         class="to-branch"
         @click="cardToBranch"
-        v-if="user.isSYS_MANAGE"
+        v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
         >转为分支</el-button
       >
+      <span v-else> 关联子节点不支持右击事件</span>
     </el-popover>
     <div class="bottom-v-line"></div>
     <!-- 主分支 -->
-    <el-icon class="add-node-btn bottom-btn" v-if="user.isSYS_MANAGE"
-      ><CirclePlus />
+    <el-icon
+      class="add-node-btn bottom-btn"
+      v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
+      ><Plus />
       <div class="expand-bottom-btn"></div>
       <div class="bottom-btn-hover">
         <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
@@ -172,19 +197,42 @@
         </div>
       </div>
     </el-icon>
+
+    <!-- 节点关联节点dialog -->
+    <el-dialog v-model="dialogVisible" width="405">
+      <span>是否关联到该节点流程</span>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" link @click="dialogVisible = false"
+            >取 消</el-button
+          >
+          <el-button
+            type="primary"
+            @click="joinNode"
+            :loading="joinNodeLoading"
+          >
+            确 定
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 <script setup lang="ts">
+import { getNodeListApi, joinNodeApi } from '@/api/node'
+import { getProcessTimeApi } from '@/api/process'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
-import { CirclePlus, StarFilled } from '@element-plus/icons-vue'
-import { PropType, computed } from 'vue'
+import { ArrowDownBold, Plus, StarFilled } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { PropType, computed, ref } from 'vue'
 
 import { Card } from '../hooks'
-import { NodeOperateTypeEnum, NodeTypeEnum, StatusEnum } from '../types'
+import { useNodeUtil } from '../hooks/useNode'
+import { AccessStatusEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
@@ -225,25 +273,38 @@ const getAbbrName = computed(
 /**
  * 节点状态
  */
-const getClass = computed(() => (nodeStatus: StatusEnum) => {
-  switch (nodeStatus) {
-    case 1:
-      return 'un_start'
-    case 2:
-      return 'start'
-    case 3:
-      return 'apply'
-    case 4:
-      return 'complete'
-    case 5:
-      return 'delay'
-    case 6:
-      return 'reject'
-    default:
-      break
+const getClass = (node: Card) => {
+  if (
+    workFlowStore.currentFlow === 'FlowNodeData' &&
+    !workFlowStore.defaultChildConfig
+  ) {
+    // 当前处于节点关联节点的查看模式
+    if (node.join) {
+      return 'join'
+    }
+    return 'un_start'
+  } else {
+    if (node.accessStatus === AccessStatusEnum.NO_ACCESS) {
+      return 'no_access'
+    }
+    switch (node.nodeStatus) {
+      case 1:
+        return 'un_start'
+      case 2:
+        return 'start'
+      case 3:
+        return 'apply'
+      case 4:
+        return 'complete'
+      case 5:
+        return 'delay'
+      case 6:
+        return 'reject'
+      default:
+        return 'un_start'
+    }
   }
-})
-
+}
 const formatTime = (time: string) => {
   return dateUtil.format(new Date(time), 'MM/dd HH:mm')
 }
@@ -255,8 +316,58 @@ const formatDuration = (workDuration: number | string) => {
 }
 
 // 左单击
+const joinNodeId = ref('')
+const dialogVisible = ref(false)
 function handleCard() {
-  EvenBus.$emit('showDrawer', props.data)
+  if (workFlowStore.currentFlow === 'FlowNodeData') {
+    if (workFlowStore.defaultChildConfig) {
+      // 第一次关联节点时，defaultChildConfig有值，打开确认关联对话框
+      joinNodeId.value = props.data.id!
+      dialogVisible.value = true
+    } else {
+      // 父流程点击已经被关联的节点时，defaultChildConfig没有值，展开对话框
+      EvenBus.$emit('showDrawer', props.data)
+    }
+  } else {
+    EvenBus.$emit('showDrawer', props.data)
+  }
+}
+
+// 关联节点
+const joinNodeLoading = ref(false)
+const joinNode = async () => {
+  const nodeId = workFlowStore.currentNodeId
+  const { success } = await joinNodeApi(nodeId, joinNodeId.value)
+  if (success) {
+    ElMessage.success('关联成功')
+    dialogVisible.value = false
+    workFlowStore.setCurrentFlow('flowMainData')
+    const processId = workFlowStore.getConfig.id!
+    const promise = await getNodeListApi(processId)
+    if (promise.success) {
+      workFlowStore.setFlowMainData(promise.info)
+      const { getCardAndBranchByCardId } = useNodeUtil()
+      const { card } = getCardAndBranchByCardId(
+        workFlowStore.getFlowData,
+        workFlowStore.currentNodeId
+      )
+      if (card) {
+        EvenBus.$emit('showDrawer', card)
+        await setProcessInfo(processId)
+      }
+    }
+  }
+  joinNodeLoading.value = false
+}
+
+/**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
+  }
 }
 
 function delCard() {
@@ -313,6 +424,13 @@ function cardToBranch() {
 <style lang="scss" scoped>
 .flow-editor-node-container {
   position: relative;
+
+  .join-process-node {
+    position: absolute;
+    top: 8px;
+    left: 4px;
+    display: flex;
+  }
 
   .card-hover-btns {
     display: none;
@@ -512,12 +630,12 @@ function cardToBranch() {
 
 .un_start {
   color: #333;
-  background-color: #ccc !important;
+  background-color: #fff !important;
 }
 
 .start {
   color: #333;
-  background-color: #fff !important;
+  background-color: #ced9eb !important;
 }
 
 .apply {
@@ -532,11 +650,29 @@ function cardToBranch() {
 
 .delay {
   color: #333;
-  background-color: #ff8d1a !important;
+  background-color: #f0b323 !important;
 }
 
 .reject {
   color: #fff;
-  background-color: #d43030 !important;
+  background-color: #b33f2e !important;
+}
+
+.join {
+  color: #006755;
+  background-color: #b0e2be !important;
+}
+
+.no_access {
+  color: #333;
+  background-color: #ccc !important;
+}
+
+:deep(.el-dialog__body) {
+  display: flex;
+  align-items: center;
+  height: 60px !important;
+  font-size: 14px;
+  font-weight: 600;
 }
 </style>

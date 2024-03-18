@@ -30,6 +30,7 @@ export const useAppStore = defineStore('app', () => {
     opened: getSidebarStatus() !== 'closed',
     withoutAnimation: false,
   })
+  const statusInfo = ref('')
 
   // actions
   function toggleSidebar(withoutAnimation: boolean) {
@@ -63,14 +64,20 @@ export const useAppStore = defineStore('app', () => {
     setSize(val)
   }
 
+  function setStatusInfo(info: string) {
+    statusInfo.value = info
+  }
+
   return {
     device,
     sidebar,
     size,
+    statusInfo,
     toggleDevice,
     changeSize,
     toggleSidebar,
     closeSideBar,
     openSideBar,
+    setStatusInfo,
   }
 })

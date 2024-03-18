@@ -31,22 +31,34 @@ export function useNode() {
   }
 
   // 更新流程节点 node为branch或card, isNotStatusAccessChanged状态是否没有发生改变
-  async function updateNodeList(node: any, isNotStatusAccessChanged: boolean) {
+  /**
+   * 更新流程节点
+   * @param node 当前节点
+   * @param { string[] } accessStatusChangedIdList 接入状态变化的id集合
+   * @returns
+   */
+  async function updateNodeList(
+    node: Card | Branch | Array<Card | Branch>,
+    accessStatusChangedIdList?: string[]
+  ) {
     let nodeList: any[] = []
-    if (node?.groupType === GroupTypeEnum.CARD) {
+    if (Array.isArray(node)) {
+      nodeList = extractTree(cloneDeep(node))
+    } else if (node?.groupType === GroupTypeEnum.CARD) {
       nodeList.push(node)
     } else if (node?.groupType === GroupTypeEnum.BRANCH) {
       nodeList = flatTree([cloneDeep(node)])
-    } else if (Array.isArray(node)) {
-      nodeList = extractTree(cloneDeep(node))
     }
-    if (isNotStatusAccessChanged) {
-      // 节点状态没有改变时，移除accessStatus字段
-      nodeList = cloneDeep(nodeList)
-      nodeList.forEach((node) => {
+    // 节点状态没有改变时，移除accessStatus字段
+    nodeList = cloneDeep(nodeList)
+    nodeList.forEach((node) => {
+      if (
+        !accessStatusChangedIdList ||
+        !accessStatusChangedIdList.includes(node.id)
+      ) {
         delete node.accessStatus
-      })
-    }
+      }
+    })
     const { success, info } = await updateNodeListApi({
       processNodeList: nodeList,
     })
@@ -65,10 +77,10 @@ export function useNode() {
 
   // 判断节点是否是最新的
   async function isNodeLatest(
-    node: any
+    node: Card
   ): Promise<{ isLatest: boolean; updateTime: string } | undefined> {
     const { id, updateTime: oldTime } = node
-    const { success, info } = await getNodeUpdateTime(id)
+    const { success, info } = await getNodeUpdateTime(id!)
     if (success) {
       const isLatest = info && info === oldTime
       return { isLatest, updateTime: info }

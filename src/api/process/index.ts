@@ -3,6 +3,7 @@ import http from '@/utils/request'
 import {
   BasicModel,
   CopyProcess,
+  ProcessInfo,
   QueryParams,
   RemoveBranch,
   SaveOrUpdateResult,
@@ -62,4 +63,28 @@ export function getProcessById(
  */
 export function removeBranch(data: RemoveBranch): Promise<BasicModel<any>> {
   return http.post('/processNode/removeBranch', data)
+}
+
+/**
+ * 更新计算时间
+ */
+export function updateCalcTimeApi(
+  calcHour: number,
+  nodeId: string
+): Promise<BasicModel<any>> {
+  return http.post('/processNode/updateCalcTime', {
+    calcHour,
+    nodeId,
+  })
+}
+
+/**
+ * 获取流程更新时间
+ */
+export function getProcessTimeApi(
+  processId: string
+): Promise<BasicModel<ProcessInfo>> {
+  return http.postForm('/process/getProcessTime', {
+    processId,
+  })
 }

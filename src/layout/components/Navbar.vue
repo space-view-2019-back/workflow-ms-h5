@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import qxsj_logo_mini from '@/assets/logo.png'
 import qxsj_logo from '@/assets/qxsj_logo.png'
-import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
-import { useSettingsStore } from '@/store/modules/settings'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
 import { UserFilled } from '@element-plus/icons-vue'
 import { useWindowSize } from '@vueuse/core'
 import { ElMessageBox } from 'element-plus'
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { RouteRecordRaw, useRoute, useRouter } from 'vue-router'
 
 import NavMenu from './NavMenu.vue'
@@ -21,23 +19,12 @@ interface MenuType {
 
 const permissionStore = usePermissionStore()
 
-const appStore = useAppStore()
 const tagsViewStore = useTagsViewStore()
 const userStore = useUserStore()
-const settingsStore = useSettingsStore()
 
 const route = useRoute()
 const router = useRouter()
 const { width } = useWindowSize()
-
-const src = ref(
-  'https://s2.loli.net/2022/04/07/gw1L2Z5sPtS8GIl.gif?imageView2/1/w/80/h/80'
-)
-const device = computed(() => appStore.device)
-
-function toggleSideBar() {
-  appStore.toggleSidebar(true)
-}
 
 function logout() {
   ElMessageBox.confirm('确定注销并退出系统吗？', '提示', {
@@ -161,6 +148,7 @@ watch(
 
     .userinfo-name {
       font-family: '黑体', system-ui;
+      font-size: 14px;
       font-weight: 600;
       color: rgb(0 0 0 / 87%);
       text-align: right;

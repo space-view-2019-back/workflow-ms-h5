@@ -1,15 +1,27 @@
 <template>
-  <div class="flow-editor-node route" v-if="data?.children?.length">
+  <div
+    class="flow-editor-node route"
+    v-if="data?.children?.length"
+    :id="data.id"
+  >
+    <!-- 顶部箭头 -->
+    <div class="top-arrow">
+      <el-icon color="#c4c4c4"><ArrowDownBold /></el-icon>
+    </div>
+    <div class="temp-time1">{{ data?.scheduledStartTime }}</div>
+    <div class="temp-time2">{{ data?.scheduledEndTime }}</div>
     <div class="top-h-line"></div>
     <el-button
-      class="add-branch"
+      class="add-branch add-branch-btn"
       :disabled="!user.isSYS_MANAGE"
+      v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
       plain
       round
       @click="addBranch"
     >
       添加分支
     </el-button>
+    <el-button class="add-branch" v-else plain round> 分支 </el-button>
     <div class="branches">
       <flow-branch
         :data="item"
@@ -19,8 +31,10 @@
     </div>
     <div class="bottom-h-line"></div>
     <div class="bottom-v-line"></div>
-    <el-icon class="add-node-btn bottom-btn" v-if="user.isSYS_MANAGE"
-      ><CirclePlus />
+    <el-icon
+      class="add-node-btn bottom-btn"
+      v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
+      ><Plus />
       <div class="expand-bottom-btn"></div>
       <div class="add-node-btn-con">
         <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
@@ -46,11 +60,14 @@
 <script setup lang="ts">
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useUserStore } from '@/store/modules/user'
+import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
-import { CirclePlus } from '@element-plus/icons-vue'
+import { ArrowDownBold, Plus } from '@element-plus/icons-vue'
 
 import { NodeOperateTypeEnum } from '../types'
 import FlowBranch from './FlowBranch.vue'
+
+const workFlowStore = useWorkFlowStore()
 
 const props = defineProps({
   data: { type: Object },
@@ -156,5 +173,22 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
   height: 28px;
   padding: 7px 15px;
   background-color: #fff;
+}
+
+.add-branch-btn {
+  color: #0c419a;
+  background-color: #f7fbff;
+}
+
+.temp-time1 {
+  position: absolute;
+  top: 16px;
+  left: -100px;
+}
+
+.temp-time2 {
+  position: absolute;
+  top: 40px;
+  left: -100px;
 }
 </style>

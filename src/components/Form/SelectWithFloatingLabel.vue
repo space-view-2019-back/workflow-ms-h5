@@ -11,7 +11,7 @@
     <el-select
       v-model="selectedValue"
       filterable
-      clearable
+      :clearable="clearable"
       @change="handleChange"
       @focus="handleFocus(true)"
       @blur="handleFocus(false)"
@@ -39,10 +39,12 @@ type PropsType = {
   options: Options
   modelValue: string | string[] | undefined
   multiple?: boolean
+  clearable?: boolean
 }
 const props = withDefaults(defineProps<PropsType>(), {
   options: () => [],
   label: '',
+  clearable: true,
 })
 
 const emits = defineEmits(['update:modelValue', 'change'])
@@ -88,7 +90,7 @@ function handleChange(value: string | string[] | undefined) {
 
 .label-floating {
   position: absolute;
-  top: -3px;
+  top: -5px;
   left: 10px;
   z-index: 1;
   font-size: 12px;

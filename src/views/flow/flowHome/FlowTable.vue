@@ -14,7 +14,7 @@
     align="center"
   >
     <vxe-column type="seq" width="70" fixed="left" title="序号"></vxe-column>
-    <vxe-column field="style" title="型号" width="130"></vxe-column>
+    <vxe-column field="styleName" title="型号" width="130"></vxe-column>
     <vxe-column field="techGroup" title="专业组" width="130"></vxe-column>
     <vxe-column field="name" title="流程名称" min-width="200"></vxe-column>
     <vxe-column
@@ -34,23 +34,23 @@
     </vxe-column>
     <vxe-column title="创建流程人" min-width="130">
       <template #default="{ row }">
-        {{ getCreateUser(row.createUserId) }}
+        {{ getNickname(row.createUserId) }}
       </template>
     </vxe-column>
     <vxe-column title="默认审核人" min-width="130">
       <template #default="{ row }">
-        {{ getDefApplyUser(row.defApplyUserId) }}
+        {{ getNickname(row.defApplyUserId) }}
       </template>
     </vxe-column>
     <vxe-column title="操作" min-width="200">
       <template #default="{ row }">
-        <el-button
+        <!-- <el-button
           v-if="user.isSYS_MANAGE"
           link
           style="color: #0c419a"
           @click="copyFlow(row)"
           >复制
-        </el-button>
+        </el-button> -->
         <el-button
           link
           style="color: #0c419a"
@@ -86,51 +86,35 @@
 </template>
 
 <script lang="ts" setup>
-import { User } from '@/api/auth/types'
 import { getNodeListApi } from '@/api/node'
-import { getListPageApi, removeProcessApi } from '@/api/process'
+import {
+  getListPageApi,
+  getProcessTimeApi,
+  removeProcessApi,
+} from '@/api/process'
 import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
+import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash-es'
+// import { cloneDeep } from 'lodash-es'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { VxeTableInstance } from 'vxe-table'
 
 import { useMaps } from '../hooks/index'
-import { useOptions } from '../hooks/useOptionsList'
 import { StatusEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
+const appStore = useAppStore()
 
 const xTable = ref<VxeTableInstance>()
 
-/**
- * 所有用户信息
- */
-const { getAllUser } = useOptions()
-const userIdInfoMaps = ref({})
-
 onMounted(async () => {
   EvenBus.$on('queryTable', async (params: QueryParams | null) => {
-    if (!Object.keys(userIdInfoMaps.value).length) {
-      const users = await getAllUser()
-      users?.forEach((user: User) => {
-        userIdInfoMaps.value[user.id] = user
-      })
-      workFlowStore.setUserIdInfoMaps(userIdInfoMaps.value)
-    }
     await updateTable(params || queryParams.value)
   })
-  if (!Object.keys(userIdInfoMaps.value).length) {
-    const users = await getAllUser()
-    users?.forEach((user: User) => {
-      userIdInfoMaps.value[user.id] = user
-    })
-    workFlowStore.setUserIdInfoMaps(userIdInfoMaps.value)
-  }
   await updateTable(queryParams.value)
 })
 onUnmounted(() => {
@@ -140,9 +124,9 @@ onUnmounted(() => {
 /**
  * 获取创建者名字
  */
-const getCreateUser = computed(() => (createUserId: string) => {
-  return userIdInfoMaps.value[createUserId]?.nickname
-})
+const getNickname = (userId: string) => {
+  return workFlowStore.userIdInfoMaps[userId]?.label
+}
 
 /**
  * 获取状态描述
@@ -150,13 +134,6 @@ const getCreateUser = computed(() => (createUserId: string) => {
 const { statusLabelMaps } = useMaps()
 const getStatus = computed(() => (status: StatusEnum) => {
   return statusLabelMaps[status]
-})
-
-/**
- * 获取默认审核人
- */
-const getDefApplyUser = computed(() => (defApplyUserId: string) => {
-  return userIdInfoMaps.value[defApplyUserId]?.nickname
 })
 
 /**
@@ -181,9 +158,9 @@ const updateTable = async (params: QueryParams | null) => {
 /**
  * 复制流程
  */
-const copyFlow = (row: SaveOrUpdateResult) => {
-  EvenBus.$emit('openCreateFlowDialog', { row: cloneDeep(row), mode: 'copy' })
-}
+// const copyFlow = (row: SaveOrUpdateResult) => {
+//   EvenBus.$emit('openCreateFlowDialog', { row: cloneDeep(row), mode: 'copy' })
+// }
 /**
  * 查看流程
  */
@@ -192,12 +169,25 @@ const handleFlow = async (row: SaveOrUpdateResult) => {
   try {
     const { success, info } = await getNodeListApi(row.id as string)
     if (success) {
+      workFlowStore.setCurrentFlow('flowMainData')
       workFlowStore.setInitState()
       workFlowStore.setFlowMainData(info)
       EvenBus.$emit('goWorkFlow', row)
+      appStore.setStatusInfo(workFlowStore.getConfig.name)
+      await setProcessInfo(row.id!)
     }
   } finally {
     row.handleLoading = false
+  }
+}
+
+/**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
   }
 }
 

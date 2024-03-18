@@ -107,3 +107,11 @@ export interface User {
   techGroup: string
   onLine: boolean
 }
+
+export interface UserCascaderList {
+  label: string
+  value: string
+  disabled?: boolean
+  techGroup: null | string
+  children: UserCascaderList[]
+}

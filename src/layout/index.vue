@@ -6,6 +6,7 @@ import { useSettingsStore } from '@/store/modules/settings'
 import { useWindowSize } from '@vueuse/core'
 import { computed, watchEffect } from 'vue'
 
+import StatusBar from './components/StatusBar.vue'
 import { AppMain, Navbar, Settings } from './components/index'
 
 const { width } = useWindowSize()
@@ -52,6 +53,8 @@ watchEffect(() => {
 function handleOutsideClick() {
   appStore.closeSideBar(false)
 }
+
+const statusInfo = computed(() => appStore.statusInfo)
 </script>
 
 <template>
@@ -68,8 +71,11 @@ function handleOutsideClick() {
       <div :class="{ 'fixed-header': fixedHeader }">
         <navbar />
         <!-- <tags-view v-if="showTagsView" /> -->
+
+        <!-- 状态栏 -->
+        <StatusBar v-if="statusInfo" :status-info="statusInfo" />
         <!-- 面包屑导航栏 -->
-        <breadcrumb />
+        <breadcrumb v-else />
       </div>
 
       <!--主页面-->

@@ -9,7 +9,7 @@
       :model="form"
       ref="ruleFormRef"
       :rules="rules"
-      :label-width="115"
+      :label-width="138"
       label-position="left"
     >
       <BaseCascader
@@ -28,6 +28,15 @@
         :options="proGroupOptions"
         placeholder="请选择专业组"
       />
+      <BaseSelect
+        v-model="form.systemGroup"
+        label="分系统工作名称："
+        prop-name="systemGroup"
+        allow-create
+        default-first-option
+        :options="systemGroupOptions"
+        placeholder="请选择分系统工作名称"
+      />
       <el-form-item label="流程名称：" prop="name">
         <el-input
           class="el-input-Warning"
@@ -40,14 +49,16 @@
         <el-checkbox-group
           v-model="form.holidayCfg"
           class="el-checkbox-group-vacation"
+          :disabled="Boolean(form.nodeId) || mode === 'modify'"
         >
-          <el-checkbox :label="HolidayEnum.Holiday" border>节假日</el-checkbox>
-          <el-checkbox :label="HolidayEnum.Weekend" border>周末</el-checkbox>
+          <el-checkbox :value="HolidayEnum.Holiday" border>节假日</el-checkbox>
+          <el-checkbox :value="HolidayEnum.Weekend" border>周末</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
       <el-form-item label="开始时间：" prop="startTime">
         <div class="startTime">
           <el-date-picker
+            :disabled="Boolean(form.nodeId)"
             v-model="form.startTime"
             type="datetime"
             placeholder="请选择开始时间"
@@ -83,13 +94,15 @@
           :suffix-icon="WarningFilled"
         />
       </el-form-item>
-      <BaseSelect
-        v-model="form.defApplyUserId"
-        label="默认审核人："
-        prop-name="defApplyUserId"
-        :options="getApproverList"
-        placeholder="请选择默认审核人"
-      />
+      <el-form-item label="默认审核人：" prop="defApplyUserId">
+        <el-cascader
+          class="w-full"
+          :options="workFlowStore.userList"
+          v-model="form.defApplyUserId"
+          :show-all-levels="false"
+          filterable
+        ></el-cascader>
+      </el-form-item>
     </el-form>
     <template #footer>
       <span class="dialog-footer">
@@ -109,7 +122,9 @@
 </template>
 
 <script lang="ts" setup>
-import { copyProcess, saveOrUpdate } from '@/api/process'
+import { BasicModel } from '@/api/auth/types'
+import { joinProcessApi } from '@/api/node'
+import { copyProcess, getProcessTimeApi, saveOrUpdate } from '@/api/process'
 import {
   HolidayEnum,
   SaveOrUpdateResult,
@@ -117,14 +132,20 @@ import {
 } from '@/api/process/types'
 import BaseCascader from '@/components/Form/BaseCascader.vue'
 import BaseSelect from '@/components/Form/BaseSelect.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
+import { findParents } from '@/utils/arrayUtil'
 import EvenBus from '@/utils/eventbus'
 import { WarningFilled } from '@element-plus/icons-vue'
 import { ElMessage, FormInstance, FormRules } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 
+import { Card } from '../hooks'
+import { useNodeUtil } from '../hooks/useNode'
+
 const workFlowStore = useWorkFlowStore()
+const appStore = useAppStore()
 
 const mode = ref<'create' | 'modify' | 'copy'>('create')
 
@@ -159,9 +180,27 @@ const rules = reactive<FormRules>({
       trigger: 'change',
     },
   ],
+  systemGroup: [
+    {
+      required: true,
+      message: '请选择分系统',
+      trigger: 'change',
+    },
+  ],
   name: [
-    { required: true, message: '请输入流程名称', trigger: 'blur' },
-    { min: 1, max: 20, message: '1-20字之内', trigger: 'blur' },
+    {
+      required: true,
+      validator: (rule: any, value: any, callback: any) => {
+        if (value.trim() === '') {
+          callback(new Error('请输入流程名称'))
+        } else if (value.trim().length < 1 || value.trim().length > 20) {
+          callback(new Error('1-20字之内'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
   ],
   startTime: [
     {
@@ -199,6 +238,7 @@ const modelOptions = computed(() => workFlowStore.styleList)
 const baseForm = {
   style: [], // styleId 和 styleIdList 的暂存
   techGroup: '', //专业组
+  systemGroup: '',
   name: '',
   holidayCfg: [],
   startTime: '',
@@ -207,7 +247,7 @@ const baseForm = {
   squareDesc: '表示由项目办产保助理直接负责的产保工作项目。',
   triangleDesc:
     '表示跨专业组、跨部门的工作项目，原则上总体专业设计部内部的工作项目自行闭环，跨部门的工作项目由室 (中心) 专项调度，必要时由项目办计划助理协助。',
-  defApplyUserId: '',
+  defApplyUserId: [],
 }
 const form = ref<any>(cloneDeep(baseForm))
 
@@ -217,16 +257,19 @@ const form = ref<any>(cloneDeep(baseForm))
 const proGroupOptions = computed(() => workFlowStore.userGroupList)
 
 /**
- * 审核人
+ * 分系统工作名称列表
  */
-const getApproverList = computed(() => {
-  return workFlowStore.approverList.map((e) => {
-    return {
-      label: e.nickname,
-      value: e.id,
-    }
-  })
-})
+const systemGroupOptions = computed(() => workFlowStore.systemGroupList)
+
+/**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
+  }
+}
 
 /**
  * 创建或编辑流程
@@ -238,19 +281,50 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
     if (valid) {
       loading.value = true
       try {
-        if (mode.value === 'create' || mode.value === 'modify') {
-          const { success, info } = await saveOrUpdate(
-            formatFormData(form.value)
-          )
+        if (mode.value === 'create') {
+          let promise: BasicModel<any>
+          let formData = formatFormData(form.value)
+          if (form.value.nodeId) {
+            promise = await joinProcessApi(formData, form.value.nodeId)
+          } else {
+            promise = await saveOrUpdate(formData)
+          }
+          if (!promise.success) return
+          if (form.value.nodeId) {
+            // 如果是创建子流程
+            workFlowStore.setCurrentFlow('flowChildData')
+            workFlowStore.setInitState()
+            await setProcessInfo(promise.info.id)
+            // 赋值joinProcessName和joinProcessId
+            const { getCardAndBranchByCardId } = useNodeUtil()
+            const { card } = getCardAndBranchByCardId(
+              workFlowStore.flowMainData,
+              form.value.nodeId!
+            )
+            card!.joinProcessName = form.value.name
+            card!.joinProcessId = promise.info.id
+            EvenBus.$emit('goWorkFlow', {
+              ...cloneDeep(formData),
+              joinUseNodeId: form.value.nodeId,
+              id: promise.info.id,
+            })
+            appStore.setStatusInfo(workFlowStore.getFlowName)
+            EvenBus.$emit('closeDrawer')
+          } else {
+            workFlowStore.setCurrentFlow('flowMainData')
+            workFlowStore.setInitState()
+            await setProcessInfo(promise.info.id)
+            EvenBus.$emit('goWorkFlow', { ...formData, id: promise.info.id })
+            appStore.setStatusInfo(workFlowStore.getFlowName)
+          }
+          ElMessage.success('创建成功')
+        } else if (mode.value === 'modify') {
+          const { success } = await saveOrUpdate(formatFormData(form.value))
           if (!success) return
           workFlowStore.setInitState()
-          if (mode.value === 'create') {
-            ElMessage.success('创建成功')
-            EvenBus.$emit('goWorkFlow', info)
-          } else {
-            ElMessage.success('修改成功')
-          }
-        } else if (mode.value === 'copy') {
+          ElMessage.success('修改成功')
+        } else {
+          // 复制
           const { success } = await copyProcess(formatFormData(form.value))
           if (!success) return
           workFlowStore.setInitState()
@@ -258,6 +332,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
         }
         EvenBus.$emit('queryTable', null)
         dialogFormVisible.value = false
+        formEl.resetFields()
       } finally {
         loading.value = false
       }
@@ -270,8 +345,9 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
 function formatFormData(formData: any): saveOrUpdateType {
   const cloneForm = cloneDeep(formData)
   if (mode.value === 'create') {
-    cloneForm.id && delete cloneForm.id
+    cloneForm.id && delete cloneForm.ida
     cloneForm.styleId = cloneForm.style[cloneForm.style.length - 1]
+    cloneForm.startTime = resetSecond(cloneForm.startTime)
   } else if (mode.value === 'modify') {
     cloneForm.styleId = cloneForm.style[cloneForm.style.length - 1]
   } else {
@@ -283,8 +359,14 @@ function formatFormData(formData: any): saveOrUpdateType {
       (item: string[]) => item[item.length - 1]
     )
   }
+  cloneForm.defApplyUserId =
+    cloneForm.defApplyUserId[cloneForm.defApplyUserId.length - 1]
   delete cloneForm.style
   return cloneForm
+}
+
+function resetSecond(timeString: string) {
+  return timeString.slice(0, -2) + '00'
 }
 
 interface Process {
@@ -298,25 +380,59 @@ onMounted(() => {
       if (mode.value !== 'create') {
         // 如果上一次打开过复制或修改，则清空表单
         form.value = cloneDeep(baseForm)
-        setTimeout(() => {
-          nextTick(() => {
-            ruleFormRef.value?.clearValidate()
-          })
-        }, 0)
       }
       mode.value = 'create'
     } else if (process.mode === 'modify') {
       mode.value = 'modify'
-      form.value = { ...process.row, style: [] }
+      form.value = { ...process.row }
+      form.value.style = findParents(modelOptions.value, process.row!.styleId!)
+      const defApplyUserId = process.row!.defApplyUserId
+      form.value.defApplyUserId =
+        workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
     } else if (process.mode === 'copy') {
       mode.value = 'copy'
       form.value = { ...process.row, style: [] }
+      const defApplyUserId = process.row!.defApplyUserId
+      form.value.defApplyUserId =
+        workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
     }
+    setTimeout(() => {
+      nextTick(() => {
+        ruleFormRef.value?.clearValidate()
+      })
+    }, 0)
+    delete form.value.nodeId
     dialogFormVisible.value = true
   })
+
+  // 创建子流程, 子流程的开始时间等于主流程的预计最早开始时间
+  EvenBus.$on('createChildFlowDialog', (card: Card) => {
+    mode.value = 'create'
+    form.value = cloneDeep(baseForm)
+    form.value.nodeId = card.id!
+    const { styleId, techGroup, systemGroup, holidayCfg, defApplyUserId } =
+      workFlowStore.getConfig || {}
+    form.value.style = findParents(modelOptions.value, styleId!)
+    form.value.techGroup = techGroup
+    form.value.systemGroup = systemGroup
+    console.log(holidayCfg)
+
+    form.value.holidayCfg = holidayCfg.map((e: HolidayEnum) => Number(e))
+    form.value.startTime = card.scheduledStartTime
+    form.value.defApplyUserId =
+      workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
+    dialogFormVisible.value = true
+    setTimeout(() => {
+      nextTick(() => {
+        ruleFormRef.value?.clearValidate()
+      })
+    }, 0)
+  })
 })
+
 onUnmounted(() => {
   EvenBus.$off('openCreateFlowDialog')
+  EvenBus.$off('createChildFlowDialog')
 })
 </script>
 <style lang="scss">

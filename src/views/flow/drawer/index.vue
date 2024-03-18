@@ -21,6 +21,7 @@ import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { onMounted, onUnmounted, ref } from 'vue'
 
+import { Card } from '../hooks'
 import DrawerContent from './DrawerContent.vue'
 import HeaderSteps from './HeaderSteps.vue'
 
@@ -28,7 +29,7 @@ const workFlowStore = useWorkFlowStore()
 
 const drawerVisible = ref(false)
 
-const nodeDetails = ref({})
+const nodeDetails = ref<Card>({})
 
 const openDrawer = () => {
   workFlowStore.setDrawerOpen(true)
@@ -39,22 +40,27 @@ const closeDrawer = () => {
 }
 
 onMounted(() => {
-  EvenBus.$on('showDrawer', (data: any) => {
+  EvenBus.$on('showDrawer', (data: Card | null) => {
+    if (!data) return
     nodeDetails.value = data
     drawerVisible.value = true
     const flowMain = document.getElementsByClassName('flow-main')[0]
     ;(flowMain as HTMLElement).style['cursor'] = 'default'
   })
+  EvenBus.$on('closeDrawer', closeDrawer)
 })
 
 onUnmounted(() => {
   EvenBus.$off('showDrawer')
+  EvenBus.$off('closeDrawer')
 })
 </script>
 <style lang="scss">
 .flow-main-el-drawer {
   .el-drawer {
+    top: 120px;
     width: 600px !important;
+    height: calc(100% - 120px);
 
     .el-drawer__header {
       padding: 0;

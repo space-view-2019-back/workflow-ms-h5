@@ -21,7 +21,8 @@
           {{ defaultConfig?.squareDesc }}
         </div>
         <div>
-          <span class="triangle"></span> {{ defaultConfig?.triangleDesc }}
+          <span class="triangle"></span>
+          {{ defaultConfig?.triangleDesc }}
         </div>
         <div class="star">
           <el-icon class="star-icon">
@@ -31,7 +32,7 @@
         </div>
       </div>
     </el-popover>
-    <el-button type="info" @click="handleBack">
+    <el-button type="info" @click="handleBack" :loading="loading">
       <svg-icon icon-class="back" />
     </el-button>
     <el-button type="info" :icon="Top" @click="scrollToTop"></el-button>
@@ -39,24 +40,67 @@
 </template>
 
 <script setup lang="ts">
+import { getNodeListApi } from '@/api/node'
+import { getProcessTimeApi } from '@/api/process'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
+import EvenBus from '@/utils/eventbus'
 import { StarFilled, Top, Warning } from '@element-plus/icons-vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+
+import { useNodeUtil } from '../hooks/useNode'
 
 const workFlowStore = useWorkFlowStore()
+const appStore = useAppStore()
 
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 const changeMode = (mode: any) => {
   workFlowStore.setPerspectiveMode(mode)
 }
 
-const defaultConfig = computed(() => workFlowStore.defaultConfig)
+const defaultConfig = computed(() => workFlowStore.getConfig)
 
 const emit = defineEmits(['goFlowHome'])
-const handleBack = () => {
-  emit('goFlowHome')
-  workFlowStore.setInitState()
+
+const loading = ref(false)
+const handleBack = async () => {
+  if (workFlowStore.currentFlow === 'flowMainData') {
+    emit('goFlowHome')
+    workFlowStore.setInitState()
+    appStore.setStatusInfo('流程总览')
+  } else {
+    // 返回到主流程，需要重新请求，更新流程最新时间
+    loading.value = true
+    workFlowStore.setCurrentFlow('flowMainData')
+    const processId = workFlowStore.getConfig.id!
+    try {
+      const { success, info } = await getNodeListApi(processId)
+      if (success) {
+        workFlowStore.setFlowMainData(info)
+        const { getCardAndBranchByCardId } = useNodeUtil()
+        const { card } = getCardAndBranchByCardId(
+          workFlowStore.flowMainData,
+          workFlowStore.currentNodeId
+        )
+        EvenBus.$emit('showDrawer', card)
+        appStore.setStatusInfo(defaultConfig.value.name)
+        await setProcessInfo(processId)
+      }
+    } finally {
+      loading.value = false
+    }
+  }
+}
+
+/**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
+  }
 }
 
 const scrollToTop = () => {
@@ -149,13 +193,13 @@ const scrollToTop = () => {
     right: 80px;
     bottom: 80px;
     z-index: 999;
-    display: flex;
+    display: inline-flex;
     flex-direction: column;
+    align-items: center;
 
     .el-button {
-      width: 20px;
       height: 20px;
-      padding: 8px;
+      padding: 3px;
       margin: 0;
 
       // 排除第一个button

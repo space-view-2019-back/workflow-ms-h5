@@ -43,6 +43,8 @@ export interface SaveOrUpdateResult extends saveOrUpdate {
   delLoading?: boolean
   handleLoading?: boolean
   holidayCfg: HolidayEnum[]
+  joinUseNodeId: string
+  systemGroup: string
 }
 
 /**
@@ -62,4 +64,10 @@ export interface CopyProcess extends SaveOrUpdateResult {
 export interface RemoveBranch {
   branchId: string
   saveCardIds: string[]
+}
+
+export interface ProcessInfo {
+  nodeUpdateTime: string
+  processEndTime: string
+  processUpdateTime: string
 }

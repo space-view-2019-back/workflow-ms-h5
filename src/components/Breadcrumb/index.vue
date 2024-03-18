@@ -1,7 +1,7 @@
 <template>
   <el-breadcrumb
     separator-class="el-icon-arrow-right"
-    class="flex h-[50px] items-center bg-[#0c419a] pl-8"
+    class="flex h-[48px] items-center bg-[#0c419a] pl-8"
   >
     <transition-group name="breadcrumb">
       <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="item.path">
@@ -10,13 +10,13 @@
           v-if="
             item.redirect === 'noredirect' || index === breadcrumbs.length - 1
           "
-          class="text-base text-[#ffffff]"
+          class="breadcrumb-text text-[#ffffff]"
           >{{ item.meta.title }}</span
         >
         <!-- 非最后一个 -->
         <a
           v-else
-          class="text-base text-[#ffffff]"
+          class="breadcrumb-text text-[#ffffff]"
           @click.prevent="handleLink(item)"
         >
           {{ item.meta.title }}
@@ -98,15 +98,25 @@ onBeforeMount(() => {
 </script>
 
 <style lang="scss" scoped>
-.app-breadcrumb.el-breadcrumb {
+:deep(.el-breadcrumb) {
   display: inline-block;
   margin-left: 8px;
-  font-size: 14px;
+  font-size: 14px !important;
   line-height: 50px;
+
+  .breadcrumb-text {
+    font-size: 14px !important;
+  }
 
   .no-redirect {
     color: #97a8be;
     cursor: text;
+  }
+}
+
+:deep(.el-breadcrumb__inner) {
+  .breadcrumb-text {
+    font-size: 14px !important;
   }
 }
 </style>

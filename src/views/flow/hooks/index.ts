@@ -1,6 +1,7 @@
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { getSnowFlakeId } from '@/utils/idUtils'
 import { cloneDeep } from 'lodash-es'
+import { computed } from 'vue'
 
 import { useNodeUtil } from '../hooks/useNode'
 import {
@@ -12,6 +13,13 @@ import {
 } from '../types'
 
 const workFlowStore = useWorkFlowStore()
+const processId = computed(() => {
+  if (workFlowStore.currentFlow === 'flowMainData') {
+    return workFlowStore.defaultConfig?.id
+  } else {
+    return workFlowStore.defaultChildConfig?.id
+  }
+})
 const { getCardAndBranchByCardId } = useNodeUtil()
 export function useMaps() {
   const statusLabelMaps = {
@@ -43,34 +51,6 @@ export function useMaps() {
   }
   return { statusLabelMaps, statusButtonMaps, statusWarningButtonMaps }
 }
-
-/* 判断节点的前一个节点是否已经完成 */
-// export const judgePreviousNodeCompletedOrNot = (
-//   allNodes: any,
-//   currentNode: any
-// ) => {
-//   let preNodeCompleted = null;
-//   recursionNode(allNodes, currentNode);
-//   return preNodeCompleted;
-
-//   function recursionNode(tree: any[], currentNode: any) {
-//     let size = tree.length;
-//     for (let i = 0; i < size; i++) {
-//       let element = tree[i];
-//       if (element.fakeId === currentNode.fakeId) {
-//         if (i > 0) {
-//           let preNode = tree[i - 1];
-//           preNodeCompleted = preNode.nodeStatus;
-//         } else {
-//           preNodeCompleted = StatusEnum.COMPLETE;
-//         }
-//         break;
-//       } else if (element.children.length) {
-//         recursionNode(element.children, currentNode);
-//       }
-//     }
-//   }
-// };
 
 export function judgePreviousNodeCompletedOrNot(
   allNodes: any,
@@ -239,8 +219,8 @@ export interface Card {
   parentId: string | null
   nodeStatus: StatusEnum
   name: string
-  dutyUser: any
-  approveUser: any
+  dutyUserId: string
+  approveUserId: string
   description: string
   workDuration: number | string
   preNodeId: null | string
@@ -252,33 +232,49 @@ export interface Card {
   actualEndTime: string
   accessStatus: AccessStatusEnum
   techGroupType: TechGroupTypeEnum
+  techGroup: string
   id?: string
   updateTime?: string
   children: any[]
+  joinProcessName?: string
+  joinProcessId?: string
+  joinNodeId?: string
+  joinNodeName?: string
+  join?: boolean // 当前节点下是否被关联
+  processTime: string
+  associated: boolean // 当前节点是否被关联
 }
-export const createCard = (nodeType?: NodeTypeEnum): Card => {
+export const createCard = (
+  nodeType: NodeTypeEnum,
+  startTime: string,
+  endTime: string
+): Card => {
+  const isMilepost = nodeType === NodeTypeEnum.MILEPOST
   return {
     delayDescription: '',
     groupType: GroupTypeEnum.CARD,
-    nodeType: nodeType || NodeTypeEnum.TECHNOLOGY,
-    processId: workFlowStore.defaultConfig?.id,
+    nodeType: nodeType,
+    processId: processId.value,
     fakeId: getSnowFlakeId(),
     parentId: null,
     nodeStatus: StatusEnum.UN_START,
     name: '',
-    dutyUser: createEmptyUser(),
-    approveUser: createEmptyUser(),
+    dutyUserId: '',
+    approveUserId: workFlowStore.getConfig?.defApplyUserId,
     description: '',
     workDuration: 0,
     preNodeId: null,
-    scheduledStartTime: '',
-    scheduledEndTime: '',
-    scheduledLastStartTime: '',
-    scheduledLastEndTime: '',
+    scheduledStartTime: isMilepost ? '' : startTime,
+    scheduledEndTime: isMilepost ? '' : startTime,
+    scheduledLastStartTime: isMilepost ? '' : endTime,
+    scheduledLastEndTime: isMilepost ? '' : endTime,
     actualStartTime: '',
     actualEndTime: '',
     accessStatus: AccessStatusEnum.ACCESS,
     techGroupType: TechGroupTypeEnum.SQUARE,
+    techGroup: '',
+    processTime: '',
+    associated: false,
     children: [],
   }
 }
@@ -301,23 +297,29 @@ export interface Group {
   scheduledLastStartTime: string
   scheduledLastEndTime: string
   id?: string
+  processTime: string
 }
-export const createGroup = (card?: Card): Group => {
-  const newIns = card || createCard()
+export const createGroup = (
+  card: Card | null,
+  startTime: string,
+  endTime: string
+): Group => {
+  const newIns = card || createCard(NodeTypeEnum.TECHNOLOGY, startTime, endTime)
   const newGroup: Group = {
     groupType: GroupTypeEnum.GROUP,
     nodeStatus: 1, // 只有两种状态，1 和 4
     nodeType: 1,
-    processId: workFlowStore.defaultConfig?.id,
+    processId: processId.value,
     fakeId: getSnowFlakeId(),
     parentId: '',
     preNodeId: null,
     children: [],
     workDuration: 0,
-    scheduledStartTime: '',
-    scheduledEndTime: '',
-    scheduledLastStartTime: '',
-    scheduledLastEndTime: '',
+    scheduledStartTime: startTime,
+    scheduledEndTime: startTime,
+    scheduledLastStartTime: endTime,
+    scheduledLastEndTime: endTime,
+    processTime: '',
   }
   newIns.parentId = newGroup.fakeId
   newGroup.children.push(newIns)
@@ -343,26 +345,31 @@ export interface Branch {
   scheduledLastEndTime: string
   children: Group[]
   updateTime?: string
+  accessStatus?: AccessStatusEnum
+  processTime: string
 }
-export const createBranch = (): Branch => {
+export const createBranch = (startTime: string, endTime: string): Branch => {
+  // const defaultStartTime = startTime || workFlowStore.getConfig?.startTime
+  // const defaultEndTime = endTime || defaultStartTime
   const newBranch: Branch = {
     groupType: GroupTypeEnum.BRANCH,
     nodeStatus: 1, // 只有两种状态，1 和 4
     nodeType: 1,
-    processId: workFlowStore.defaultConfig?.id,
+    processId: processId.value,
     id: '',
     fakeId: getSnowFlakeId(),
     parentId: '',
     workDuration: 0,
-    scheduledStartTime: '',
-    scheduledEndTime: '',
-    scheduledLastStartTime: '',
-    scheduledLastEndTime: '',
+    scheduledStartTime: startTime,
+    scheduledEndTime: startTime,
+    scheduledLastStartTime: endTime,
+    scheduledLastEndTime: endTime,
     children: [],
+    processTime: '',
   }
   /* 创建两个group */
   for (let i = 0; i < 2; i++) {
-    const newGroup = createGroup()
+    const newGroup = createGroup(null, startTime, endTime)
     newGroup.parentId = newBranch.fakeId
     newBranch.children.push(newGroup)
   }
@@ -370,22 +377,24 @@ export const createBranch = (): Branch => {
 }
 
 /**
- * 根据已存在card创建分支
+ * 根据已存在card创建分支，card目前只能是接入状态
  */
-export const createBranchByCard = (card: any) => {
-  const newBranch: any = {
+export const createBranchByCard = (card: Card) => {
+  const newBranch: Branch = {
     groupType: GroupTypeEnum.BRANCH,
     nodeStatus: 1, // 只有两种状态，1 和 4
     nodeType: 1,
-    processId: workFlowStore.defaultConfig?.id,
+    processId: processId.value,
     id: '',
     fakeId: getSnowFlakeId(),
     parentId: '',
     workDuration: 0,
-    scheduledStartTime: '',
-    scheduledEndTime: '',
-    scheduledLastStartTime: '',
-    scheduledLastEndTime: '',
+    scheduledStartTime: card.scheduledStartTime,
+    scheduledEndTime: card.scheduledEndTime,
+    scheduledLastStartTime: card.scheduledLastStartTime,
+    scheduledLastEndTime: card.scheduledLastEndTime,
+    accessStatus: AccessStatusEnum.ACCESS,
+    processTime: '',
     children: [],
   }
   /* 创建两个group */
@@ -393,13 +402,74 @@ export const createBranchByCard = (card: any) => {
     let newGroup
     if (i === 0) {
       card = cloneDeep(card)
-      card.id = null
-      newGroup = createGroup(card)
+      delete card.id
+      newGroup = createGroupByCard(card, false)
     } else {
-      newGroup = createGroup()
+      newGroup = createGroupByCard(card, true)
     }
     newGroup.parentId = newBranch.fakeId
     newBranch.children.push(newGroup)
   }
   return newBranch
+}
+
+export const createGroupByCard = (card: Card, isRight: boolean): Group => {
+  let newIns: Card
+  if (isRight) {
+    // 创建右侧card
+    newIns = createCardByCard(card)
+  } else {
+    newIns = card
+  }
+  const newGroup: Group = {
+    groupType: GroupTypeEnum.GROUP,
+    nodeStatus: 1, // 只有两种状态，1 和 4
+    nodeType: 1,
+    processId: processId.value,
+    fakeId: getSnowFlakeId(),
+    parentId: '',
+    preNodeId: null,
+    children: [],
+    workDuration: 0,
+    scheduledStartTime: card.scheduledStartTime,
+    scheduledEndTime: isRight ? card.scheduledStartTime : card.scheduledEndTime,
+    scheduledLastStartTime: isRight
+      ? card.scheduledLastEndTime
+      : card.scheduledLastStartTime,
+    scheduledLastEndTime: card.scheduledLastEndTime,
+    processTime: '',
+  }
+  newIns.parentId = newGroup.fakeId
+  newGroup.children.push(newIns)
+  return newGroup
+}
+
+export const createCardByCard = (card: Card): Card => {
+  return {
+    delayDescription: '',
+    groupType: GroupTypeEnum.CARD,
+    nodeType: NodeTypeEnum.TECHNOLOGY,
+    processId: processId.value,
+    fakeId: getSnowFlakeId(),
+    parentId: null,
+    nodeStatus: StatusEnum.UN_START,
+    name: '',
+    dutyUserId: '',
+    approveUserId: workFlowStore.getConfig?.defApplyUserId,
+    description: '',
+    workDuration: 0,
+    preNodeId: null,
+    scheduledStartTime: card.scheduledStartTime,
+    scheduledEndTime: card.scheduledStartTime,
+    scheduledLastStartTime: card.scheduledLastEndTime,
+    scheduledLastEndTime: card.scheduledLastEndTime,
+    actualStartTime: '',
+    actualEndTime: '',
+    accessStatus: AccessStatusEnum.ACCESS,
+    techGroupType: TechGroupTypeEnum.SQUARE,
+    techGroup: '',
+    processTime: '',
+    associated: false,
+    children: [],
+  }
 }

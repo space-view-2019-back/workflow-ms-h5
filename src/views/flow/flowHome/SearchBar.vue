@@ -2,7 +2,7 @@
   <div class="search-bar-container">
     <el-form ref="ruleFormRef" :model="queryParams" :inline="true">
       <el-form-item class="title">
-        <span class="text-base font-bold">查询条件：</span>
+        <span class="left-title">查询条件：</span>
       </el-form-item>
       <el-form-item class="def-el-form-item">
         <cascader-with-floating-label
@@ -40,6 +40,7 @@
         :icon="Plus"
         type="primary"
         plain
+        :loading="loading"
         @click="createFlow()"
         >创建</el-button
       >
@@ -56,6 +57,8 @@ import EvenBus from '@/utils/eventbus'
 import { Plus, Search } from '@element-plus/icons-vue'
 import type { FormInstance } from 'element-plus'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
+
+import { useOptions } from '../hooks/useOptionsList'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
@@ -81,13 +84,19 @@ const statusOptions = computed(() => [
 /**
  * 创建流程
  */
+const loading = ref(false)
 const createFlow = async () => {
+  loading.value = true
+  const { getOptions } = useOptions()
+  await getOptions('USER_GROUP_LIST')
+  await getOptions('ROLE_LIST')
+  await getOptions('NODE_DELAY_LIST')
+  await getOptions('SYSTEM_LIST')
+  loading.value = false
   EvenBus.$emit('openCreateFlowDialog', { mode: 'create' })
 }
 
 function formatStyle(style: string[] | null) {
-  console.log(style)
-
   if (style && style.length > 0) {
     return style[style.length - 1]
   }
@@ -116,6 +125,12 @@ watch(queryParams, (newValue) => {
 
   .title {
     margin-right: 10px;
+
+    .left-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+    }
   }
 
   .def-el-input.el-input {

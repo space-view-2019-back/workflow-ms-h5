@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container" v-loading="pageLoading">
     <!-- 首页 -->
     <FlowHome v-if="isFlowHome" />
 
@@ -10,6 +10,10 @@
     </div>
     <!-- 流程图页：功能按钮和辅助信息 -->
     <FlowTools v-if="!isFlowHome" @go-flow-home="goFlowHome" />
+    <!-- 创建流程对话框 -->
+    <CreateFlowDialog />
+    <!-- 关联流程的流程列表对话框 -->
+    <JoinFlowNodeDialog />
   </div>
 </template>
 
@@ -17,17 +21,21 @@
 import { getUnWageListApi } from '@/api/basic'
 import { SaveOrUpdateResult } from '@/api/process/types'
 import { modeListApi } from '@/api/work'
+import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
-import EvenBus from '@/utils/eventbus'
+import EventBus from '@/utils/eventbus'
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
+import JoinFlowNodeDialog from './drawer/JoinFlowNodeDialog.vue'
 import FlowDrawer from './drawer/index.vue'
+import CreateFlowDialog from './flowHome/CreateFlowDialog.vue'
 import FlowHome from './flowHome/index.vue'
 import FlowTools from './flowMain/FlowTools.vue'
 import FlowMain from './flowMain/index.vue'
 import { useOptions } from './hooks/useOptionsList'
 
 const workFlowStore = useWorkFlowStore()
+const appStore = useAppStore()
 const isFlowHome = ref<boolean>(true)
 
 const goFlowHome = () => {
@@ -81,23 +89,31 @@ async function getModelCascader() {
 /**
  * 获取可选列表
  */
-const { getOptions, getDutyUser, getApproverList } = useOptions()
+const { getOptions, getAllUser } = useOptions()
+const pageLoading = ref(false)
 onMounted(async () => {
-  EvenBus.$on('goWorkFlow', (config: SaveOrUpdateResult) => {
+  appStore.setStatusInfo('流程总览')
+
+  EventBus.$on('goWorkFlow', (config: SaveOrUpdateResult) => {
     isFlowHome.value = false
     workFlowStore.setDefaultConfig(config)
-    initScroll()
+    // initScroll()
   })
-  getUnWageList()
-  getOptions('USER_GROUP_LIST')
-  getModelCascader()
-  getOptions('ROLE_LIST')
-  getOptions('NODE_DELAY_LIST')
-  getDutyUser()
-  getApproverList()
+  pageLoading.value = true
+  await getUnWageList()
+  await getOptions('USER_GROUP_LIST')
+  await getModelCascader()
+  await getOptions('ROLE_LIST')
+  await getOptions('NODE_DELAY_LIST')
+  await getOptions('SYSTEM_LIST')
+  await getAllUser()
+  pageLoading.value = false
 })
+
 onUnmounted(() => {
-  EvenBus.$off('goWorkFlow')
+  EventBus.$off('goWorkFlow')
+  workFlowStore.$reset()
+  appStore.setStatusInfo('')
 })
 </script>
 <style lang="scss" scope>

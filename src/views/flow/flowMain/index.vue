@@ -13,9 +13,12 @@
               <div class="larkflow-path-startnode-bottom-line-btn">
                 <el-icon
                   class="add-node-btn bottom-btn"
-                  v-if="user.isSYS_MANAGE"
+                  v-if="
+                    user.isSYS_MANAGE &&
+                    workFlowStore.currentFlow !== 'FlowNodeData'
+                  "
                 >
-                  <CirclePlus />
+                  <Plus />
                   <div class="expand-bottom-btn"></div>
                   <div class="bottom-btn-hover">
                     <div
@@ -54,18 +57,34 @@
       </div>
     </div>
   </div>
+  <!-- 更新流程dialog -->
+  <el-dialog
+    v-model="updateDialogVisible"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
+    :show-close="false"
+    title="提示"
+    width="380"
+  >
+    <span style="font-size: 14px">当前流程不是最新，请立即刷新后操作</span>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="updateProcess" type="primary">确定</el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { removeBranch } from '@/api/process'
+import { getNodeListApi } from '@/api/node'
+import { getProcessTimeApi, removeBranch } from '@/api/process'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
-import dateUtil from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
-import { CirclePlus } from '@element-plus/icons-vue'
-import { cloneDeep } from 'lodash'
-import { computed, onMounted, onUnmounted } from 'vue'
+import { Plus } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import {
   Branch,
@@ -78,62 +97,84 @@ import {
 } from '../hooks'
 import { useNode } from '../hooks/useNode'
 import { useProcess } from '../hooks/useProcess'
-import { GroupTypeEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
+import { AccessStatusEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
 import FlowEditorNode from './FlowEditorNode.vue'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
 
-const flowMainData = computed(() => workFlowStore.flowMainData)
+const flowMainData = computed(() => {
+  if (workFlowStore.currentFlow === 'flowMainData') {
+    return workFlowStore.flowMainData
+  } else {
+    return workFlowStore.flowChildData
+  }
+})
 
-const { removeNodeById, saveNode, updateNodeList } = useNode()
-const { updateFlowTime, updateBranchUpdateTime, updateAllNodeUpdateTime } =
-  useProcess()
+const { removeNodeById, saveNode } = useNode()
+const { computedAccessTime } = useProcess()
 
 const getScheduledStartTime = computed(() => {
-  let time = flowMainData.value[0]?.scheduledStartTime
-  if (time) {
-    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm')
-  } else {
-    return ''
-  }
+  return workFlowStore.getConfig?.startTime.slice(0, -3)
 })
 const getScheduledEndTime = computed(() => {
-  let time = flowMainData.value[flowMainData.value.length - 1]?.scheduledEndTime
-  if (time) {
-    return dateUtil.format(new Date(time), 'yyyy-MM-dd HH:mm')
-  } else {
-    return ''
-  }
+  return workFlowStore.getProcessInfo?.processEndTime
 })
+
+/**
+ * 判断当前流程是否是最新的
+ */
+async function validProcessIsLatest() {
+  const processId = workFlowStore.getConfig.id!
+  const oldProcessUpdateTime = workFlowStore.getProcessInfo?.processUpdateTime
+  if (!oldProcessUpdateTime) return false
+  const {
+    success,
+    info: { processUpdateTime },
+  } = await getProcessTimeApi(processId)
+  if (!success) return false
+  if (oldProcessUpdateTime !== processUpdateTime) {
+    updateDialogVisible.value = true
+    return false
+  }
+  return processUpdateTime
+}
 
 /**
  * 添加分支(非根节点), 时间需要更新，节点状态选择默认
  */
 async function addBranch(preNode: Card | Branch) {
-  let newBranch = createBranch()
+  // 判断流程是否是最新的
+  const processUpdateTime = await validProcessIsLatest()
+  if (!processUpdateTime) return
+
+  const { startTime, endTime } = computedAccessTime(
+    workFlowStore.getFlowData,
+    preNode.id!
+  )
+  let newBranch = createBranch(startTime, endTime)
   newBranch.preNodeId = preNode.id
-  const { success, info } = await saveNode(newBranch)
-  if (!success) return
-  updateParentIdAndPreNodeId(newBranch, info)
-  for (let i = 0; i < flowMainData.value.length; i++) {
-    const element = flowMainData.value[i]
-    if (element.id === preNode.id) {
-      flowMainData.value.splice(i + 1, 0, newBranch)
-      break
-    }
-  }
-  let backupFlow = cloneDeep(flowMainData.value)
-  workFlowStore.computedTime()
-  try {
-    const { success, info } = await updateNodeList(newBranch, true)
-    if (success) {
-      updateBranchUpdateTime(newBranch, info)
-    } else {
-      workFlowStore.setFlowMainData(backupFlow)
-    }
-  } catch (error) {
-    workFlowStore.setFlowMainData(backupFlow)
+  newBranch.processTime = processUpdateTime
+
+  const { success: success2, info } = await saveNode(newBranch)
+  if (!success2) return
+  const processInfo = info[newBranch.fakeId].processInfo
+  workFlowStore.setProcessInfo(processInfo)
+  ElMessage.success('添加成功')
+  const processId = workFlowStore.getConfig.id!
+  const promise = await getNodeListApi(processId)
+  if (promise.success) {
+    workFlowStore.setFlowMainData(promise.info)
+    setTimeout(() => {
+      nextTick(() => {
+        newBranch.children.forEach((group) => {
+          group.children.forEach((card) => {
+            const id = info[card.fakeId].id
+            blinkBorderColor(id)
+          })
+        })
+      })
+    }, 0)
   }
 }
 
@@ -141,25 +182,48 @@ async function addBranch(preNode: Card | Branch) {
  * 添加同级分支
  */
 async function addSiblingBranch(branch: any) {
-  let newGroup = createGroup()
-  let cloneBranch = cloneDeep(branch)
+  // 判断流程是否是最新的
+  const processUpdateTime = await validProcessIsLatest()
+  if (!processUpdateTime) return
+
+  // 计算时间
+  let startTime = ''
+  let endTime = ''
+  if (branch.accessStatus === AccessStatusEnum.NO_ACCESS) {
+    // 如果分支是不接入
+    const flow = workFlowStore.getFlowData
+    const findIndex = flow.findIndex((e: Card | Branch) => e.id === branch.id)
+    const preTargetId = findIndex > 0 ? flow[findIndex - 1].id : null
+    const times = computedAccessTime(flow, preTargetId)
+    startTime = times.startTime
+    endTime = times.endTime
+  } else {
+    // 如果分支是接入的
+    startTime = branch.scheduledStartTime
+    endTime = branch.scheduledLastEndTime
+  }
+
+  let newGroup: Group = createGroup(null, startTime, endTime)
   newGroup.parentId = branch.id
   newGroup.preNodeId = branch.children[branch.children.length - 1].id
-  cloneBranch.children.push(newGroup)
+  newGroup.processTime = processUpdateTime
   let { success, info } = await saveNode(newGroup)
   if (!success) return
-  branch.children.push(newGroup)
-  updateParentIdAndPreNodeId(branch, info)
-  /* 重新计算状态分支状态 */
-  const backupTree = cloneDeep(workFlowStore.flowMainData)
-  // computedBranchStatus(branch)
-  workFlowStore.computedTime()
-  branch.preNodeId = null
-  const { success: success2 } = await updateNodeList(branch, true)
-  if (success2) {
-    updateBranchUpdateTime(branch, info)
-  } else {
-    workFlowStore.setFlowMainData(backupTree)
+  const processInfo = info[newGroup.fakeId].processInfo
+  workFlowStore.setProcessInfo(processInfo)
+  ElMessage.success('添加成功')
+  const processId = workFlowStore.getConfig.id!
+  const promise = await getNodeListApi(processId)
+  if (promise.success) {
+    workFlowStore.setFlowMainData(promise.info)
+    setTimeout(() => {
+      nextTick(() => {
+        newGroup.children.forEach((card) => {
+          const id = info[card.fakeId].id
+          blinkBorderColor(id)
+        })
+      })
+    }, 0)
   }
 }
 
@@ -167,6 +231,10 @@ async function addSiblingBranch(branch: any) {
  * 删除group或branch
  */
 async function delBranch(group: Group) {
+  // 判断流程是否是最新的
+  const newProcessTime = await validProcessIsLatest()
+  if (!newProcessTime) return
+
   for (let i = 0; i < flowMainData.value.length; i++) {
     let element = flowMainData.value[i]
     if (element.id && element.id === group.parentId) {
@@ -177,25 +245,19 @@ async function delBranch(group: Group) {
         const saveCardIds = otherGroup.children.map((card: any) => card.id)
         const { success } = await removeBranch({ branchId, saveCardIds })
         if (success) {
-          flowMainData.value.splice(i, 1)
-          const cards: Card[] = []
-          for (let m = 0; m < otherGroup.children.length; m++) {
-            const card = otherGroup.children[m]
-            card.parentId = null
-            cards.push(card)
-          }
-          flowMainData.value.splice(i, 0, ...cards)
-          const cloneFlowMainData = cloneDeep(flowMainData.value)
-          workFlowStore.computedTime()
-          const { success, info } = await updateNodeList(
-            flowMainData.value,
-            true
-          )
-          if (success) {
-            updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
-            break
-          } else {
-            workFlowStore.setFlowMainData(cloneFlowMainData)
+          const processId = workFlowStore.getConfig.id!
+          const promise = await getNodeListApi(processId)
+          if (promise.success) {
+            ElMessage.success('删除成功')
+            workFlowStore.setFlowMainData(promise.info)
+            await setProcessInfo(processId)
+            setTimeout(() => {
+              nextTick(() => {
+                saveCardIds.forEach((id: string) => {
+                  blinkBorderColor(id)
+                })
+              })
+            }, 0)
           }
           break
         }
@@ -206,20 +268,12 @@ async function delBranch(group: Group) {
           if (e.id && e.id === group.id) {
             const success = await removeNodeById(group.id!)
             if (success) {
-              element.children.splice(j, 1)
-
-              const cloneFlowMainData = cloneDeep(flowMainData.value)
-              // computedBranchStatus(element)
-              workFlowStore.computedTime()
-              const { success, info } = await updateNodeList(
-                flowMainData.value,
-                true
-              )
-              if (success) {
-                updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
-                break
-              } else {
-                workFlowStore.setFlowMainData(cloneFlowMainData)
+              ElMessage.success('删除成功')
+              const processId = workFlowStore.getConfig.id!
+              const promise = await getNodeListApi(processId)
+              if (promise.success) {
+                workFlowStore.setFlowMainData(promise.info)
+                await setProcessInfo(processId)
               }
               break
             }
@@ -234,99 +288,102 @@ async function delBranch(group: Group) {
  * 添加操作（非根节点）
  */
 async function addCard(card: { propsData: Card; nodeType: NodeTypeEnum }) {
-  const newCard = createCard(card.nodeType)
+  // 判断流程是否是最新的
+  const processUpdateTime = await validProcessIsLatest()
+  if (!processUpdateTime) return
+
+  const { startTime, endTime } = computedAccessTime(
+    workFlowStore.getFlowData,
+    card.propsData.id!
+  )
+  console.log(startTime, endTime)
+  const newCard = createCard(card.nodeType, startTime, endTime)
   newCard.preNodeId = card.propsData.id!
   newCard.parentId = card.propsData.parentId
-  const cloneFlowMainData = cloneDeep(flowMainData.value)
-  addCardAction(cloneFlowMainData, card.propsData, newCard)
-  updateFlowTime(cloneFlowMainData) // 计算开始时间和结束时间
-  const { success, info } = await saveNode(newCard)
-  const fakeId = newCard.fakeId
-  newCard.id = info[fakeId].id
-  newCard.updateTime = info[fakeId].updateTime
-  if (!success) return
-  if (newCard.parentId) {
-    // 分支内部加card, 分支的状态需要重新计算，分支的时间需要重新计算，分支需要更新
-    // const branch = getBranchByCardParentId(cloneFlowMainData, newCard.parentId)
-    // computedBranchStatus(branch)
-    // const promise = await updateNodeList(branch)
-    // if (promise.success) {
-    //   updateBranchUpdateTime(branch, promise.info)
-    // }
-  } else {
-    // 分支外部添加card, 只更新当前节点，其他全部不动
+  newCard.processTime = processUpdateTime
+  const { success: success2, info } = await saveNode(newCard)
+  if (!success2) return
+  const processInfo = info[newCard.fakeId].processInfo
+  workFlowStore.setProcessInfo(processInfo)
+  ElMessage.success('添加成功')
+  const processId = workFlowStore.getConfig.id!
+  const promise = await getNodeListApi(processId)
+  if (promise.success) {
+    workFlowStore.setFlowMainData(promise.info)
+    const newCardId = info[newCard.fakeId].id
+    setTimeout(() => {
+      nextTick(() => {
+        blinkBorderColor(newCardId)
+      })
+    }, 0)
   }
-  workFlowStore.setFlowMainData(cloneFlowMainData)
 }
-/**
- * 把新增的newTarget(可能是分支)插入到target位置的后面
- *
- */
-function addCardAction(
-  tree: any[],
-  target: Card | Branch,
-  newTarget: Card | Branch
-) {
-  let size = tree.length
-  for (let i = 0; i < size; i++) {
-    let element = tree[i]
-    if (element.id === target.id) {
-      tree.splice(i + 1, 0, newTarget)
-      break
-    } else if (element.children.length) {
-      addCardAction(element.children, target, newTarget)
-    }
+
+function blinkBorderColor(id: string) {
+  let element = document.getElementById(id)
+  if (!element) {
+    return
   }
+  const originalBorderColor = element.style.borderColor // 保存原始背景颜色
+
+  const color1 = '#05ff00' // 闪烁颜色1
+  const color2 = 'blue' // 闪烁颜色2
+  let currentColor = color1
+  element.style.borderColor = color1
+
+  const interval = 300 // 闪烁间隔时间，单位为毫秒
+  const intervalId = setInterval(() => {
+    element!.style.borderColor = currentColor
+    currentColor = currentColor === color1 ? color2 : color1
+  }, interval)
+  setTimeout(() => {
+    clearInterval(intervalId)
+    element!.style.borderColor = originalBorderColor
+  }, 2000) // 总闪烁时间：2秒
 }
 
 /**
  * 删除操作
  */
 async function delCard(currentCard: any) {
-  const success = await removeNodeById(currentCard.id)
-  if (!success) return
-  let tree = flowMainData.value
-  delCardAction(tree, currentCard)
-  if (workFlowStore.flowMainData.length === 0) return
-  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
-  if (currentCard.parentId) {
-    /* 分支内部删除，需要重新计算分支状态 */
-    // const tempBranch = getBranchByCardParentId(
-    //   cloneFlowMainData,
-    //   currentCard.parentId
-    // )
-    // computedBranchStatus(tempBranch)
-    const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const { success, info } = await updateNodeList(tempFlowMainDate, true)
-    if (success) {
-      // const branch = getBranchByCardParentId(
-      //   flowMainData.value,
-      //   currentCard.parentId
-      // )
-      // computedBranchStatus(branch)
-      updateFlowTime(flowMainData.value)
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
-    }
-  } else {
-    const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const { success, info } = await updateNodeList(tempFlowMainDate, true)
-    if (success) {
-      updateFlowTime(flowMainData.value)
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
+  // 判断流程是否是最新的
+  const newProcessTime = await validProcessIsLatest()
+  if (!newProcessTime) return
+
+  const status = await removeNodeById(currentCard.id)
+  if (status) {
+    ElMessage.success('删除成功')
+    const processId = workFlowStore.getConfig.id!
+    const promise = await getNodeListApi(processId)
+    if (promise.success) {
+      workFlowStore.setFlowMainData(promise.info)
+      await setProcessInfo(processId)
     }
   }
 }
 
-function delCardAction(tree: any[], item: any) {
-  let size = tree.length
-  for (let i = 0; i < size; i++) {
-    let element = tree[i]
-    if (element.id === item.id) {
-      tree.splice(i, 1)
-      break
-    } else if (element.children.length) {
-      delCardAction(element.children, item)
-    }
+/**
+ * 更新流程
+ */
+const updateDialogVisible = ref(false)
+const updateProcess = async () => {
+  const processId = workFlowStore.getConfig.id!
+  const { success, info } = await getNodeListApi(processId)
+  if (success) {
+    ElMessage.success('流程已更新到最新')
+    updateDialogVisible.value = false
+    workFlowStore.setFlowMainData(info)
+    await setProcessInfo(processId)
+  }
+}
+
+/**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
   }
 }
 
@@ -334,66 +391,54 @@ function delCardAction(tree: any[], item: any) {
  * 根节点添加分支或操作
  */
 const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
-  let backupFlowMainData = cloneDeep(flowMainData.value)
-  let newFlowMainData = cloneDeep(flowMainData.value)
+  // 判断流程是否是最新的
+  const processUpdateTime = await validProcessIsLatest()
+  if (!processUpdateTime) return
+
+  const { startTime, endTime } = computedAccessTime(
+    workFlowStore.getFlowData,
+    null
+  )
+  console.log(startTime, endTime)
+
   let node: Branch | Card
   if (type === NodeOperateTypeEnum.BRANCH) {
-    // 根节点添加分支时，遍历计算时间，但是不需要计算状态，按照默认即可
-    node = createBranch()
-    const { success, info } = await saveNode(node)
-    if (!success) return
-    updateParentIdAndPreNodeId(node, info)
-    newFlowMainData.unshift(node)
+    // 添加分支
+    node = createBranch(startTime, endTime)
   } else {
-    // 根节点添加操作时，遍历计算时间，但是不需要计算状态，按照默认即可
-    node = createCard(type as unknown as NodeTypeEnum)
-    const { success, info } = await saveNode(node)
-    if (!success) return
-    const fakeId = node.fakeId
-    node.id = info[fakeId].id
-    node.updateTime = info[fakeId].updateTime
-    newFlowMainData.unshift(node)
+    // 添加操作
+    node = createCard(type as unknown as NodeTypeEnum, startTime, endTime)
   }
-  workFlowStore.setFlowMainData(newFlowMainData)
-  workFlowStore.computedTime()
-  const { success, info } = await updateNodeList([node], true)
-  if (success && node.groupType === GroupTypeEnum.BRANCH) {
-    updateBranchUpdateTime(node, info)
-  } else if (
-    success &&
-    node.groupType === GroupTypeEnum.CARD &&
-    info[node.fakeId]
-  ) {
-    node.updateTime = info[node.fakeId].updateTime
-  } else if (!success) {
-    workFlowStore.setFlowMainData(backupFlowMainData)
-  }
-}
+  node.processTime = processUpdateTime
+  const { success: success2, info } = await saveNode(node)
+  if (!success2) return
+  const processInfo = info[node.fakeId].processInfo
+  workFlowStore.setProcessInfo(processInfo)
+  ElMessage.success('添加成功')
+  const processId = workFlowStore.getConfig.id!
+  const promise = await getNodeListApi(processId)
+  if (promise.success) {
+    workFlowStore.setFlowMainData(promise.info)
+    const newCardId = info[node.fakeId].id
+    if (type === NodeOperateTypeEnum.BRANCH) {
+      setTimeout(() => {
+        nextTick(() => {
+          node.children.forEach((group: Group) => {
+            group.children.forEach((card) => {
+              const id = info[card.fakeId].id
+              console.log(id)
 
-/**
- * 新建或添加分支之后，更新parentId和preNodeId
- */
-function updateParentIdAndPreNodeId(node: any, info: any) {
-  if (info[node.fakeId]) {
-    node.id = info[node.fakeId].id
-    node.updateTime = info[node.fakeId].updateTime
-  }
-  for (let i = 0; i < node.children.length; i++) {
-    const group = node.children[i]
-    if (info[group.fakeId]?.id) {
-      group.id = info[group.fakeId].id
-      group.updateTime = info[group.fakeId].updateTime
-    }
-    group.parentId = node.id
-    i && (group.preNodeId = node.children[i - 1].id)
-    for (let j = 0; j < group.children.length; j++) {
-      const card = group.children[j]
-      if (info[card.fakeId]?.id) {
-        card.id = info[card.fakeId].id
-        card.updateTime = info[card.fakeId].updateTime
-      }
-      card.parentId = group.id
-      j && (card.preNodeId = group.children[j - 1].id)
+              blinkBorderColor(id)
+            })
+          })
+        })
+      }, 0)
+    } else {
+      setTimeout(() => {
+        nextTick(() => {
+          blinkBorderColor(newCardId)
+        })
+      }, 0)
     }
   }
 }
@@ -401,33 +446,57 @@ function updateParentIdAndPreNodeId(node: any, info: any) {
 /**
  * card 转branch
  */
-async function cardToBranch(card: any) {
+async function cardToBranch(card: Card) {
+  let newBranch: Branch
+  if (
+    card.accessStatus === AccessStatusEnum.NO_ACCESS ||
+    card.nodeType === NodeTypeEnum.MILEPOST
+  ) {
+    ElMessage.error('节点状态为非接入状态，不允许转为分支')
+    return
+  } else {
+    newBranch = createBranchByCard(card)
+    // 如果节点状态是非接入状态，不允许修改
+    // const preTargetId =
+    //   findIndex > 0 ? flowMainData.value[findIndex - 1].id : null
+    //   const times = computedAccessTime(flowMainData.value, preTargetId)
+    // newBranch = createBranchByCard(card,times)
+  }
+
+  // 判断流程是否是最新的
+  const processUpdateTime = await validProcessIsLatest()
+  if (!processUpdateTime) return
+
+  const processId = workFlowStore.getConfig.id!
   let findIndex = flowMainData.value.findIndex(
-    (node: any) => node.id === card.id
+    (node: Card) => node.id === card.id
   )
-  const promise = await removeNodeById(card.id)
-  if (promise && !promise.success) return
-  flowMainData.value.splice(findIndex, 1)
-  let newBranch = createBranchByCard(card)
+  const { success: success1 } = await removeNodeById(card.id!)
+  if (!success1) return
+  await setProcessInfo(processId)
   if (findIndex > 0) {
     const preNode = flowMainData.value[findIndex - 1]
     newBranch.preNodeId = preNode.id
   }
+  newBranch.processTime = processUpdateTime
   const { success, info } = await saveNode(newBranch)
   if (!success) return
-  updateParentIdAndPreNodeId(newBranch, info)
-  flowMainData.value.splice(findIndex, 0, newBranch)
-  let backupFlow = cloneDeep(flowMainData.value)
-  workFlowStore.computedTime()
-  try {
-    const { success, info } = await updateNodeList(flowMainData.value, true)
-    if (success) {
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
-    } else {
-      workFlowStore.setFlowMainData(backupFlow)
-    }
-  } catch (error) {
-    workFlowStore.setFlowMainData(backupFlow)
+  const processInfo = info[newBranch.fakeId].processInfo
+  workFlowStore.setProcessInfo(processInfo)
+  ElMessage.success('转换成功')
+  const { success: success2, info: info2 } = await getNodeListApi(processId)
+  if (success2) {
+    workFlowStore.setFlowMainData(info2)
+    setTimeout(() => {
+      nextTick(() => {
+        newBranch.children.forEach((group) => {
+          group.children.forEach((card) => {
+            const id = info[card.fakeId].id
+            blinkBorderColor(id)
+          })
+        })
+      })
+    }, 0)
   }
 }
 
@@ -478,7 +547,7 @@ onUnmounted(() => {
     align-items: center;
     justify-content: center;
 
-    //    min-width: 10000px;
+    // min-width: 10000px;
     //    min-height: 6000px;
 
     // height: 100%;
@@ -522,9 +591,9 @@ onUnmounted(() => {
             min-width: 100px;
             padding: 6px 10px;
             font-size: 14px;
-            color: #fff;
+            color: #000;
             text-align: center;
-            background-color: #409eff;
+            border: 1px solid #ccc;
             border-radius: 4px;
           }
 
@@ -532,7 +601,7 @@ onUnmounted(() => {
             position: relative;
             flex: 1;
             width: 2px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
 
             &-btn {
               position: absolute;
@@ -544,7 +613,7 @@ onUnmounted(() => {
 
               .add-node-btn {
                 font-size: 27px;
-                color: #3370ff;
+                color: #000;
                 cursor: pointer;
                 background-color: #fff;
                 border-radius: 50%;
@@ -640,9 +709,9 @@ onUnmounted(() => {
           min-width: 100px;
           padding: 6px 10px;
           font-size: 14px;
-          color: #fff;
+          color: #000;
           text-align: center;
-          background-color: #409eff;
+          border: 1px solid #ccc;
           border-radius: 4px;
         }
       }
@@ -652,7 +721,7 @@ onUnmounted(() => {
 
         .add-node-btn {
           font-size: 27px;
-          color: #3370ff;
+          color: #000;
           cursor: pointer;
           background-color: #fff;
           border-radius: 50%;
@@ -671,6 +740,18 @@ onUnmounted(() => {
           position: relative;
           width: 280px;
           height: 188px;
+
+          .top-arrow {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            display: inline-block;
+            transform: translateX(-50%);
+
+            .el-icon {
+              font-size: 24px;
+            }
+          }
 
           .flow-editor-node-container {
             position: absolute;
@@ -717,6 +798,7 @@ onUnmounted(() => {
               height: 120px;
               padding: 16px;
               padding-top: 22px;
+              color: #fff;
               cursor: pointer;
               background-color: #2a82e4;
               border: 1px solid #aaa;
@@ -736,7 +818,7 @@ onUnmounted(() => {
             left: 50%;
             width: 2px;
             height: 218px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
             transform: translateX(-50%);
           }
 
@@ -750,8 +832,21 @@ onUnmounted(() => {
         }
 
         &.route {
+          position: relative;
           display: flex;
           flex-direction: column;
+
+          .top-arrow {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            display: inline-block;
+            transform: translateX(-50%);
+
+            .el-icon {
+              font-size: 24px;
+            }
+          }
 
           > .branches {
             display: flex;
@@ -762,19 +857,19 @@ onUnmounted(() => {
             height: 2px;
             margin-top: 13px;
             margin-bottom: -15px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
           }
 
           > .bottom-h-line {
             height: 2px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
           }
 
           > .bottom-v-line {
             align-self: center;
             width: 2px;
             height: 60px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
           }
 
           .add-branch {
@@ -813,7 +908,7 @@ onUnmounted(() => {
             display: block;
             flex-grow: 1;
             width: 2px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
           }
         }
 
@@ -886,7 +981,7 @@ onUnmounted(() => {
             left: 154px;
             width: 2px;
             height: 160px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
           }
 
           .add-node-btn {
@@ -904,7 +999,7 @@ onUnmounted(() => {
             display: block;
             width: 2px;
             height: 31px;
-            background-color: #c2c5cc;
+            background-color: #c4c4c4;
           }
 
           :first-child > .bottom-line-mask {

@@ -1,9 +1,9 @@
-import { getUserListApi } from '@/api/auth'
+import { getUserCascaderListApi } from '@/api/auth'
+import { UserCascaderList } from '@/api/auth/types'
 import { getSelectListApi } from '@/api/basic'
 import { typeEnum } from '@/api/basic/types'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
-
-import { RoleEnum } from '../types'
+import { traverseAndStoreUsersFromArray } from '@/utils/arrayUtil'
 
 const workFlowStore = useWorkFlowStore()
 // 获取可选列表
@@ -18,6 +18,9 @@ export function useOptions() {
         case 'ROLE_LIST':
           workFlowStore.setRoleList(info)
           break
+        case 'SYSTEM_LIST':
+          workFlowStore.setSystemGroupList(info)
+          break
         case 'NODE_DELAY_LIST':
           workFlowStore.setNodeDelayList(info)
           break
@@ -26,45 +29,31 @@ export function useOptions() {
       }
     }
   }
+  /**
+   * 遍历tree, 增加disabled
+   */
+  function traverseTree(tree: UserCascaderList[]) {
+    for (let i = 0; i < tree.length; i++) {
+      const node = tree[i]
+      if (node?.children?.length > 0) {
+        traverseTree(node.children)
+      } else if (!node.techGroup) {
+        node.disabled = true
+      }
+    }
+  }
 
   // 获取所有用户
   async function getAllUser() {
     // 责任人列表
-    const { success, info } = await getUserListApi({
-      size: 1000,
-      current: 1,
-    })
+    const { success, info } = await getUserCascaderListApi()
     if (success) {
-      return info?.records
+      traverseTree(info)
+      const userIdInfoMaps = traverseAndStoreUsersFromArray(info)
+      workFlowStore.setUserIdInfoMaps(Object.freeze(userIdInfoMaps))
+      workFlowStore.setUserList(info)
+      return info || []
     }
   }
-
-  // 获取责任人列表
-  async function getDutyUser() {
-    const params = {
-      size: 1000,
-      current: 1,
-    }
-    // 责任人列表
-    const { success, info } = await getUserListApi({
-      ...params,
-      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE],
-    })
-    if (success) {
-      workFlowStore.setDutyUserList(info.records)
-    }
-  }
-
-  // 获审核人列表
-  async function getApproverList() {
-    const { success, info } = await getUserListApi({
-      size: 1000,
-      current: 1,
-      roleIds: [RoleEnum.COMMON, RoleEnum.SYS_MANAGE],
-    })
-    if (success) {
-      workFlowStore.setApproverList(info.records)
-    }
-  }
-  return { getOptions, getAllUser, getDutyUser, getApproverList }
+  return { getOptions, getAllUser }
 }

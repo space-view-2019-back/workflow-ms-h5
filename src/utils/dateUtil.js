@@ -172,4 +172,29 @@ export default {
     const str = '星期' + weekArray[day]
     return str
   },
+  /**
+   * 求时间数组中最小值，isLargest时求最大值
+   * @param { Array<string> } timeArr
+   * @param { boolean } latestTime 是否是最晚时间
+   */
+  getEarliestTime(timeArr, latestTime = false) {
+    if (!Array.isArray(timeArr) || timeArr.length === 0) return null
+    // 将字符串转换为Date对象，并找到最早的时间
+    const earliestTime = timeArr.reduce((earliest, current) => {
+      const currentTime = new Date(current)
+      if (latestTime) {
+        return earliest > currentTime ? earliest : currentTime
+      } else {
+        return earliest < currentTime ? earliest : currentTime
+      }
+    }, new Date(timeStrings[0])) // 初始化比较值为数组的第一个元素
+
+    // 将Date对象转换回所需的格式
+    const earliestTimeString = earliestTime
+      .toISOString()
+      .replace('T', ' ')
+      .substring(0, 19)
+
+    return earliestTimeString
+  },
 }

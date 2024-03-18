@@ -18,11 +18,27 @@ export interface NodeLogsType {
   id: string
   nodeId: string
   processId: string
-  logType: number
+  logType: LogTypeEnum
   description?: any
   createUserId: string
   beforeValue: string
   nowValue: string
   createTime: string
   betweenTime?: any
+}
+
+export enum LogTypeEnum {
+  HANDLE_USER_CHANGE = 1,
+  APPLY_USER_CHANGE,
+  NODE_STATUS,
+  ACCESS_STATUS,
+}
+
+export interface UpdateNode {
+  approveUserId?: string
+  dutyUserId?: string
+  id: string
+  name?: string
+  techGroup?: string
+  techGroupType?: string
 }

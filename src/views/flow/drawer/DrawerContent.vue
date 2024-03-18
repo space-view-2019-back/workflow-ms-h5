@@ -1,29 +1,17 @@
 <template>
   <div class="drawer-content" ref="drawRef" @mousewheel="scrollChange">
     <div class="node-info-title">节点信息</div>
-    <el-form :model="form" label-width="110px" label-position="left">
+    <el-form :model="form" label-width="125px" label-position="left">
       <el-form-item label="类型：">
-        <el-select
-          :model-value="form.nodeType"
-          @change="changeSubType"
-          :disabled="!user.isSYS_MANAGE"
-        >
-          <el-option label="技术工作节点" :value="NodeTypeEnum.TECHNOLOGY" />
-          <el-option label="质量工作节点" :value="NodeTypeEnum.QUALITY" />
-          <el-option label="里程碑" :value="NodeTypeEnum.MILEPOST" />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="流程专业组："
-        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
-      >
-        <span>{{ defaultConfig?.techGroup }}</span>
+        <span>{{ getNodeTypeLabel(nodeDetails.nodeType) }}</span>
       </el-form-item>
       <el-form-item label="名称：">
         <el-input
           v-model="form.name"
           @change="changeProcessName"
-          :disabled="!user.isSYS_MANAGE"
+          :disabled="
+            Boolean(!user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly)
+          "
         >
           <template
             #append
@@ -40,7 +28,14 @@
         ></el-input>
       </el-form-item>
       <el-form-item
-        label="节点属性："
+        label="节点专业组："
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+      >
+        <span>{{ getTechGroup(nodeDetails.techGroup) }}</span>
+      </el-form-item>
+      <el-form-item
+        label=""
+        label-width="0"
         class="node-attribute"
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
@@ -49,63 +44,58 @@
             <div class="item">
               <div>预计最早开始时间</div>
               <div
+                class="time"
+                :class="{
+                  'time-no-access':
+                    nodeDetails.accessStatus == AccessStatusEnum.NO_ACCESS,
+                }"
                 v-for="item in nodeDetails.scheduledStartTime?.split(' ')"
                 :key="item"
               >
-                {{ item || '-' }}
+                {{ item }}
               </div>
             </div>
             <div class="item">
               <div class="duty-user">
-                <span>责任人</span>
-                <el-select
-                  :model-value="currentDutyUser.id"
-                  placeholder="请选择责任人"
+                <!-- <span>责任人</span> -->
+                <cascader-with-floating-label
+                  :model-value="currentDutyUserId"
+                  label="责任人"
+                  :options="workFlowStore.userList"
+                  :show-all-levels="false"
                   @change="changeDutyPerson"
-                  :disabled="!user.isSYS_MANAGE"
-                  filterable
-                >
-                  <el-option
-                    v-for="item in dutyUserList"
-                    :key="item.id"
-                    :label="item.nickname"
-                    :value="item.id"
-                  />
-                </el-select>
+                  :clearable="false"
+                  :disabled="
+                    Boolean(
+                      !user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly
+                    )
+                  "
+                />
               </div>
               <div class="approveUser">
-                <span>审核人</span>
-                <el-select
-                  :model-value="approveUser?.id"
-                  placeholder="请选审核人"
+                <cascader-with-floating-label
+                  :model-value="approveUserId"
+                  label="审核人"
+                  :options="workFlowStore.userList"
+                  :show-all-levels="false"
                   @change="changeApprover"
-                  :disabled="!user.isSYS_MANAGE"
-                  filterable
-                >
-                  <el-option
-                    v-for="item in approverList"
-                    :key="item.id"
-                    :label="item.nickname"
-                    :value="item.id"
-                  />
-                </el-select>
-              </div>
-              <div>
-                <div>责任人专业组</div>
-                <div class="progroup">
-                  <el-tooltip
-                    effect="dark"
-                    :content="currentDutyUser.proGroupName"
-                    placement="top-start"
-                  >
-                    <span>{{ getAbbrName(currentDutyUser.proGroupName) }}</span>
-                  </el-tooltip>
-                </div>
+                  :clearable="false"
+                  :disabled="
+                    Boolean(
+                      !user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly
+                    )
+                  "
+                />
               </div>
             </div>
             <div class="item">
               <div>预计最早结束时间</div>
               <div
+                class="time"
+                :class="{
+                  'time-no-access':
+                    nodeDetails.accessStatus == AccessStatusEnum.NO_ACCESS,
+                }"
                 v-for="item in nodeDetails.scheduledEndTime?.split(' ')"
                 :key="item"
               >
@@ -115,6 +105,11 @@
             <div class="item">
               <div>预计最晚开始时间</div>
               <div
+                class="time"
+                :class="{
+                  'time-no-access':
+                    nodeDetails.accessStatus == AccessStatusEnum.NO_ACCESS,
+                }"
                 v-for="item in nodeDetails.scheduledLastStartTime?.split(' ')"
                 :key="item"
               >
@@ -127,10 +122,23 @@
                 <el-input-number
                   :model-value="estimatedDuration.days"
                   :min="0"
-                  :max="9999"
+                  :max="999"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'day')"
-                  :disabled="!user.isSYS_MANAGE"
+                  :disabled="
+                    Boolean(
+                      nodeDetails.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                        !user.isSYS_MANAGE ||
+                        workFlowStore.isJoinNodeWatchOnly ||
+                        nodeDetails.joinProcessId ||
+                        nodeDetails.joinNodeId ||
+                        [
+                          StatusEnum.START,
+                          StatusEnum.APPLY,
+                          StatusEnum.COMPLETE,
+                        ].includes(nodeDetails.nodeStatus)
+                    )
+                  "
                 />
                 <span>天</span>
               </div>
@@ -141,7 +149,20 @@
                   :max="23"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'hour')"
-                  :disabled="!user.isSYS_MANAGE"
+                  :disabled="
+                    Boolean(
+                      nodeDetails.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                        !user.isSYS_MANAGE ||
+                        workFlowStore.isJoinNodeWatchOnly ||
+                        nodeDetails.joinProcessId ||
+                        nodeDetails.joinNodeId ||
+                        [
+                          StatusEnum.START,
+                          StatusEnum.APPLY,
+                          StatusEnum.COMPLETE,
+                        ].includes(nodeDetails.nodeStatus)
+                    )
+                  "
                 />
                 <span>时</span>
               </div>
@@ -149,6 +170,11 @@
             <div class="item">
               <div>预计最晚结束时间</div>
               <div
+                class="time"
+                :class="{
+                  'time-no-access':
+                    nodeDetails.accessStatus == AccessStatusEnum.NO_ACCESS,
+                }"
                 v-for="item in nodeDetails.scheduledLastEndTime?.split(' ')"
                 :key="item"
               >
@@ -158,6 +184,7 @@
             <div class="item">
               <div>实际开始时间</div>
               <div
+                class="time"
                 v-for="item in nodeDetails.actualStartTime?.split(' ')"
                 :key="item"
               >
@@ -172,6 +199,7 @@
             <div class="item">
               <div>实际结束时间</div>
               <div
+                class="time"
                 v-for="item in nodeDetails.actualEndTime?.split(' ')"
                 :key="item"
               >
@@ -199,24 +227,120 @@
           :inactive-value="AccessStatusEnum.NO_ACCESS"
           @change="changeAccessStatus"
           v-loading="accessStatusLoading"
+          :disabled="
+            Boolean(
+              !user.isSYS_MANAGE ||
+                workFlowStore.isJoinNodeWatchOnly ||
+                accessStatusLoading ||
+                [
+                  StatusEnum.START,
+                  StatusEnum.APPLY,
+                  StatusEnum.COMPLETE,
+                ].includes(nodeDetails.nodeStatus)
+            )
+          "
         ></el-switch>
       </el-form-item>
       <el-form-item
-        label="关联子流程："
-        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+        label="创建节点子流程："
+        v-if="
+          nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
+          workFlowStore.currentFlow === 'flowMainData' &&
+          user.isSYS_MANAGE
+        "
       >
-        <span class="associated-subprocess">关联子流程</span>
+        <div class="associated-sub" v-if="nodeDetails.joinProcessId">
+          <el-button
+            type="primary"
+            link
+            :loading="joinProcessLoading"
+            @click="getJoinProcess"
+            >{{ nodeDetails.joinProcessName }}</el-button
+          >
+
+          <el-popconfirm
+            title="确认删除子流程?"
+            :icon="WarningFilled"
+            icon-color="#f56c6c"
+            @confirm="deleteJoinProcess"
+            width="180"
+          >
+            <template #reference>
+              <el-button link
+                ><el-icon><CloseBold /></el-icon
+              ></el-button>
+            </template>
+          </el-popconfirm>
+        </div>
+        <el-button
+          v-else
+          :disabled="
+            nodeDetails.associated ||
+            Boolean(nodeDetails.joinNodeId) ||
+            [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+              nodeDetails.nodeStatus
+            )
+          "
+          type="primary"
+          class="associated-subprocess"
+          @click="createSubProcess"
+          >创建节点子流程</el-button
+        >
       </el-form-item>
       <el-form-item
-        label="关联其他流程："
-        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+        label="关联流程节点："
+        v-if="
+          nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
+          workFlowStore.currentFlow === 'flowMainData' &&
+          user.isSYS_MANAGE
+        "
       >
-        <span class="other-node">关联其他节点</span>
+        <div class="associated-sub" v-if="nodeDetails.joinNodeId">
+          <el-button
+            type="primary"
+            link
+            :loading="joinNodeLoading"
+            @click="getFlowByJoinNodeId"
+            >{{ nodeDetails.joinNodeName || '未知的节点名称' }}</el-button
+          >
+
+          <el-popconfirm
+            title="确认解除节点关联?"
+            :icon="WarningFilled"
+            icon-color="#f56c6c"
+            @confirm="deleteJoinNode"
+            width="180"
+          >
+            <template #reference>
+              <el-button link
+                ><el-icon><CloseBold /></el-icon
+              ></el-button>
+            </template>
+          </el-popconfirm>
+        </div>
+        <el-button
+          v-else
+          type="primary"
+          class="associated-subprocess"
+          @click="joinNode"
+          :disabled="
+            nodeDetails.associated ||
+            Boolean(nodeDetails.joinProcessId) ||
+            [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+              nodeDetails.nodeStatus
+            )
+          "
+          >关联流程节点</el-button
+        >
       </el-form-item>
     </el-form>
     <div
       style="text-align: right"
-      v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+      v-if="
+        nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
+        user.isSYS_MANAGE &&
+        !workFlowStore.isJoinNodeWatchOnly
+      "
       class="status-btns"
     >
       <el-button
@@ -242,7 +366,7 @@
   </div>
 
   <!-- 驳回弹窗 -->
-  <el-dialog v-model="refuseDialogVisible" title="理由" width="30%">
+  <el-dialog v-model="refuseDialogVisible" title="理由" width="380">
     <el-input
       v-model="refuseText"
       placeholder="请输入驳回理由"
@@ -260,13 +384,11 @@
   </el-dialog>
 
   <!-- 延迟弹窗 -->
-  <el-dialog v-model="delayDialogVisible" title="延迟原因" width="30%">
-    <el-select
-      v-model="delayText"
-      class="m-2"
-      placeholder="请选择延迟原因"
-      size="large"
-    >
+  <el-dialog v-model="delayDialogVisible" width="380">
+    <template #header>
+      <div style="font-size: 14px">延迟原因</div>
+    </template>
+    <el-select v-model="delayText" class="m-2" placeholder="请选择延迟原因">
       <el-option
         v-for="item in workFlowStore.nodeDelayList"
         :key="item.value"
@@ -290,9 +412,9 @@
     :close-on-press-escape="false"
     :show-close="false"
     title="提示"
-    width="30%"
+    width="380"
   >
-    <span style="font-size: 16px">当前节点信息不是最新，请立即刷新后操作</span>
+    <span style="font-size: 14px">当前节点信息不是最新，请立即刷新后操作</span>
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="updateProcess" type="primary">确定</el-button>
@@ -308,24 +430,42 @@
 </template>
 
 <script setup lang="ts">
-import { User } from '@/api/auth/types'
-import { getServerTimeApi } from '@/api/basic'
-import { getNodeListApi, getNodeLogsApi } from '@/api/node'
-import { NodeLogsType } from '@/api/node/types'
+import {
+  getNodeListApi,
+  getNodeLogsApi,
+  joinNodeApi,
+  joinProcessApi,
+  operationApi,
+  setNodeAccessApi,
+  updateNodeApi,
+} from '@/api/node'
+import { NodeLogsType, UpdateNode } from '@/api/node/types'
+import {
+  getProcessById,
+  getProcessTimeApi,
+  updateCalcTimeApi,
+} from '@/api/process'
+import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
-import { Bottom, StarFilled, Top } from '@element-plus/icons-vue'
+import eventbus from '@/utils/eventbus'
+import {
+  Bottom,
+  CloseBold,
+  StarFilled,
+  Top,
+  WarningFilled,
+} from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
-import { PropType, computed, ref, watch } from 'vue'
+import { PropType, computed, nextTick, ref, watch } from 'vue'
 
-import { Card, createEmptyUser, useMaps } from '../hooks'
+import { Card, useMaps } from '../hooks'
 import { useNode, useNodeUtil } from '../hooks/useNode'
-import { useProcess } from '../hooks/useProcess'
 import {
   AccessStatusEnum,
-  GroupTypeEnum,
   NodeTypeEnum,
   StatusEnum,
   TechGroupTypeEnum,
@@ -336,9 +476,8 @@ import NodeLogs from './NodeLogs.vue'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
-const { updateNodeList, operation, isNodeLatest } = useNode()
-const { updateFlowTime, updateBranchUpdateTime, updateAllNodeUpdateTime } =
-  useProcess()
+const appStore = useAppStore()
+const { operation, isNodeLatest } = useNode()
 const { getCardAndBranchByCardId } = useNodeUtil()
 
 const props = defineProps({
@@ -347,6 +486,21 @@ const props = defineProps({
 
 const { statusLabelMaps, statusButtonMaps, statusWarningButtonMaps } = useMaps()
 
+/**
+ * 获取当前节点类型
+ */
+const getNodeTypeLabel = (nodeType: NodeTypeEnum) => {
+  switch (nodeType) {
+    case NodeTypeEnum.TECHNOLOGY:
+      return '技术工作节点'
+    case NodeTypeEnum.QUALITY:
+      return '质量工作节点'
+    case NodeTypeEnum.MILEPOST:
+      return '里程碑'
+    default:
+      return ''
+  }
+}
 /**
  * 节点按钮
  */
@@ -360,29 +514,36 @@ const getWarningButtonText = computed(() => {
 })
 
 const getAuth = computed(() => {
-  if (user.isSYS_MANAGE) {
-    return true
+  const { nodeStatus, dutyUserId, approveUserId } = props.nodeDetails
+
+  if (
+    !user.isSYS_MANAGE ||
+    props.nodeDetails.joinProcessId ||
+    props.nodeDetails.joinNodeId ||
+    !dutyUserId
+  ) {
+    return false
   }
 
-  const nodeStatus = props.nodeDetails.nodeStatus
-  const dutyUserId = props.nodeDetails.dutyUser.id
-  const approveId = props.nodeDetails.approveUser.id
+  // 对于nodeStatus是UN_START, START, DELAY, REJECT的情况，只要dutyUserId是当前用户ID即可
+  const isDutyUser =
+    [
+      StatusEnum.UN_START,
+      StatusEnum.START,
+      StatusEnum.DELAY,
+      StatusEnum.REJECT,
+    ].includes(nodeStatus) && dutyUserId === user.id
 
-  if (nodeStatus === StatusEnum.UN_START && dutyUserId === user.id) {
-    return true
-  } else if (nodeStatus === StatusEnum.START && dutyUserId === user.id) {
-    return true
-  } else if (nodeStatus === StatusEnum.APPLY && user.id === approveId) {
-    return true
-  } else if (nodeStatus === StatusEnum.COMPLETE && user.isSYS_MANAGE) {
-    return true
-  } else if (nodeStatus === StatusEnum.DELAY && dutyUserId === user.id) {
-    return true
-  } else if (nodeStatus === StatusEnum.REJECT && dutyUserId === user.id) {
-    return true
-  }
-  return false
+  // 特定状态下，审核人是当前用户也有权限
+  const isApproveUser =
+    nodeStatus === StatusEnum.APPLY && user.id === approveUserId
+
+  // 对于COMPLETE状态，不需要额外的条件判断
+  const isComplete = nodeStatus === StatusEnum.COMPLETE
+
+  return isDutyUser || isApproveUser || isComplete
 })
+
 const getButtonText = computed(() => {
   let nodeStatus = props.nodeDetails.nodeStatus
   return statusButtonMaps[nodeStatus as statusKeys]
@@ -394,150 +555,60 @@ const getButtonText = computed(() => {
  */
 const statusLoading = ref(false)
 const handleNodeStatus = async () => {
-  if (!props.nodeDetails?.dutyUser?.id) {
-    ElMessage.error('责任人未选择')
-    return
-  }
   statusLoading.value = true
   try {
-    const { card: cardRef } = getCardAndBranchByCardId(
-      workFlowStore.flowMainData,
-      props.nodeDetails.id!
-    )
-    if (!cardRef) {
-      statusLoading.value = false
+    // 如果不是最新数据，需要刷新
+    const promise = await isNodeLatest(props.nodeDetails)
+    if (promise && !promise.isLatest) {
+      updateDialogVisible.value = true
       return
     }
-    if (props.nodeDetails.parentId) {
-      // 如果点击分支内的节点
-      const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
-      const { branch, card } = getCardAndBranchByCardId(
-        cloneFlowMainData,
+    let nodeStatus: StatusEnum = StatusEnum.UN_START
+    switch (props.nodeDetails.nodeStatus) {
+      case StatusEnum.UN_START:
+        nodeStatus = StatusEnum.START
+        break
+      case StatusEnum.START:
+        nodeStatus = StatusEnum.APPLY
+        break
+      case StatusEnum.REJECT:
+        nodeStatus = StatusEnum.APPLY
+        break
+      case StatusEnum.APPLY:
+        nodeStatus = StatusEnum.COMPLETE
+        break
+      case StatusEnum.COMPLETE:
+        nodeStatus = StatusEnum.UN_START
+        break
+      default:
+        break
+    }
+
+    const { success, info } = await operationApi({
+      nodeId: props.nodeDetails.id!,
+      nodeStatus: nodeStatus,
+    })
+    if (success) {
+      let { card: cardRef } = getCardAndBranchByCardId(
+        workFlowStore.getFlowData,
         props.nodeDetails.id!
       )
-      // tempNode结果可能跟为card或branch
-      const tempNode = await changeStatus(card, true, branch)
-      if (!tempNode) return
-
-      const { success: statusSuccess, info } = await operation(card)
-      if (statusSuccess) {
-        // 状态更新成功之后，刷新实际开始时间和实际结束时间
-
-        cardRef.actualStartTime = info.actualStartTime
-        cardRef.actualEndTime = info.actualEndTime
-        cardRef.updateTime = info.updateTime
-
-        const { branch } = getCardAndBranchByCardId(
-          workFlowStore.flowMainData,
-          props.nodeDetails.id!
-        )
-        const node = await changeStatus(props.nodeDetails, true, branch)
-        const isNotStatusAccessChanged = true
-        const { success: listSuccess, info: updateInfo } = await updateNodeList(
-          node,
-          isNotStatusAccessChanged
-        )
-        if (!listSuccess) return
-        if (node.groupType === GroupTypeEnum.BRANCH) {
-          updateBranchUpdateTime(branch, updateInfo)
-        } else {
-          cardRef.updateTime = updateInfo[card!.fakeId].updateTime
-        }
-        ElMessage.success('状态更新成功')
-        getNodeLogs(props.nodeDetails.id!)
-      } else if (
-        props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
-        props.nodeDetails.nodeStatus === StatusEnum.START ||
-        props.nodeDetails.nodeStatus === StatusEnum.REJECT
-      ) {
-        // 点击启动时，如果发生延迟时
-        delayDialogVisible.value = true
-      }
-    } else {
-      // 如果点击的不是分支内部节点, 不影响分支tempNode为card
-      const tempNode = await changeStatus(
-        cloneDeep(props.nodeDetails),
-        false,
-        null
-      )
-      if (!tempNode) return
-      const { success: statusSuccess, info } = await operation(tempNode)
-      if (statusSuccess) {
-        // 状态更新完成之后，刷新状态和时间
-        cardRef.nodeStatus = info.nodeStatus
-        cardRef.actualStartTime = info.actualStartTime
-        cardRef.actualEndTime = info.actualEndTime
-        cardRef.updateTime = info.updateTime
-        ElMessage.success('状态更新成功')
-        getNodeLogs(props.nodeDetails.id)
-      } else if (
-        props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
-        props.nodeDetails.nodeStatus === StatusEnum.START ||
-        props.nodeDetails.nodeStatus === StatusEnum.REJECT
-      ) {
-        // 点击启动时，如果发生延迟时
-        delayDialogVisible.value = true
-      }
+      if (!cardRef) return
+      cardRef.nodeStatus = info.nodeStatus
+      cardRef.actualStartTime = info.actualStartTime
+      cardRef.actualEndTime = info.actualEndTime
+      cardRef.updateTime = info.updateTime
+      getNodeLogs(props.nodeDetails.id)
+    } else if (
+      props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
+      props.nodeDetails.nodeStatus === StatusEnum.START ||
+      props.nodeDetails.nodeStatus === StatusEnum.REJECT
+    ) {
+      // 点击启动时，如果发生延迟时
+      delayDialogVisible.value = true
     }
   } finally {
     statusLoading.value = false
-  }
-}
-/**
- * 修改节点内容，并更新最新状态
- * @param nodeDetails 节点信息
- * @param inBranch 是否在分之内
- * @param branch 所在分支
- */
-async function changeStatus(nodeDetails: any, inBranch: boolean, branch: any) {
-  const promise = await isNodeLatest(nodeDetails)
-  // 如果不是最新数据，需要刷新
-  if (promise && !promise.isLatest) {
-    updateDialogVisible.value = true
-    return
-  }
-  let nodeStatus = nodeDetails.nodeStatus
-  if (nodeStatus === StatusEnum.UN_START) {
-    // 未开始 =》 启动, 分支状态不更新
-    // 不再需要判断前一个节点是否完成
-    // let preNodeStatus = judgePreviousNodeCompletedOrNot(
-    //   workFlowStore.flowMainData,
-    //   nodeDetails
-    // )
-    // if (preNodeStatus !== StatusEnum.COMPLETE) {
-    //   ElMessage.error('前一个节点未完成')
-    //   return
-    // }
-    nodeDetails.nodeStatus = StatusEnum.START
-    return nodeDetails
-  } else if (
-    nodeStatus === StatusEnum.START ||
-    nodeStatus === StatusEnum.REJECT
-  ) {
-    nodeDetails.nodeStatus = StatusEnum.APPLY
-    return nodeDetails
-  } else if (nodeStatus === StatusEnum.APPLY) {
-    nodeDetails.nodeStatus = StatusEnum.COMPLETE
-    if (inBranch) {
-      // 需要更新branch状态，不考虑前置节点状态时，这里取消更新分支状态
-      // computedBranchStatus(branch)
-      return branch
-    } else {
-      // 分支外部的card，不需要更新分支
-      return nodeDetails
-    }
-  } else if (nodeStatus === StatusEnum.COMPLETE) {
-    nodeDetails.nodeStatus = StatusEnum.UN_START
-    // nodeDetails.actualStartTime = null;
-    // nodeDetails.actualEndTime = null;
-    if (inBranch) {
-      // 需要更新branch状态，不考虑前置节点状态时，这里取消更新分支状态
-      // computedBranchStatus(branch)
-      return branch
-    } else {
-      // 分支外部的card，不需要更新分支
-      return nodeDetails
-    }
   }
 }
 
@@ -557,113 +628,72 @@ const handleWarningStatus = async () => {
   }
 }
 
-const approverList = computed(() => workFlowStore.approverList)
-const dutyUserList = computed(() => workFlowStore.dutyUserList)
-const defaultConfig = computed(() => workFlowStore.defaultConfig)
+const defaultConfig = computed(() => workFlowStore.getConfig)
 const userIdInfoMaps = computed(() => workFlowStore.userIdInfoMaps)
 
 interface FormType {
-  nodeType: NodeTypeEnum
   techGroup: TechGroupTypeEnum
   name: string
   accessStatus: AccessStatusEnum
 }
 const form = ref<FormType>({
-  nodeType: NodeTypeEnum.DEFAULT, // 类型
   techGroup: TechGroupTypeEnum.SQUARE, // 流程的专业组
   name: '', // 名称
   accessStatus: AccessStatusEnum.ACCESS, // 接入状态 1-接入 0-不接入
 })
 
-const currentDutyUser = ref({
-  id: '',
-  proGroupName: '', // 当前责任人的专业组
-})
+const currentDutyUserId = ref<string[]>([])
 
 /**
- * 获取缩写名称
+ * 初始化表单项
  */
-const getAbbrName = computed(() => (name: string) => {
-  if (!name) return
-  if (name.startsWith(',')) {
-    name = name.slice(1)
-  }
-  if (name.length > 10) {
-    return name.slice(0, 10) + '...'
-  } else {
-    return name
-  }
-})
-
-/**
- * 如果点击新的节点，重新初始化抽屉内容
- */
-const initForm = (newValue: any) => {
+const initForm = (newValue: Card) => {
   // 获取日志
   getNodeLogs(newValue.id)
-  const { card } = getCardAndBranchByCardId(
-    workFlowStore.flowMainData,
-    props.nodeDetails.id!
-  )
-  if (!card) return
-  // approver和dutyUser为空时，创建空对象
-  if (!props.nodeDetails.approveUser) {
-    card.approveUser = createEmptyUser()
-  }
-  if (!props.nodeDetails.dutyUser) {
-    card.dutyUser = createEmptyUser()
-  }
 
   // 回显工期
-  let workDuration = Number(props.nodeDetails.workDuration || 0)
+  let workDuration = Number(newValue.workDuration || 0)
   estimatedDuration.value.days = Math.floor(workDuration / 24)
   estimatedDuration.value.hours = workDuration % 24
 
-  // 设置默认审核人
-  if (!props.nodeDetails.approveUser.id) {
-    let currentApprover =
-      userIdInfoMaps.value[defaultConfig.value!.defApplyUserId]
-    currentApprover && (approveUser.value = { ...currentApprover })
-    card.approveUser = { ...currentApprover }
-  } else if (props.nodeDetails.approveUser) {
-    approveUser.value = { ...props.nodeDetails.approveUser }
-  }
-
   // 表单回显
-  form.value.nodeType = newValue.nodeType
-  form.value.techGroup = defaultConfig.value!.techGroup
-  form.value.name = props.nodeDetails.name
-  form.value.accessStatus = props.nodeDetails.accessStatus
+  form.value.techGroup = newValue.techGroup as TechGroupTypeEnum
+  form.value.name = newValue.name
+  form.value.accessStatus = newValue.accessStatus
 
-  // 当前责任人备份
-  const dutyUser = userIdInfoMaps.value[props.nodeDetails.dutyUser.id]
-  currentDutyUser.value.id = dutyUser?.id
-  currentDutyUser.value.proGroupName = dutyUser?.techGroup
+  // 审核人、当前责任人
+  if (newValue.approveUserId) {
+    approveUserId.value =
+      workFlowStore.userIdInfoMaps[newValue.approveUserId].ids
+  } else {
+    approveUserId.value = []
+  }
+  if (newValue.dutyUserId) {
+    currentDutyUserId.value =
+      workFlowStore.userIdInfoMaps[newValue.dutyUserId].ids
+  } else {
+    currentDutyUserId.value = []
+  }
 }
 
 /**
  * 修改流程名称
  */
-const changeProcessName = async (value: string) => {
-  const promise = await isNodeLatest(props.nodeDetails)
-  if (promise && !promise.isLatest) {
-    updateDialogVisible.value = true
-    return
-  }
-  let cloneNode = cloneDeep(props.nodeDetails)
-  cloneNode.name = value
-  const isNotStatusAccessChanged = true
-  const { success, info } = await updateNodeList(
-    cloneNode,
-    isNotStatusAccessChanged
-  )
+const changeProcessName = async (name: string) => {
+  if (!user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly) return
+  const node = props.nodeDetails
+  const params = {
+    id: node.id!,
+    name: name,
+  } as UpdateNode
+  const { success, info } = await updateNodeApi(params)
   if (success) {
     const { card } = getCardAndBranchByCardId(
-      workFlowStore.flowMainData,
-      props.nodeDetails.id!
+      workFlowStore.getFlowData,
+      node.id!
     )
-    card!.name = value
-    card!.updateTime = info[props.nodeDetails.fakeId].updateTime
+    card!.name = name
+    card!.updateTime = info.updateTime
     ElMessage.success('名称更新成功')
   }
 }
@@ -673,113 +703,34 @@ const changeProcessName = async (value: string) => {
  */
 const accessStatusLoading = ref(false)
 const changeAccessStatus = async (val: string | number | boolean) => {
-  const promise = await isNodeLatest(props.nodeDetails)
-  if (promise && !promise.isLatest) {
-    updateDialogVisible.value = true
+  if (
+    !user.isSYS_MANAGE ||
+    workFlowStore.isJoinNodeWatchOnly ||
+    [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+      props.nodeDetails.nodeStatus
+    )
+  ) {
     return
   }
-  const accessStatus: AccessStatusEnum = Number(val) as AccessStatusEnum
+
   accessStatusLoading.value = true
-  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
-  const { card } = getCardAndBranchByCardId(
-    cloneFlowMainData,
-    props.nodeDetails.id!
-  )
-  card!.accessStatus = accessStatus
-  const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-  const isNotStatusAccessChanged = false
-  const { success, info } = await updateNodeList(
-    tempFlowMainDate,
-    isNotStatusAccessChanged
-  )
-  if (success) {
-    const { card: cardRef } = getCardAndBranchByCardId(
-      workFlowStore.flowMainData,
-      props.nodeDetails.id!
-    )
-    form.value.accessStatus = accessStatus
-    cardRef!.accessStatus = accessStatus
-    updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
-    updateFlowTime(workFlowStore.flowMainData)
-    ElMessage.success('接入状态更新成功')
-    getNodeLogs(props.nodeDetails.id)
-  }
-  accessStatusLoading.value = false
-}
 
-const changeSubType = async (value: NodeTypeEnum) => {
-  const promise = await isNodeLatest(props.nodeDetails)
-  if (promise && !promise.isLatest) {
-    updateDialogVisible.value = true
-    return
-  }
-  const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
-  const { branch, card } = getCardAndBranchByCardId(
-    cloneFlowMainData,
-    props.nodeDetails.id!
-  )
-  const { card: cardRef } = getCardAndBranchByCardId(
-    workFlowStore.flowMainData,
-    props.nodeDetails.id!
-  )
-
-  card!.nodeType = value
-  setTechGroupType(card)
-  const isNotStatusAccessChanged = true
-  // 分支内修改类型时，需重新计算分支状态（不考虑前置节点状态时，这里不再更新分支状态）
-  // branch && computedBranchStatus(branch)
-  if (value === NodeTypeEnum.MILEPOST) {
-    card!.workDuration = 0
-    const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const { success, info } = await updateNodeList(
-      tempFlowMainDate,
-      isNotStatusAccessChanged
-    )
+  try {
+    const promise = await isNodeLatest(props.nodeDetails)
+    if (promise && !promise.isLatest) {
+      updateDialogVisible.value = true
+      return
+    }
+    const accessStatus: AccessStatusEnum = Number(val) as AccessStatusEnum
+    const nodeId = props.nodeDetails.id!
+    const { success } = await setNodeAccessApi(accessStatus, nodeId)
     if (success) {
-      ElMessage.success('类型更新成功')
-      estimatedDuration.value.days = 0
-      estimatedDuration.value.hours = 0
-      cardRef!.nodeType = value
-      cardRef!.workDuration = 0
-      form.value.nodeType = value
-      setTechGroupType(cardRef)
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
-      updateFlowTime(workFlowStore.flowMainData)
-      // branch && computedBranchStatus(branchRaw)
+      ElMessage.success('接入状态更新成功')
+      await refreshCard()
+      getNodeLogs(props.nodeDetails.id)
     }
-  } else {
-    if (branch) {
-      const { success, info } = await updateNodeList(
-        branch,
-        isNotStatusAccessChanged
-      )
-      if (success) {
-        const { branch } = getCardAndBranchByCardId(
-          workFlowStore.flowMainData,
-          props.nodeDetails.id!
-        )
-        updateBranchUpdateTime(branch, info)
-        // computedBranchStatus(branch)
-        cardRef!.nodeType = value
-        form.value.nodeType = value
-        ElMessage.success('类型更新成功')
-        setTechGroupType(cardRef)
-      }
-    } else {
-      const { success, info } = await updateNodeList(
-        card,
-        isNotStatusAccessChanged
-      )
-      if (success) {
-        if (info[props.nodeDetails.fakeId]) {
-          cardRef!.updateTime = info[props.nodeDetails.fakeId].updateTime
-        }
-        cardRef!.nodeType = value
-        form.value.nodeType = value
-        ElMessage.success('类型更新成功')
-        setTechGroupType(cardRef)
-      }
-    }
+  } finally {
+    accessStatusLoading.value = false
   }
 }
 
@@ -787,68 +738,66 @@ const changeSubType = async (value: NodeTypeEnum) => {
  * 修改责任人
  * @param value 责任人id
  */
-const changeDutyPerson = async (value: string) => {
+const changeDutyPerson = async (value: string[]) => {
+  if (!user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly) return
+
   const promise = await isNodeLatest(props.nodeDetails)
   if (promise && !promise.isLatest) {
     updateDialogVisible.value = true
     return
   }
-  let cloneNodeDetails = cloneDeep(props.nodeDetails)
-  const dutyUser = userIdInfoMaps.value[value]
-  if (!dutyUser) return
-  cloneNodeDetails.dutyUser = { ...dutyUser }
-  setTechGroupType(cloneNodeDetails)
-  const isNotStatusAccessChanged = true
-  const { success, info } = await updateNodeList(
-    cloneNodeDetails,
-    isNotStatusAccessChanged
-  )
+  const dutyUserId = value[value.length - 1]
+  const dutyUser = userIdInfoMaps.value[dutyUserId]
+  const node = props.nodeDetails
+  const params = {
+    id: node.id!,
+    dutyUserId: dutyUserId,
+    techGroup: dutyUser.techGroup,
+    techGroupType: getTechGroupType(dutyUser.techGroup),
+  } as UpdateNode
+  const { success } = await updateNodeApi(params)
   if (success) {
-    const { card } = getCardAndBranchByCardId(
-      workFlowStore.flowMainData,
-      props.nodeDetails.id!
-    )
-    if (!card) return
-    card.dutyUser = { ...dutyUser }
-    currentDutyUser.value.id = value
-    currentDutyUser.value.proGroupName = dutyUser.techGroup
-    card.updateTime = info[props.nodeDetails.fakeId].updateTime
-    setTechGroupType(card)
     ElMessage.success('责任人更新成功')
-    getNodeLogs(props.nodeDetails.id)
+    await refreshCard()
+    getNodeLogs(node.id)
+  }
+}
+
+/**
+ * 获取专业组
+ */
+const getTechGroup = (techGroup: string) => {
+  // 如果字符串以逗号开始，则去掉第一个逗号
+  if (techGroup && techGroup.startsWith(',')) {
+    return techGroup.substring(1)
+  } else {
+    return techGroup || '无'
   }
 }
 
 /**
  * 审核人
  */
-const approveUser = ref<User>()
-const changeApprover = async (id: string) => {
+const approveUserId = ref<string[]>([])
+const changeApprover = async (id: string[]) => {
+  if (!user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly) return
+
   const promise = await isNodeLatest(props.nodeDetails)
   if (promise && !promise.isLatest) {
     updateDialogVisible.value = true
     return
   }
-  const currentApprover = approverList.value.find((e) => {
-    return e.id === id
-  })
 
-  let cloneNodeDetails = cloneDeep(props.nodeDetails)
-  cloneNodeDetails.approveUser = currentApprover
-  const isNotStatusAccessChanged = true
-  const { success, info } = await updateNodeList(
-    cloneNodeDetails,
-    isNotStatusAccessChanged
-  )
+  const node = props.nodeDetails
+  const params = {
+    id: node.id!,
+    approveUserId: id[id.length - 1],
+  } as UpdateNode
+
+  const { success } = await updateNodeApi(params)
   if (success) {
-    const { card } = getCardAndBranchByCardId(
-      workFlowStore.flowMainData,
-      props.nodeDetails.id!
-    )
-    currentApprover && (approveUser.value = { ...currentApprover })
-    card!.approveUser = { ...currentApprover }
-    card!.updateTime = info[props.nodeDetails.fakeId].updateTime
     ElMessage.success('审核人更新成功')
+    await refreshCard()
     getNodeLogs(props.nodeDetails.id)
   }
 }
@@ -878,16 +827,19 @@ const getClass = computed(() => (nodeStatus: StatusEnum) => {
 /**
  * 根据card自动设置专业组类型
  */
-function setTechGroupType(card: any) {
-  if (form.value.nodeType === NodeTypeEnum.QUALITY) {
-    card.techGroupType = TechGroupTypeEnum.TRIANGLE
+function getTechGroupType(techGroup: string) {
+  let card = cloneDeep(props.nodeDetails)
+
+  if (card.nodeType === NodeTypeEnum.QUALITY) {
+    return TechGroupTypeEnum.TRIANGLE
   } else if (
-    form.value.techGroup &&
-    card.dutyUser.techGroup?.includes(form.value.techGroup)
+    techGroup &&
+    workFlowStore.getConfig.techGroup.trim() === techGroup.trim()
   ) {
-    card.techGroupType = TechGroupTypeEnum.STAR
+    // 流程techGroup和个人techGroup相等
+    return TechGroupTypeEnum.STAR
   } else {
-    card.techGroupType = TechGroupTypeEnum.SQUARE
+    return TechGroupTypeEnum.SQUARE
   }
 }
 
@@ -905,6 +857,16 @@ const actualDuration = computed(() => {
 })
 
 /**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
+  }
+}
+
+/**
  * 预计工期
  */
 const estimatedDuration = ref({
@@ -916,45 +878,43 @@ const changeWorkDuration = async (
   value: number | undefined,
   type: 'day' | 'hour'
 ) => {
+  // 判断是否有修改权限
+  if (
+    !user.isSYS_MANAGE ||
+    props.nodeDetails.accessStatus === AccessStatusEnum.NO_ACCESS ||
+    workFlowStore.isJoinNodeWatchOnly ||
+    props.nodeDetails.joinProcessId ||
+    props.nodeDetails.joinNodeId ||
+    [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+      props.nodeDetails.nodeStatus
+    )
+  ) {
+    return
+  }
+
+  // 判断是否是最新数据
+  const promise = await isNodeLatest(props.nodeDetails)
+  if (promise && !promise.isLatest) {
+    updateDialogVisible.value = true
+    return
+  }
+
+  let workDuration = 0
+  if (type === 'day') {
+    workDuration = (value || 0) * 24 + estimatedDuration.value.hours
+  } else {
+    workDuration = estimatedDuration.value.days * 24 + (value || 0)
+  }
   durationLoading.value = true
   try {
-    const promise = await isNodeLatest(props.nodeDetails)
-    if (promise && !promise.isLatest) {
-      updateDialogVisible.value = true
-      return
-    }
-    const cloneFlowMainData = cloneDeep(workFlowStore.flowMainData)
-    const { card } = getCardAndBranchByCardId(
-      cloneFlowMainData,
+    const { success } = await updateCalcTimeApi(
+      workDuration,
       props.nodeDetails.id!
     )
-    let workDuration = 0
-    if (type === 'day') {
-      workDuration = (value || 0) * 24 + estimatedDuration.value.hours
-    } else {
-      workDuration = estimatedDuration.value.days * 24 + (value || 0)
-    }
-    card!.workDuration = workDuration
-    const tempFlowMainDate = updateFlowTime(cloneFlowMainData)
-    const isNotStatusAccessChanged = true
-    const { success, info } = await updateNodeList(
-      tempFlowMainDate,
-      isNotStatusAccessChanged
-    )
     if (success) {
-      const { card: cardRef } = getCardAndBranchByCardId(
-        workFlowStore.flowMainData,
-        props.nodeDetails.id!
-      )
-      cardRef!.workDuration = workDuration
-      if (type === 'day') {
-        estimatedDuration.value.days = value || 0
-      } else {
-        estimatedDuration.value.hours = value || 0
-      }
-      updateAllNodeUpdateTime(workFlowStore.flowMainData, info)
-      updateFlowTime(workFlowStore.flowMainData)
-      ElMessage.success('工期更新成功')
+      ElMessage.success('更新成功')
+      // 这里可能是主流程或子流程
+      await refreshCard()
     }
   } finally {
     durationLoading.value = false
@@ -974,7 +934,7 @@ const refuse = async () => {
     refuseText.value
   )
   const { card } = getCardAndBranchByCardId(
-    workFlowStore.flowMainData,
+    workFlowStore.getFlowData,
     props.nodeDetails.id!
   )
   card!.nodeStatus = info.nodeStatus
@@ -990,49 +950,35 @@ const refuse = async () => {
 const delayDialogVisible = ref(false)
 const delayText = ref('')
 const delay = async () => {
-  const cloneNodeDetails = cloneDeep(props.nodeDetails)
-  const { success, info } = await getServerTimeApi()
-  if (!success) return
-  const { card } = getCardAndBranchByCardId(
-    workFlowStore.flowMainData,
-    props.nodeDetails.id!
-  )
-  if (!card) return
+  let nodeStatus
   if (props.nodeDetails.nodeStatus === StatusEnum.UN_START) {
     // 启动节点时发生延迟
-    cloneNodeDetails.nodeStatus = StatusEnum.START
-    cloneNodeDetails.actualStartTime = info
-    const { success: operationSuccess, info: operateInfo } = await operation(
-      cloneNodeDetails,
-      delayText.value
-    )
-    if (operationSuccess) {
-      card.actualStartTime = operateInfo.actualStartTime
-      card.nodeStatus = operateInfo.nodeStatus
-      card.updateTime = operateInfo.updateTime
-      card.delayDescription = workFlowStore.nodeDelayList.find(
-        (e) => e.value === delayText.value
-      )!.label
-      ElMessage.success('状态更新成功')
-      getNodeLogs(props.nodeDetails.id)
-    }
+    nodeStatus = StatusEnum.START
   } else if (
-    card.nodeStatus === StatusEnum.START ||
-    card.nodeStatus === StatusEnum.REJECT
+    props.nodeDetails.nodeStatus === StatusEnum.START ||
+    props.nodeDetails.nodeStatus === StatusEnum.REJECT
   ) {
-    cloneNodeDetails.nodeStatus = StatusEnum.APPLY
-    cloneNodeDetails.actualStartTime = info
-    const { success: operationSuccess, info: operateInfo } = await operation(
-      cloneNodeDetails,
-      delayText.value
+    nodeStatus = StatusEnum.APPLY
+  }
+  const { success, info } = await operationApi({
+    nodeId: props.nodeDetails.id!,
+    nodeStatus: nodeStatus,
+    description: delayText.value,
+  })
+  if (success) {
+    const { card } = getCardAndBranchByCardId(
+      workFlowStore.getFlowData,
+      props.nodeDetails.id!
     )
-    if (operationSuccess) {
-      card.nodeStatus = operateInfo.nodeStatus
-      card.updateTime = operateInfo.updateTime
-      card.actualEndTime = operateInfo.actualEndTime
-      ElMessage.success('状态更新成功')
-      getNodeLogs(props.nodeDetails.id)
-    }
+    card!.actualStartTime = info.actualStartTime
+    card!.nodeStatus = info.nodeStatus
+    card!.updateTime = info.updateTime
+    card!.actualEndTime = info.actualEndTime
+    card!.delayDescription = workFlowStore.nodeDelayList.find(
+      (e) => e.value === delayText.value
+    )!.label
+    ElMessage.success('状态更新成功')
+    getNodeLogs(props.nodeDetails.id)
   }
   delayText.value = ''
   delayDialogVisible.value = false
@@ -1057,7 +1003,7 @@ const homeAndEndVisible = ref(false)
 const drawRef = ref<any>(null)
 const scroll = (type: 'home' | 'end') => {
   if (type === 'home') {
-    drawRef.value.scrollTo({
+    drawRef.value?.scrollTo({
       top: 0,
       left: 0,
       behavior: 'smooth',
@@ -1069,7 +1015,7 @@ const scroll = (type: 'home' | 'end') => {
     for (let i = 0; i < arr.length; i++) {
       height += arr[i].clientHeight
     }
-    drawRef.value.scrollTo({
+    drawRef.value?.scrollTo({
       top: height,
       left: 0,
       behavior: 'smooth',
@@ -1087,7 +1033,7 @@ const scrollChange = () => {
 const emit = defineEmits(['closeDrawer'])
 const updateDialogVisible = ref(false)
 const updateProcess = async () => {
-  const processId = workFlowStore.defaultConfig!.id
+  const processId = defaultConfig.value!.id
   const { success, info } = await getNodeListApi(processId as string)
   if (success) {
     ElMessage.success('节点已更新到最新')
@@ -1097,18 +1043,141 @@ const updateProcess = async () => {
     backupId.value = ''
   }
 }
-
 const backupId = ref('')
 watch(
   () => props.nodeDetails,
   (newValue) => {
     if (!backupId.value || backupId.value !== props.nodeDetails.id) {
       initForm(newValue)
+      setTimeout(() => {
+        nextTick(() => scroll('home'))
+      }, 100)
       backupId.value = props.nodeDetails.id!
     }
   },
   { deep: true, immediate: true }
 )
+
+/**
+ * 创建子流程
+ */
+const createSubProcess = () => {
+  if (
+    props.nodeDetails.associated ||
+    props.nodeDetails.joinNodeId ||
+    [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+      props.nodeDetails.nodeStatus
+    )
+  ) {
+    return
+  }
+  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
+  eventbus.$emit('createChildFlowDialog', props.nodeDetails)
+}
+
+/**
+ * 关联子流程
+ */
+const joinNode = () => {
+  if (
+    props.nodeDetails.associated ||
+    props.nodeDetails.joinProcessId ||
+    [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+      props.nodeDetails.nodeStatus
+    )
+  ) {
+    return
+  }
+  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
+  eventbus.$emit('joinFlowDialog', props.nodeDetails.id!)
+}
+
+/**
+ * 删除子流程
+ */
+const deleteJoinProcess = async () => {
+  const { success } = await joinProcessApi(null, props.nodeDetails.id!)
+  if (success) {
+    ElMessage.success('删除子流程成功')
+    await refreshCard()
+  }
+}
+
+/**
+ * 获取子流程
+ */
+const joinProcessLoading = ref(false)
+const getJoinProcess = async () => {
+  if (!props.nodeDetails.joinProcessId) return
+  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
+  joinProcessLoading.value = true
+  const processId = props.nodeDetails.joinProcessId
+  Promise.all([getProcessById(processId), getNodeListApi(processId)])
+    .then((res) => {
+      const [process, nodeList] = res
+      if (process.success && nodeList.success) {
+        eventbus.$emit('closeDrawer')
+        workFlowStore.setCurrentFlow('flowChildData')
+        workFlowStore.setDefaultConfig(process.info)
+        workFlowStore.setFlowMainData(nodeList.info)
+        appStore.setStatusInfo(workFlowStore.getFlowName)
+      }
+    })
+    .then(() => {
+      setProcessInfo(processId)
+    })
+    .finally(() => {
+      joinProcessLoading.value = false
+    })
+}
+
+/**
+ * 获取关联节点
+ */
+const joinNodeLoading = ref(false)
+// 根据节点id获取流程
+const getFlowByJoinNodeId = async () => {
+  const joinNodeId = props.nodeDetails.joinNodeId!
+  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
+  joinNodeLoading.value = true
+  const { success, info } = await getNodeListApi(joinNodeId, true)
+  if (success) {
+    eventbus.$emit('closeDrawer')
+    workFlowStore.setCurrentFlow('FlowNodeData')
+    workFlowStore.setDefaultConfig(null)
+    workFlowStore.setFlowMainData(info)
+    appStore.setStatusInfo('查看关联节点')
+  }
+  joinNodeLoading.value = false
+}
+const deleteJoinNode = async () => {
+  const { success } = await joinNodeApi(props.nodeDetails.id!, null)
+  if (success) {
+    ElMessage.success('解除关联成功')
+    await refreshCard()
+  }
+}
+
+/**
+ * 刷新列表
+ */
+async function refreshCard() {
+  const processId = workFlowStore.getConfig.id!
+  const promise = await getNodeListApi(processId)
+  if (promise.success) {
+    workFlowStore.setFlowMainData(promise.info)
+    const { card } = getCardAndBranchByCardId(
+      workFlowStore.getFlowData,
+      props.nodeDetails.id!
+    )
+    if (card) {
+      eventbus.$emit('showDrawer', card)
+      // 重置表单所有项
+      initForm(card)
+    }
+    await setProcessInfo(processId)
+  }
+}
 </script>
 <style lang="scss" scoped>
 .drawer-content {
@@ -1118,7 +1187,7 @@ watch(
 
   .node-info-title {
     margin-left: 20px;
-    font-size: 24px;
+    font-size: 14px;
     font-weight: 600;
   }
 
@@ -1163,13 +1232,14 @@ watch(
       .node-attribute-content {
         position: relative;
         left: -20px;
-        width: 516px;
-        min-width: 516px;
-        height: 516px;
-        min-height: 516px;
+        min-width: 520px;
+        min-height: 520px;
         margin: 0 auto;
-        border: 1px dashed #7b61ff66;
-        border-radius: 10px;
+        border-width: 0.5px;
+        border-image-source: url('@/assets/background/border_3.png');
+        border-image-slice: 1;
+        border-image-width: 1 1 1 1;
+        border-image-repeat: repeat;
 
         .square-inner {
           position: absolute;
@@ -1185,6 +1255,15 @@ watch(
             margin-right: 1%;
             margin-bottom: 1%;
             overflow: hidden;
+
+            .time {
+              line-height: 16px;
+            }
+
+            .time-no-access {
+              // 文字增加删除线
+              text-decoration: line-through;
+            }
           }
         }
 
@@ -1289,17 +1368,24 @@ watch(
 
     .associated-subprocess,
     .other-node {
-      display: block;
-      width: 240px;
-      font-size: 16px;
-      color: #fff;
-      text-align: center;
-      background-color: #0c419a;
+      width: 136px;
     }
   }
 
   .status-btns {
     margin: 10px 0;
+  }
+
+  .associated-sub {
+    display: flex;
+    align-items: center;
+
+    :deep(.el-button) {
+      // 按钮文字下划线
+      span {
+        text-decoration: underline;
+      }
+    }
   }
 }
 

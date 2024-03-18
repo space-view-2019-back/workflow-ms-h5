@@ -6,6 +6,7 @@ import {
   LoginByMobileApiResult,
   SendSmsCode,
   SendSmsCodeResult,
+  UserCascaderList,
   UserList,
   UserListResult,
 } from './types'
@@ -40,4 +41,13 @@ export function getUserListApi(
   data: UserList
 ): Promise<BasicModel<UserListResult>> {
   return http.post('/user/getUserList', data)
+}
+
+/**
+ * 获取部门用户列表
+ */
+export function getUserCascaderListApi(): Promise<
+  BasicModel<UserCascaderList[]>
+> {
+  return http.postForm('/dept/selectList')
 }

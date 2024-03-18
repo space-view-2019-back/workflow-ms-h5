@@ -1,13 +1,18 @@
 import http from '@/utils/request'
 import { AccessStatusEnum } from '@/views/flow/types'
 
-import { BasicModel, NodeLogsType, Operation } from './types'
+import { saveOrUpdate } from '../process/types'
+import { BasicModel, NodeLogsType, Operation, UpdateNode } from './types'
 
 /**
  * 获取流程节点列表
+ * node为false时，id为节点id(joinNodeId)，否则为流程id(processId)
  */
-export function getNodeListApi(id: string): Promise<BasicModel<any>> {
-  return http.postForm('/processNode/getList', { processId: id })
+export function getNodeListApi(
+  id: string,
+  node?: boolean
+): Promise<BasicModel<any>> {
+  return http.post('/processNode/getList', { dataId: id, node })
 }
 
 /**
@@ -58,7 +63,7 @@ export function getNodeLogsApi(
  * 获取节点更新时间
  */
 export function getNodeUpdateTime(id: string): Promise<BasicModel<any>> {
-  return http.postForm('/processNode/getDetail', { processNodeId: id })
+  return http.postForm('/processNode/getNodeTime', { processNodeId: id })
 }
 
 /**
@@ -69,4 +74,31 @@ export function setNodeAccessApi(
   nodeId: string
 ): Promise<BasicModel<any>> {
   return http.post('/processNode/setNodeAccess', { accessStatus, nodeId })
+}
+
+/**
+ * 节点关联流程
+ */
+export function joinProcessApi(
+  processData: saveOrUpdate | null,
+  nodeId: string
+): Promise<BasicModel<any>> {
+  return http.post('/processNode/joinProcess', { nodeId, processData })
+}
+
+/**
+ * 节点关联节点
+ */
+export function joinNodeApi(
+  nodeId: string,
+  joinNodeId: string | null
+): Promise<BasicModel<any>> {
+  return http.post('/processNode/joinNode', { nodeId, joinNodeId })
+}
+
+/**
+ * 保存流程节点
+ */
+export function updateNodeApi(data: UpdateNode): Promise<BasicModel<any>> {
+  return http.post('/processNode/updateNode', data)
 }
