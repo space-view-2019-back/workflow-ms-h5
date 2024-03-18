@@ -53,6 +53,13 @@ export function userLogout(data: any): Promise<BasicModel<UserInfo>> {
 /**
  * 钉钉登录
  */
-export function getDingLoginUrl(): Promise<BasicModel<any[]>> {
+export function getDingLoginUrl(): Promise<BasicModel<any>> {
   return http.get('/user/getDingLoginUrl')
+}
+
+/**
+ * token登录
+ */
+export function loginByToken(data: any): Promise<BasicModel<any>> {
+  return http.postForm('/user/loginByToken', data)
 }

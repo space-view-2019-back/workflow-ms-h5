@@ -1,6 +1,8 @@
+import { loginByToken } from '@/api/user/index'
 import router from '@/router'
 import { usePermissionStoreHook } from '@/store/modules/permission'
 import { useUserStoreHook } from '@/store/modules/user'
+import { setToken } from '@/utils/auth'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 import { RouteRecordRaw } from 'vue-router'
@@ -45,6 +47,21 @@ router.beforeEach(async (to, from, next) => {
       }
     }
   } else {
+    if (location.href.indexOf('authCode=') > -1) {
+      const code = location.href.split('authCode=')[1]
+      const res = await loginByToken({ authCode: code })
+      if (res.success) {
+        setToken(res.info)
+        userStore.token = res.info
+        await userStore.getInfos()
+        // 登录成功，跳转到首页
+        if (to.path === '/login') {
+          next({ path: '/' })
+          NProgress.done()
+        }
+        next()
+      }
+    }
     // 未登录可以访问白名单页面
     if (whiteList.indexOf(to.path) !== -1) {
       next()

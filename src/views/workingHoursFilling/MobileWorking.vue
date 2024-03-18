@@ -300,11 +300,15 @@ onMounted(() => {
       flex: 1;
       align-items: center;
       justify-content: flex-end;
-      font-size: 12rem;
+
+      span {
+        font-size: 12rem;
+        line-height: normal;
+      }
 
       img {
-        width: 10rem;
-        height: 10rem;
+        width: 12rem;
+        height: 12rem;
         margin-right: 2rem;
       }
     }
@@ -626,7 +630,10 @@ onMounted(() => {
   .el-button {
     width: 57rem;
     height: 32rem;
-    font-size: 14rem;
+
+    span {
+      font-size: 14rem;
+    }
   }
 
   input {
