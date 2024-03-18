@@ -1,16 +1,23 @@
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { Directive } from 'vue'
 
+interface HTMLElementPlus extends HTMLElement {
+  disabled?: boolean
+}
 /**
  * 按钮防抖
  */
-export const deBounce: Directive = {
-  mounted(el: HTMLElement) {
+export const debounce: Directive = {
+  mounted(el: HTMLElementPlus) {
     el.addEventListener('click', (e) => {
-      el.classList.add('is-disabled')
-      setTimeout(() => {
-        el.classList.remove('is-disabled')
-      }, 2000)
+      if (!el.disabled) {
+        el.classList.add('is-disabled')
+        el.disabled = true
+        setTimeout(() => {
+          el.disabled = false
+          el.classList.remove('is-disabled')
+        }, 1000)
+      }
     })
   },
 }
