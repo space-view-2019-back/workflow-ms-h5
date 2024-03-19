@@ -21,7 +21,7 @@ const tagsViewStore = useTagsViewStore()
   position: relative;
 
   /* 50= navbar  18=padding */
-  height: calc(100vh - 120px - 48px - 18px);
+  height: calc(100vh - 10vh - 48px - 18px);
   margin: 9px 15px;
   overflow: hidden;
   border-radius: 4px;

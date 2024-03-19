@@ -120,6 +120,7 @@ onUnmounted(() => {
 .app-container {
   position: relative;
   height: 100%;
+  padding: 10px 20px;
 
   .flow-main {
     position: relative;

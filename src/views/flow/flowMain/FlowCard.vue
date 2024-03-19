@@ -147,9 +147,14 @@
               effect="dark"
               content="删除节点"
               placement="bottom"
-              v-if="getDelAuth"
             >
-              <el-button size="small" link @click.stop="delCard" v-debounce>
+              <el-button
+                :disabled="getDelDisabled"
+                size="small"
+                link
+                @click.stop="delCard"
+                v-debounce
+              >
                 <svg-icon icon-class="delete" />
               </el-button>
             </el-tooltip>
@@ -158,11 +163,11 @@
               effect="dark"
               content="查看子流程"
               placement="bottom"
-              v-if="Boolean(data.joinProcessId)"
             >
               <el-button
                 size="small"
                 link
+                :disabled="Boolean(!data.joinProcessId)"
                 @click.stop="getJoinProcess"
                 :loading="joinProcessLoading"
               >
@@ -268,9 +273,9 @@ const props = defineProps({
 /**
  * 获取删除节点权限
  */
-const getDelAuth = computed(() => {
+const getDelDisabled = computed(() => {
   const { joinProcessId, joinNodeId, associated } = props.data
-  return Boolean(!joinProcessId && !joinNodeId && !associated)
+  return Boolean(joinProcessId || joinNodeId || associated)
 })
 
 /**
