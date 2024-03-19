@@ -291,7 +291,7 @@ const userAddEditSuccess = () => {
       }
     }
 
-    ::v-deep(.el-form-item__label) {
+    :deep(.el-form-item__label) {
       height: 52px;
       line-height: 52px;
     }

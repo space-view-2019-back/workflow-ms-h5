@@ -776,7 +776,7 @@ const setUser = (ids: string[]) => {
   padding: 24px 16px 16px;
 }
 
-::v-deep(.def-el-form-item) {
+:deep(.def-el-form-item) {
   position: relative;
 
   .el-form-item__label {

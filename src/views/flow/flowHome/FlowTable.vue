@@ -226,11 +226,11 @@ onMounted(() => {
 })
 </script>
 <style lang="scss" scoped>
-::v-deep .row--stripe {
+:deep(.row--stripe) {
   background-color: #f9fbff !important;
 }
 
-::v-deep .vxe-header--row {
+:deep(.vxe-header--row) {
   background-color: #fff;
 
   .vxe-cell--title {

@@ -55,7 +55,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-::v-deep(.el-input__wrapper) {
+:deep(.el-input__wrapper) {
   padding: 0;
   background: none;
   box-shadow: none;

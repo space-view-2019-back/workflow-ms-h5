@@ -592,7 +592,7 @@ onUnmounted(() => {
   }
 }
 
-::v-deep(.techGroup) {
+:deep(.techGroup) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -601,11 +601,11 @@ onUnmounted(() => {
   overflow-y: auto;
 }
 
-::v-deep .row--stripe {
+:deep(.row--stripe) {
   background-color: #f9fbff !important;
 }
 
-::v-deep .vxe-header--row {
+:deep(.vxe-header--row) {
   background-color: #fff;
 
   .vxe-cell--title {

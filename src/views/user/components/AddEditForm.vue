@@ -220,18 +220,18 @@ defineExpose({
   .el-form {
     width: 100%;
 
-    ::v-deep(.el-form-item__label) {
+    :deep(.el-form-item__label) {
       width: 70px;
       height: 52px;
       line-height: 52px;
     }
 
-    ::v-deep(.el-form-item__content) {
+    :deep(.el-form-item__content) {
       flex: none;
       width: 280px;
     }
 
-    ::v-deep(.el-select) {
+    :deep(.el-select) {
       margin-left: 0;
     }
   }
