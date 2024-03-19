@@ -96,6 +96,7 @@ import { getListPageApi } from '@/api/process'
 import { SaveOrUpdateResult } from '@/api/process/types'
 import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
 import SelectWithFloatingLabel from '@/components/Form/SelectWithFloatingLabel.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { Search } from '@element-plus/icons-vue'
@@ -194,6 +195,9 @@ const handleFlow = async (row: SaveOrUpdateResult) => {
       workFlowStore.setCurrentFlow('FlowNodeData')
       workFlowStore.setDefaultConfig(row)
       workFlowStore.setFlowMainData(info)
+      const statusInfo = `${workFlowStore.defaultConfig?.name} / ${workFlowStore.defaultChildConfig?.name} （请在流程中选择关联节点）`
+      const appStore = useAppStore()
+      appStore.setStatusInfo(statusInfo)
       // workFlowStore.setInitState()
       // workFlowStore.setFlowMainData(info)
       // EvenBus.$emit('goWorkFlow', row)

@@ -1121,6 +1121,8 @@ const getJoinProcess = async () => {
         workFlowStore.setDefaultConfig(process.info)
         workFlowStore.setFlowMainData(nodeList.info)
         appStore.setStatusInfo(workFlowStore.getFlowName)
+        const statusInfo = `${workFlowStore.defaultConfig?.name} / ${workFlowStore.defaultChildConfig?.name}（查看子流程）`
+        appStore.setStatusInfo(statusInfo)
       }
     })
     .then(() => {
@@ -1146,7 +1148,8 @@ const getFlowByJoinNodeId = async () => {
     workFlowStore.setCurrentFlow('FlowNodeData')
     workFlowStore.setDefaultConfig(null)
     workFlowStore.setFlowMainData(info)
-    appStore.setStatusInfo('查看关联节点')
+    const statusInfo = `${workFlowStore.defaultConfig?.name} / ${props.nodeDetails.joinNodeName}（查看被关联的节点）`
+    appStore.setStatusInfo(statusInfo)
   }
   joinNodeLoading.value = false
 }

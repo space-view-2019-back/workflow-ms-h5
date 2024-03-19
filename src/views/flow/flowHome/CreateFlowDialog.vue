@@ -308,7 +308,8 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
               joinUseNodeId: form.value.nodeId,
               id: promise.info.id,
             })
-            appStore.setStatusInfo(workFlowStore.getFlowName)
+            const statusInfo = `${workFlowStore.defaultConfig?.name} / ${workFlowStore.defaultChildConfig?.name}`
+            appStore.setStatusInfo(statusInfo)
             EvenBus.$emit('closeDrawer')
           } else {
             workFlowStore.setCurrentFlow('flowMainData')

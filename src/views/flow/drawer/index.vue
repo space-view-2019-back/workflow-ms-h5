@@ -58,9 +58,11 @@ onUnmounted(() => {
 <style lang="scss">
 .flow-main-el-drawer {
   .el-drawer {
-    top: 120px;
+    top: 10vh;
     width: 600px !important;
-    height: calc(100% - 120px);
+    height: 90vh;
+    overflow: hidden;
+    border-radius: 5px;
 
     .el-drawer__header {
       padding: 0;

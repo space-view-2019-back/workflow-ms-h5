@@ -52,7 +52,6 @@ const steps = ['未启动', '已启动', '审核中', '已完成']
   overflow: hidden;
   background: url('@/assets/background/step-bgc.png') no-repeat 0;
   background-size: 100% 100%;
-  border-radius: 5px;
 
   .step-item {
     position: relative;

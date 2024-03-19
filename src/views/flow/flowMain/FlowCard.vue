@@ -399,6 +399,7 @@ const joinNode = async () => {
     ElMessage.success('关联成功')
     dialogVisible.value = false
     workFlowStore.setCurrentFlow('flowMainData')
+    appStore.setStatusInfo(workFlowStore.getConfig?.name)
     const processId = workFlowStore.getConfig.id!
     const promise = await getNodeListApi(processId)
     if (promise.success) {
