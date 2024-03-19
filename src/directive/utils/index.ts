@@ -9,7 +9,7 @@ interface HTMLElementPlus extends HTMLElement {
  */
 export const debounce: Directive = {
   mounted(el: HTMLElementPlus) {
-    el.addEventListener('click', (e) => {
+    el.addEventListener('click', () => {
       if (!el.disabled) {
         el.classList.add('is-disabled')
         el.disabled = true

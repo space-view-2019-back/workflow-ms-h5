@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 
 const INIT_SCALE = 0.8
 const previewMode = ref('drag')
@@ -98,27 +98,27 @@ const templateConfig = reactive({
   minHeight: 1122.68,
 })
 const templateContainerRef = ref()
-const centerResume = () => {
-  nextTick(() => {
-    const containerWidth = templateContainerRef.value.clientWidth
-    const containerHeight = templateContainerRef.value.clientHeight
-    const templateWidth = templateConfig.width
-    const templateHeight = templateConfig.minHeight
+// const centerResume = () => {
+//   nextTick(() => {
+//     const containerWidth = templateContainerRef.value.clientWidth
+//     const containerHeight = templateContainerRef.value.clientHeight
+//     const templateWidth = templateConfig.width
+//     const templateHeight = templateConfig.minHeight
 
-    dragOptions.posX = (containerWidth - templateWidth) / 2
-    dragOptions.posY = (containerHeight - templateHeight) / 2
-    let templateContainerDom: HTMLElement | null = document.getElementById(
-      'flow-main'
-    )?.parentNode as HTMLElement | null
+//     dragOptions.posX = (containerWidth - templateWidth) / 2
+//     dragOptions.posY = (containerHeight - templateHeight) / 2
+//     let templateContainerDom: HTMLElement | null = document.getElementById(
+//       'flow-main'
+//     )?.parentNode as HTMLElement | null
 
-    if (templateContainerDom) {
-      dragOptions.scale = INIT_SCALE
-      // 在预览窗口将模板贴顶（100%时与顶部间距0，缩小到INIT_SCALE时与顶部就会产生间距）.再加上24x的间距
-      dragOptions.posY =
-        (-(1 - INIT_SCALE) * templateContainerDom.offsetHeight) / 2 + 24
-    }
-  })
-}
+//     if (templateContainerDom) {
+//       dragOptions.scale = INIT_SCALE
+//       // 在预览窗口将模板贴顶（100%时与顶部间距0，缩小到INIT_SCALE时与顶部就会产生间距）.再加上24x的间距
+//       dragOptions.posY =
+//         (-(1 - INIT_SCALE) * templateContainerDom.offsetHeight) / 2 + 24
+//     }
+//   })
+// }
 
 /**
  * 预览模式切换

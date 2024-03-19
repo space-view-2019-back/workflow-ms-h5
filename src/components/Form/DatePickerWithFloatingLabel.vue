@@ -29,7 +29,6 @@
 import {
   CascaderOption,
   CascaderProps,
-  CascaderValue,
   ClickOutside as vClickOutside,
 } from 'element-plus'
 import { computed, ref } from 'vue'
@@ -77,14 +76,6 @@ function handleFocus(focused: boolean) {
   isFocused.value = focused
 }
 
-// 处理select变化
-function handleChange(value: CascaderValue) {
-  // if (value === null) {
-  //   isFocused.value = false
-  // }
-  emits('change', value)
-}
-
 // 点击el-cascader外部时
 function onClickOutside() {
   isFocused.value = false
@@ -100,7 +91,7 @@ function setArrowRight() {
   if (!newEle && !oldEle) {
     return
   }
-  oldEle.parentNode.insertBefore(newEle, oldEle)
+  oldEle?.parentNode?.insertBefore(newEle!, oldEle)
 }
 </script>
 

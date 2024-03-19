@@ -196,7 +196,7 @@ export function useNodeUtil() {
   /**
    * 重新计算当前branch的状态,返回深拷贝之后的flowMainData和Branch
    */
-  function computedCloneBranchStatus(branch: any, cardId?: string) {
+  function computedCloneBranchStatus(branch: any) {
     for (let j = 0; j < branch.children.length; j++) {
       const group = branch.children[j]
       const isAllCardCompleted = group.children.every((card: any) => {

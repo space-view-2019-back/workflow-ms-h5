@@ -29,7 +29,7 @@ const workFlowStore = useWorkFlowStore()
 
 const drawerVisible = ref(false)
 
-const nodeDetails = ref<Card>({})
+const nodeDetails = ref<Card | any>({})
 
 const openDrawer = () => {
   workFlowStore.setDrawerOpen(true)

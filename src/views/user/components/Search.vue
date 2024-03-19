@@ -146,7 +146,7 @@ import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { useOptions } from '@/views/flow/hooks/useOptionsList'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { ElMessage, type FormRules } from 'element-plus'
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 
 import { OptionsEnum } from '../enum/index'
@@ -204,17 +204,6 @@ watch([() => addDeptVisible.value], () => {
 const cloneAddDept = () => {
   addDeptVisible.value = false
 }
-
-const statusList = [
-  {
-    label: '禁用',
-    value: 0,
-  },
-  {
-    label: '启用',
-    value: 1,
-  },
-]
 
 watch(
   [() => query],

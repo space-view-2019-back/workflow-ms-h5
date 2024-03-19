@@ -122,7 +122,7 @@ const workFlow = useWorkFlowStore()
 const User = useUserStore()
 const Emits = defineEmits(['success'])
 
-const from = ref({
+const from = ref<any>({
   role: '',
   techGroup: [],
   mobile: '',

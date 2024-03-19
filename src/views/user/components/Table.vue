@@ -394,7 +394,7 @@ const addDept = async () => {
     if (valid) {
       if (!ruleFormRef.value) return
       addDeptLoading.value = true
-      const data = {
+      const data: any = {
         id: currentDept.value?.id,
         deptName: form.value.deptName,
         deptType: currentDept.value?.deptType,
@@ -466,7 +466,7 @@ const addDeptFun = (row: DeptListRES) => {
   currentDeptType.value = row.deptType
 }
 
-const updateDept = (row: DeptListRES) => {
+const updateDept = (row: DeptListRES | any) => {
   userOperateType.value = 'update'
   currentDept.value = row
   currentDeptType.value = row.deptType
@@ -474,7 +474,7 @@ const updateDept = (row: DeptListRES) => {
   addDeptVisible.value = true
 }
 
-const delDept = (row: DeptListRES) => {
+const delDept = (row: DeptListRES | any) => {
   userOperateType.value = 'del'
   currentDept.value = row
   currentDeptType.value = row.deptType

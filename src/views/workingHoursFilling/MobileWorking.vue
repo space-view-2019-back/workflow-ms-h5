@@ -95,17 +95,10 @@
 </template>
 
 <script setup lang="ts">
-import {
-  deptSelectList,
-  workTimeRecordTotal,
-} from '@/api/workingHoursFilling/index'
-import { DeptSelectListRES } from '@/api/workingHoursFilling/types'
-import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
+import { workTimeRecordTotal } from '@/api/workingHoursFilling/index'
 import { useUserStore } from '@/store/modules/user'
-import { useWorkingHours } from '@/store/modules/workingHours'
 import DateUtils from '@/utils/dateUtil'
-import EvenBus from '@/utils/eventbus'
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import SetWorkingHours from './components/SetWorkingHours.vue'
 import UseSelect from './components/UseSelect.vue'

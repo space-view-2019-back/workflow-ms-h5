@@ -30,7 +30,7 @@ import { defineEmits, defineProps, ref, watch, withDefaults } from 'vue'
 
 type PropsType = {
   value: number
-  options: { label: string; value: number }[]
+  options: { label: string | number; value: number | string }[]
 }
 const props = withDefaults(defineProps<PropsType>(), {
   value: 0,

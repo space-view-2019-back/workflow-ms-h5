@@ -190,7 +190,7 @@ const rules = reactive<FormRules>({
   name: [
     {
       required: true,
-      validator: (rule: any, value: any, callback: any) => {
+      validator: (_: any, value: any, callback: any) => {
         if (value.trim() === '') {
           callback(new Error('请输入流程名称'))
         } else if (value.trim().length < 1 || value.trim().length > 20) {

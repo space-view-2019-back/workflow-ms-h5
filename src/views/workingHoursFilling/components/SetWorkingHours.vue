@@ -87,7 +87,7 @@
                     v-model="childrenNode.workTime"
                     class="w-50 m-2"
                     placeholder=" "
-                    @blur="setWorkTimeUpdateRecord(childrenNode, item)"
+                    @blur="setWorkTimeUpdateRecord(childrenNode)"
                     @keyup.enter="inputBlur"
                   />
                   <div class="text">时</div>
@@ -121,7 +121,7 @@
                   class="w-50 m-2"
                   placeholder=" "
                   :disabled="children.delete"
-                  @blur="setWorkTimeUpdateRecord(children, item)"
+                  @blur="setWorkTimeUpdateRecord(children)"
                   @keyup.enter="inputBlur"
                 />
                 <div class="text">时</div>
@@ -356,9 +356,9 @@ const dayHours = ref(0)
 const getHours = (data: WorkTimeRecordDetail[]) => {
   data.forEach((item) => {
     if (item.detailList && item.detailList.length) {
-      getHours(item.detailList)
+      getHours(item.detailList as WorkTimeRecordDetail[])
     } else {
-      dayHours.value = dayHours.value + (item.workTime || 0)
+      dayHours.value = dayHours.value + Number(item.workTime || 0)
     }
   })
 }
@@ -388,7 +388,7 @@ onMounted(() => {
 /**
  * 更新数据
  */
-const setWorkTimeUpdateRecord = async (data: any, parentNode: any) => {
+const setWorkTimeUpdateRecord = async (data: any) => {
   const reg = /^[1-9]\d*$/
   if (!reg.test(data.workTime)) {
     ElMessage.warning('请填写大于0的正整数')
@@ -414,8 +414,8 @@ const inputBlur = (e: any) => {
  */
 const delVisible = ref(false)
 const delLoading = ref(false)
-const delNode = ref<{ deleteId: string }>({})
-const showDelDialog = (row: { deleteId: string }) => {
+const delNode = ref<{ deleteId: string } | any>({})
+const showDelDialog = (row: { deleteId: string } | any) => {
   delNode.value = row
   console.log(row)
   delVisible.value = true

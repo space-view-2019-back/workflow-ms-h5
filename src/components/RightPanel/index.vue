@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { useSettingsStore } from '@/store/modules/settings'
 import { addClass, removeClass } from '@/utils/index'
 // 图标依赖
 import { ElColorPicker } from 'element-plus'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-
-const settingsStore = useSettingsStore()
 
 const show = ref(false)
 

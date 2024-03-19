@@ -82,7 +82,7 @@ import EditTxt from './EditTxt.vue'
 
 type PropsType = {
   enumList: []
-  update: (data: any) => void
+  update: (data: any, type: string) => void
   showClear: boolean
   setShowClear: (show: boolean) => void
 }

@@ -5,7 +5,7 @@
       ref="ipt"
       @blur="change"
       v-model="text"
-      autofocus="autofocus"
+      :autofocus="true"
     ></el-input>
     <span v-else @dblclick="showInput">{{ text }}</span>
   </span>

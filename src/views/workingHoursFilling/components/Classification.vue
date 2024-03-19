@@ -389,11 +389,7 @@ const rowDrop = () => {
                 prevRow[options.children].splice(0, 0, currRow)
                 if (currRow.parentId != prevRow.id) {
                   currRow.parentId = prevRow.id
-                  saveAddData(
-                    { ...currRow, parentId: prevRow.id },
-                    false,
-                    '更新'
-                  )
+                  saveAddData({ ...currRow, parentId: prevRow.id }, '更新')
                 } else {
                   const res = await setWorkTypeSwap(currRow, prevRowNode)
                   if (res) {
@@ -417,11 +413,7 @@ const rowDrop = () => {
 
               if (currRow.parentId != prevRow.parentId) {
                 currRow.parentId = prevRow.parentId
-                saveAddData(
-                  { ...currRow, parentId: prevRow.parentId },
-                  false,
-                  '更新'
-                )
+                saveAddData({ ...currRow, parentId: prevRow.parentId }, '更新')
               } else {
                 const res = await setWorkTypeSwap(currRow, prevRowNode)
                 if (res) {
@@ -456,7 +448,7 @@ const rowDrop = () => {
 /**
  * 保存数据
  */
-const saveAddData = async (row: any, isUpdate?: boolean, title?: string) => {
+const saveAddData = async (row: any, title?: string) => {
   if (!row.name) return
   try {
     const data = {
