@@ -134,25 +134,38 @@
         class="card-hover-btns"
         v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
       >
-        <el-button
-          size="small"
-          link
-          @click.stop="delCard"
-          v-debounce
-          v-if="getDelAuth"
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="删除节点"
+          placement="bottom"
         >
-          <svg-icon icon-class="delete" />
-        </el-button>
-        <el-button
-          size="small"
-          link
-          :loading="joinProcessLoading"
-          @click.stop="getJoinProcess"
-          v-if="Boolean(data.joinProcessId)"
-          v-debounce
+          <el-button
+            :disabled="getDelDisabled"
+            size="small"
+            link
+            @click.stop="delCard"
+            v-debounce
+          >
+            <svg-icon icon-class="delete" />
+          </el-button>
+        </el-tooltip>
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="查看子流程"
+          placement="bottom"
         >
-          <svg-icon icon-class="link2" />
-        </el-button>
+          <el-button
+            size="small"
+            link
+            :disabled="Boolean(!data.joinProcessId)"
+            @click.stop="getJoinProcess"
+            :loading="joinProcessLoading"
+          >
+            <svg-icon icon-class="link2" />
+          </el-button>
+        </el-tooltip>
       </div>
       <!-- 是否关联流程、节点和被关联 -->
       <div class="join-process-node">
@@ -173,18 +186,33 @@
       ><Plus />
       <div class="expand-bottom-btn"></div>
       <div class="bottom-btn-hover">
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
-          <svg-icon icon-class="setting" />
-          <span>技术节点</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
-          <svg-icon icon-class="security2" />
-          <span>质量节点</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
-          <svg-icon icon-class="milestone" />
-          <span>里程碑</span>
-        </div>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="setting" />
+            <span>技术节点</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="security2" />
+            <span>质量节点</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="milestone" />
+            <span>里程碑</span>
+          </div>
+        </el-button>
       </div>
     </el-icon>
 
@@ -239,9 +267,9 @@ const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 /**
  * 获取删除节点权限
  */
-const getDelAuth = computed(() => {
+const getDelDisabled = computed(() => {
   const { joinProcessId, joinNodeId, associated } = props.data
-  return Boolean(!joinProcessId && !joinNodeId && !associated)
+  return Boolean(joinProcessId || joinNodeId || associated)
 })
 
 /**
@@ -547,38 +575,23 @@ function addBranchOrCard(type: 1 | 2 | 3) {
   display: none;
   padding: 10px;
   background-color: #fff;
-
-  // width: 180px;
   border-radius: 8px;
   box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
 
-  div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 76px;
-    padding: 4px;
-    border-radius: 4px;
+  .el-button {
+    width: 74px;
+    height: 42px;
+    padding: 0;
+    margin: 0;
+    border: none;
 
-    span {
-      display: block;
-      height: 22px;
-      padding: 0 4px;
-      font-size: 14px;
-      font-style: normal;
+    .btn-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      height: 42px;
     }
-
-    .flow-icon {
-      width: 1em;
-      height: 1em;
-      overflow: hidden;
-      vertical-align: -0.15em;
-      fill: #1677ff;
-    }
-  }
-
-  & > div:hover {
-    background-color: #4d82ff33;
   }
 
   &::after {

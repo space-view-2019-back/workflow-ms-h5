@@ -205,22 +205,42 @@
       ><Plus />
       <div class="expand-bottom-btn"></div>
       <div class="bottom-btn-hover">
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
-          <svg-icon icon-class="setting" />
-          <span>技术节点</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
-          <svg-icon icon-class="security2" />
-          <span>质量节点</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
-          <svg-icon icon-class="milestone" />
-          <span>里程碑</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
-          <svg-icon icon-class="branch" />
-          <span>分支</span>
-        </div>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="setting" />
+            <span>技术节点</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="security2" />
+            <span>质量节点</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="milestone" />
+            <span>里程碑</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="branch" />
+            <span>分支</span>
+          </div>
+        </el-button>
       </div>
     </el-icon>
 
@@ -619,39 +639,23 @@ function cardToBranch() {
   display: none;
   padding: 10px;
   background-color: #fff;
-
-  // width: 180px;
   border-radius: 8px;
   box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
 
-  div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 76px;
-    padding: 4px;
-    border-radius: 4px;
+  .el-button {
+    width: 74px;
+    height: 42px;
+    padding: 0;
+    margin: 0;
+    border: none;
 
-    span {
-      display: block;
-      height: 22px;
-      padding: 0 4px;
-      font-size: 14px;
-      font-style: normal;
-      color: #5a5b6a;
+    .btn-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      height: 42px;
     }
-
-    .flow-icon {
-      width: 1em;
-      height: 1em;
-      overflow: hidden;
-      vertical-align: -0.15em;
-      fill: #1677ff;
-    }
-  }
-
-  & > div:hover {
-    background-color: #4d82ff33;
   }
 
   &::after {

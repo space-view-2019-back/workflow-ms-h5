@@ -8,10 +8,9 @@
     <div class="top-arrow">
       <el-icon color="#c4c4c4"><ArrowDownBold /></el-icon>
     </div>
-    <div class="temp-time1">{{ data?.scheduledStartTime }}</div>
-    <div class="temp-time2">{{ data?.scheduledEndTime }}</div>
     <div class="top-h-line"></div>
     <el-button
+      v-debounce
       class="add-branch add-branch-btn"
       :disabled="!user.isSYS_MANAGE"
       v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
@@ -178,17 +177,5 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 .add-branch-btn {
   color: #0c419a;
   background-color: #f7fbff;
-}
-
-.temp-time1 {
-  position: absolute;
-  top: 16px;
-  left: -100px;
-}
-
-.temp-time2 {
-  position: absolute;
-  top: 40px;
-  left: -100px;
 }
 </style>

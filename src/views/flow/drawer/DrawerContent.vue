@@ -459,7 +459,7 @@ import {
   WarningFilled,
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import { PropType, computed, nextTick, ref, watch } from 'vue'
 
 import { Card, useMaps } from '../hooks'
@@ -912,7 +912,7 @@ const changeWorkDuration = async (
       props.nodeDetails.id!
     )
     if (success) {
-      ElMessage.success('更新成功')
+      ElMessage.success('工期更新成功')
       // 这里可能是主流程或子流程
       await refreshCard()
     }
@@ -1022,10 +1022,10 @@ const scroll = (type: 'home' | 'end') => {
     })
   }
 }
-const scrollChange = () => {
+const scrollChange = debounce(() => {
   let height = drawRef.value.scrollTop
   homeAndEndVisible.value = height > 300
-}
+}, 100)
 
 /**
  * 弹出刷新对话框

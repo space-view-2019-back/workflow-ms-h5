@@ -11,11 +11,11 @@ export const debounce: Directive = {
   mounted(el: HTMLElementPlus) {
     el.addEventListener('click', () => {
       if (!el.disabled) {
-        el.classList.add('is-disabled')
+        // el.classList.add('is-disabled')
         el.disabled = true
         setTimeout(() => {
           el.disabled = false
-          el.classList.remove('is-disabled')
+          // el.classList.remove('is-disabled')
         }, 1000)
       }
     })
