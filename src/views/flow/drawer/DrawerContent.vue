@@ -361,6 +361,7 @@
     </div>
     <NodeLogs
       :node-logs="nodeLogs"
+      :log-loading="logLoading"
       v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
     />
   </div>
@@ -598,7 +599,7 @@ const handleNodeStatus = async () => {
       cardRef.actualStartTime = info.actualStartTime
       cardRef.actualEndTime = info.actualEndTime
       cardRef.updateTime = info.updateTime
-      getNodeLogs(props.nodeDetails.id)
+      getNodeLogs(props.nodeDetails)
     } else if (
       props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
       props.nodeDetails.nodeStatus === StatusEnum.START ||
@@ -649,7 +650,7 @@ const currentDutyUserId = ref<string[]>([])
  */
 const initForm = (newValue: Card) => {
   // 获取日志
-  getNodeLogs(newValue.id)
+  getNodeLogs(newValue)
 
   // 回显工期
   let workDuration = Number(newValue.workDuration || 0)
@@ -727,7 +728,7 @@ const changeAccessStatus = async (val: string | number | boolean) => {
     if (success) {
       ElMessage.success('接入状态更新成功')
       await refreshCard()
-      getNodeLogs(props.nodeDetails.id)
+      getNodeLogs(props.nodeDetails)
     }
   } finally {
     accessStatusLoading.value = false
@@ -759,7 +760,7 @@ const changeDutyPerson = async (value: string[]) => {
   if (success) {
     ElMessage.success('责任人更新成功')
     await refreshCard()
-    getNodeLogs(node.id)
+    getNodeLogs(node)
   }
 }
 
@@ -798,7 +799,7 @@ const changeApprover = async (id: string[]) => {
   if (success) {
     ElMessage.success('审核人更新成功')
     await refreshCard()
-    getNodeLogs(props.nodeDetails.id)
+    getNodeLogs(props.nodeDetails)
   }
 }
 
@@ -943,7 +944,7 @@ const refuse = async () => {
   refuseText.value = ''
   refuseDialogVisible.value = false
   ElMessage.success('状态更新成功')
-  getNodeLogs(props.nodeDetails.id)
+  getNodeLogs(props.nodeDetails)
 }
 
 // 延迟
@@ -978,7 +979,7 @@ const delay = async () => {
       (e) => e.value === delayText.value
     )!.label
     ElMessage.success('状态更新成功')
-    getNodeLogs(props.nodeDetails.id)
+    getNodeLogs(props.nodeDetails)
   }
   delayText.value = ''
   delayDialogVisible.value = false
@@ -988,11 +989,18 @@ const delay = async () => {
  * 日志
  */
 const nodeLogs = ref<NodeLogsType[]>([])
-const getNodeLogs = async (id: string | undefined) => {
-  if (!id) return
-  const { success, info } = await getNodeLogsApi(id)
-  if (success) {
-    nodeLogs.value = info
+const logLoading = ref(false)
+const getNodeLogs = async (card: Card) => {
+  nodeLogs.value = []
+  if (!card.id || card.nodeType === NodeTypeEnum.MILEPOST) return
+  logLoading.value = true
+  try {
+    const { success, info } = await getNodeLogsApi(card.id)
+    if (success) {
+      nodeLogs.value = info
+    }
+  } finally {
+    logLoading.value = false
   }
 }
 

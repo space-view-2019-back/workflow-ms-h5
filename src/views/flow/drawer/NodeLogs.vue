@@ -1,7 +1,8 @@
 <template>
   <div class="node-logs-container">
     <div class="log-header">节点日志</div>
-    <el-timeline>
+    <el-skeleton :rows="5" animated v-if="logLoading" />
+    <el-timeline v-else>
       <el-timeline-item v-for="(log, index) in nodeLogs" :key="index">
         <template #dot>
           <div class="node-index">
@@ -84,6 +85,10 @@ defineProps({
   nodeLogs: {
     type: Array<NodeLogsType>,
     default: [] as Array<NodeLogsType>,
+  },
+  logLoading: {
+    type: Boolean,
+    default: false,
   },
 })
 
