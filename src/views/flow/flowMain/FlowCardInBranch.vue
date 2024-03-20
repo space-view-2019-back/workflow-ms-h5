@@ -373,14 +373,21 @@ const joinNode = async () => {
     ElMessage.success('关联成功')
     dialogVisible.value = false
     workFlowStore.setCurrentFlow('flowMainData')
-    const { getCardAndBranchByCardId } = useNodeUtil()
-    const { card } = getCardAndBranchByCardId(
-      workFlowStore.flowMainData,
-      workFlowStore.currentNodeId
-    )
-    card!.joinNodeName = props.data.name
-    card!.joinNodeId = props.data.id
-    EvenBus.$emit('showDrawer', card)
+    appStore.setStatusInfo(workFlowStore.getConfig?.name)
+    const processId = workFlowStore.getConfig.id!
+    const promise = await getNodeListApi(processId)
+    if (promise.success) {
+      workFlowStore.setFlowMainData(promise.info)
+      const { getCardAndBranchByCardId } = useNodeUtil()
+      const { card } = getCardAndBranchByCardId(
+        workFlowStore.getFlowData,
+        workFlowStore.currentNodeId
+      )
+      if (card) {
+        EvenBus.$emit('showDrawer', card)
+        await setProcessInfo(processId)
+      }
+    }
   }
   joinNodeLoading.value = false
 }
