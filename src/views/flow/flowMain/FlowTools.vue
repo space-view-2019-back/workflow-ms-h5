@@ -40,6 +40,7 @@
       type="info"
       :icon="Refresh"
       @click="refreshProcess"
+      :loading="refreshLoading"
       v-debounce
     ></el-button>
   </div>
@@ -131,9 +132,11 @@ const refreshProcess = async () => {
       processId = workFlowStore.getConfig.id!
     }
     const { success, info } = await getNodeListApi(processId)
-    workFlowStore.setFlowMainData(info)
-    await setProcessInfo(processId)
-    ElMessage.success('流程刷新成功')
+    if (success) {
+      workFlowStore.setFlowMainData(info)
+      await setProcessInfo(processId)
+      ElMessage.success('流程刷新成功')
+    }
   } finally {
     refreshLoading.value = false
   }
