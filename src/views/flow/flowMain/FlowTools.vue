@@ -36,6 +36,12 @@
       <svg-icon icon-class="back" />
     </el-button>
     <el-button type="info" :icon="Top" @click="scrollToTop"></el-button>
+    <el-button
+      type="info"
+      :icon="Refresh"
+      @click="refreshProcess"
+      v-debounce
+    ></el-button>
   </div>
 </template>
 
@@ -46,7 +52,8 @@ import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
-import { StarFilled, Top, Warning } from '@element-plus/icons-vue'
+import { Refresh, StarFilled, Top, Warning } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import { computed, ref } from 'vue'
 
 import { useNodeUtil } from '../hooks/useNode'
@@ -108,6 +115,28 @@ async function setProcessInfo(processId: string) {
 const scrollToTop = () => {
   const targetElement = document.querySelector(`.flow-container`)
   targetElement?.scrollIntoView({ behavior: 'smooth', inline: 'start' })
+}
+
+/**
+ * 刷新流程
+ */
+const refreshLoading = ref(false)
+const refreshProcess = async () => {
+  refreshLoading.value = true
+  try {
+    let processId = ''
+    if (workFlowStore.currentFlow === 'FlowNodeData') {
+      processId = workFlowStore.currentJoinNodeId
+    } else {
+      processId = workFlowStore.getConfig.id!
+    }
+    const { success, info } = await getNodeListApi(processId)
+    workFlowStore.setFlowMainData(info)
+    await setProcessInfo(processId)
+    ElMessage.success('流程刷新成功')
+  } finally {
+    refreshLoading.value = false
+  }
 }
 </script>
 <style lang="scss">
