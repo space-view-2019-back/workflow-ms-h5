@@ -32,7 +32,12 @@
 
     <div class="table-content">
       <vxe-toolbar ref="xToolbar" class="xToolbar"> </vxe-toolbar>
-      <vxe-grid v-bind="gridOptions" ref="TableRef" :height="tableHeight">
+      <vxe-grid
+        v-bind="gridOptions"
+        ref="TableRef"
+        :height="tableHeight"
+        :loading="tableLoading"
+      >
       </vxe-grid>
     </div>
 

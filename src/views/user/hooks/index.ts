@@ -34,12 +34,12 @@ export const useUserList = () => {
         queryData[key] = query[key]
       }
     })
-
+    console.log(queryData, 'queryData')
     const { success, info } = await getUserList(queryData)
     if (success) {
       data.data = info.records
       data.size = info.size
-      data.total = info.total
+      // data.total = info.total
     }
     tableLoading.value = false
   }

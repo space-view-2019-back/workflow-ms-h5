@@ -28,7 +28,7 @@
         填报
       </div>
       <div class="checkout-set" v-else @click="showInputFun">
-        <el-icon><Edit color="#60480e" /></el-icon>
+        <i> <Edit color="#60480e" /></i>
         <span class="ml-1"> 工时共{{ dayHours }}小时</span>
       </div>
     </div>
@@ -279,7 +279,7 @@ const showInputFun = () => {
     showInput.value = true
     return
   }
-  if (props.userId.length) {
+  if (props.userId && props.userId.length) {
     return
   }
   showInput.value = true
@@ -523,6 +523,11 @@ const delProcess = async () => {
       background-color: #fef7e9;
       border: 1px solid #f6d17b;
       border-radius: 100px;
+
+      i {
+        width: 12px;
+        height: 12px;
+      }
     }
   }
 

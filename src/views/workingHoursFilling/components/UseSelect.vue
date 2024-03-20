@@ -1,9 +1,14 @@
 <template>
   <div class="select">
     <div class="left" @click="setValue(-1)">
-      <el-icon size="12"><ArrowLeftBold color="#0c419a" /></el-icon>
+      <i> <ArrowLeftBold color="#0c419a" /></i>
     </div>
-    <el-select v-model="value" placeholder="Select" size="small">
+    <el-select
+      @visible-change="EventVisible"
+      v-model="value"
+      placeholder="Select"
+      size="small"
+    >
       <el-option
         v-for="item in props.options"
         :key="item.value"
@@ -12,10 +17,10 @@
       />
     </el-select>
     <div class="right" @click="setValue(1)">
-      <el-icon size="12"><ArrowRightBold color="#0c419a" /></el-icon>
+      <i> <ArrowRightBold color="#0c419a" /></i>
     </div>
-    <div class="icon">
-      <el-icon><CaretTop color="#0c419a" /></el-icon>
+    <div class="icon" :class="{ icon90: rotate }">
+      <CaretTop color="#0c419a" />
     </div>
   </div>
 </template>
@@ -41,6 +46,11 @@ const Emits = defineEmits(['changeValue'])
 
 const value = ref(props.value)
 
+const rotate = ref(false)
+const EventVisible = (visible: boolean) => {
+  rotate.value = visible
+}
+
 watch(
   () => [value.value],
   () => {
@@ -56,6 +66,12 @@ watch(
 )
 
 const setValue = (target: number) => {
+  if (value.value == 1 && target == -1) {
+    return
+  }
+  if (value.value == props.options.length && target == 1) {
+    return
+  }
   value.value = value.value + target
 }
 </script>
@@ -100,9 +116,15 @@ const setValue = (target: number) => {
     top: 50%;
     right: 45px;
     width: 14px;
-    height: 20px;
+    height: 14px;
     pointer-events: none;
-    transform: translateY(-50%);
+    transition: all 0.3s;
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  // 旋转icon
+  .icon90 {
+    transform: translateY(-50%) rotate(360deg);
   }
 
   .left,
@@ -113,9 +135,16 @@ const setValue = (target: number) => {
     width: 28px;
     height: 28px;
     margin-right: 1px;
+    font-size: 12px;
     cursor: pointer;
     background-color: #f4f4f5;
     border-radius: 6px 0 0 6px;
+
+    i {
+      width: 12px;
+      height: 12px;
+      font-size: 12px;
+    }
   }
 
   .right {

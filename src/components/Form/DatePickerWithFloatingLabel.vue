@@ -82,16 +82,16 @@ function onClickOutside() {
 }
 
 function setArrowRight() {
-  const oldEle = document.querySelector(
+  const oldEle: HTMLElement = document.querySelector(
     '.date-picker .el-date-range-picker__header div'
-  )
-  const newEle = document.querySelector(
+  ) as HTMLElement
+  const newEle: HTMLElement = document.querySelector(
     '.date-picker .el-picker-panel__icon-btn.arrow-right'
-  )
+  ) as HTMLElement
   if (!newEle && !oldEle) {
     return
   }
-  oldEle?.parentNode?.insertBefore(newEle!, oldEle)
+  oldEle.parentNode?.insertBefore(newEle, oldEle)
 }
 </script>
 
