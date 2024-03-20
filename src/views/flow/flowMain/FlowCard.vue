@@ -142,12 +142,38 @@
               user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'
             "
           >
-            <el-button size="small" link @click.stop="delCard">
-              <svg-icon icon-class="delete" />
-            </el-button>
-            <el-button size="small" link @click.stop="linkNode">
-              <svg-icon icon-class="link2" />
-            </el-button>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="删除节点"
+              placement="bottom"
+            >
+              <el-button
+                :disabled="getDelDisabled"
+                size="small"
+                link
+                @click.stop="delCard"
+                v-debounce
+              >
+                <svg-icon icon-class="delete" />
+              </el-button>
+            </el-tooltip>
+            <el-tooltip
+              class="box-item"
+              effect="dark"
+              content="查看子流程"
+              placement="bottom"
+            >
+              <el-button
+                size="small"
+                link
+                :disabled="Boolean(!data.joinProcessId)"
+                @click.stop="getJoinProcess"
+                :loading="joinProcessLoading"
+              >
+                <svg-icon icon-class="link2" />
+              </el-button>
+            </el-tooltip>
           </div>
           <!-- 是否关联流程、节点和被关联 -->
           <div class="join-process-node">
@@ -179,22 +205,42 @@
       ><Plus />
       <div class="expand-bottom-btn"></div>
       <div class="bottom-btn-hover">
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
-          <svg-icon icon-class="setting" />
-          <span>技术节点</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
-          <svg-icon icon-class="security2" />
-          <span>质量节点</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
-          <svg-icon icon-class="milestone" />
-          <span>里程碑</span>
-        </div>
-        <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
-          <svg-icon icon-class="branch" />
-          <span>分支</span>
-        </div>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="setting" />
+            <span>技术节点</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="security2" />
+            <span>质量节点</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="milestone" />
+            <span>里程碑</span>
+          </div>
+        </el-button>
+        <el-button
+          @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)"
+          v-debounce
+        >
+          <div class="btn-content">
+            <svg-icon icon-class="branch" />
+            <span>分支</span>
+          </div>
+        </el-button>
       </div>
     </el-icon>
 
@@ -220,8 +266,9 @@
 </template>
 <script setup lang="ts">
 import { getNodeListApi, joinNodeApi } from '@/api/node'
-import { getProcessTimeApi } from '@/api/process'
+import { getProcessById, getProcessTimeApi } from '@/api/process'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
@@ -236,9 +283,19 @@ import { AccessStatusEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
+const appStore = useAppStore()
+
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 const props = defineProps({
   data: { required: true, type: Object as PropType<Card> },
+})
+
+/**
+ * 获取删除节点权限
+ */
+const getDelDisabled = computed(() => {
+  const { joinProcessId, joinNodeId, associated } = props.data
+  return Boolean(joinProcessId || joinNodeId || associated)
 })
 
 /**
@@ -342,6 +399,7 @@ const joinNode = async () => {
     ElMessage.success('关联成功')
     dialogVisible.value = false
     workFlowStore.setCurrentFlow('flowMainData')
+    appStore.setStatusInfo(workFlowStore.getConfig?.name)
     const processId = workFlowStore.getConfig.id!
     const promise = await getNodeListApi(processId)
     if (promise.success) {
@@ -374,7 +432,33 @@ function delCard() {
   EvenBus.$emit('delCard', props.data)
 }
 
-const linkNode = () => {}
+/**
+ * 获取子流程
+ */
+const joinProcessLoading = ref(false)
+const getJoinProcess = async () => {
+  if (!props.data.joinProcessId) return
+  workFlowStore.setCurrentNodeId('')
+  joinProcessLoading.value = true
+  const processId = props.data.joinProcessId
+  Promise.all([getProcessById(processId), getNodeListApi(processId)])
+    .then((res) => {
+      const [process, nodeList] = res
+      if (process.success && nodeList.success) {
+        workFlowStore.setCurrentFlow('flowChildData')
+        workFlowStore.setDefaultConfig(process.info)
+        workFlowStore.setFlowMainData(nodeList.info)
+        appStore.setStatusInfo(workFlowStore.getFlowName)
+      }
+    })
+    .then(() => {
+      setProcessInfo(processId)
+    })
+    .finally(() => {
+      joinProcessLoading.value = false
+    })
+}
+
 /**
  * 添加分支或操作
  */
@@ -443,8 +527,8 @@ function cardToBranch() {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
     height: 24px;
+    padding: 0 8px;
     background-color: #fff;
     border-radius: 5px;
     box-shadow: 0 0 4px 0 rgb(0 0 0 / 30%);
@@ -556,39 +640,23 @@ function cardToBranch() {
   display: none;
   padding: 10px;
   background-color: #fff;
-
-  // width: 180px;
   border-radius: 8px;
   box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
 
-  div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 76px;
-    padding: 4px;
-    border-radius: 4px;
+  .el-button {
+    width: 74px;
+    height: 42px;
+    padding: 0;
+    margin: 0;
+    border: none;
 
-    span {
-      display: block;
-      height: 22px;
-      padding: 0 4px;
-      font-size: 14px;
-      font-style: normal;
-      color: #5a5b6a;
+    .btn-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      height: 42px;
     }
-
-    .flow-icon {
-      width: 1em;
-      height: 1em;
-      overflow: hidden;
-      vertical-align: -0.15em;
-      fill: #1677ff;
-    }
-  }
-
-  & > div:hover {
-    background-color: #4d82ff33;
   }
 
   &::after {

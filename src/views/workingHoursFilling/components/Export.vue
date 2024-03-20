@@ -78,7 +78,6 @@ import DatePickerWithFloatingLabel from '@/components/Form/DatePickerWithFloatin
 import { ElMessage } from 'element-plus'
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
-import { VxeGridProps } from 'vxe-table'
 
 const query = ref({
   type: '',
@@ -250,7 +249,7 @@ const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
   const setMergeCell = (data) => {
     const mergeArr: number[] = []
     let mask = ''
-    data.detailDataList.forEach((item: string, index) => {
+    data.detailDataList.forEach((item: string) => {
       if (!mask) {
         mask = item
         mergeArr.push(1)
@@ -270,7 +269,6 @@ const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
   }
   const mergeConfig1 = setMergeCell(row1)
   const mergeConfig2 = setMergeCell(row2)
-  const mergeConfig3 = setMergeCell(row3)
 
   gridOptions.border = true
   gridOptions.columns = [
@@ -308,8 +306,6 @@ const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
                     minWidth: '150',
                     children: row3.detailDataList
                       .map((n, _nIndex) => {
-                        const row3Mack = mergeConfig3[_nIndex]
-
                         if (row2Mack == mergeConfig2[_nIndex]) {
                           return {
                             title: n,

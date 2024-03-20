@@ -402,7 +402,7 @@ const addDept = async () => {
     if (valid) {
       console.log(valid, 'valid')
       addDeptLoading.value = true
-      const data = {
+      const data: any = {
         id: currentDept.value?.id,
         deptName: form.value.deptName,
         deptType: currentDept.value?.deptType,
@@ -474,7 +474,7 @@ const addDeptFun = (row: DeptListRES) => {
   currentDeptType.value = row.deptType
 }
 
-const updateDept = (row: DeptListRES) => {
+const updateDept = (row: DeptListRES | any) => {
   userOperateType.value = 'update'
   currentDept.value = row
   currentDeptType.value = row.deptType
@@ -482,7 +482,7 @@ const updateDept = (row: DeptListRES) => {
   addDeptVisible.value = true
 }
 
-const delDept = (row: DeptListRES) => {
+const delDept = (row: DeptListRES | any) => {
   userOperateType.value = 'del'
   currentDept.value = row
   currentDeptType.value = row.deptType
@@ -611,7 +611,7 @@ onUnmounted(() => {
   }
 }
 
-::v-deep(.techGroup) {
+:deep(.techGroup) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -620,11 +620,11 @@ onUnmounted(() => {
   overflow-y: auto;
 }
 
-::v-deep .row--stripe {
+:deep(.row--stripe) {
   background-color: #f9fbff !important;
 }
 
-::v-deep .vxe-header--row {
+:deep(.vxe-header--row) {
   background-color: #fff;
 
   .vxe-cell--title {

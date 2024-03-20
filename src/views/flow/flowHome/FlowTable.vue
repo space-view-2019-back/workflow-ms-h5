@@ -42,7 +42,7 @@
         {{ getNickname(row.defApplyUserId) }}
       </template>
     </vxe-column>
-    <vxe-column title="操作" min-width="200">
+    <vxe-column title="操作" min-width="160">
       <template #default="{ row }">
         <!-- <el-button
           v-if="user.isSYS_MANAGE"
@@ -214,23 +214,25 @@ const handleDelete = async (row: SaveOrUpdateResult) => {
 const tableHeight = ref(0)
 const getHeight = () => {
   const appMain = document.querySelector('.app-main')?.clientHeight || 0
+  // 51-height 27-margin
   const tabBarHeight =
-    document.querySelector('.search-bar-container')?.clientHeight || 51
-  tableHeight.value = appMain - tabBarHeight - 30
+    (document.querySelector('.search-bar-container')?.clientHeight || 51) + 27
+  // 20-appMain padding
+  tableHeight.value = appMain - tabBarHeight - 20
 }
 onMounted(() => {
   getHeight()
-  window.onresize = () => {
+  window.addEventListener('resize', () => {
     getHeight()
-  }
+  })
 })
 </script>
 <style lang="scss" scoped>
-::v-deep .row--stripe {
+:deep(.row--stripe) {
   background-color: #f9fbff !important;
 }
 
-::v-deep .vxe-header--row {
+:deep(.vxe-header--row) {
   background-color: #fff;
 
   .vxe-cell--title {

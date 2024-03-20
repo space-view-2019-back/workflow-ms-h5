@@ -49,7 +49,6 @@ function getBreadcrumb() {
   let matched = currentRoute.matched.filter(
     (item) => item.meta && item.meta.title
   )
-  const first = matched[0]
   // if (!isDashboard(first)) {
   //   matched = [
   //     { path: '/dashboard', meta: { title: 'dashboard' } } as any
@@ -70,17 +69,6 @@ const getLabel = (item: RouteLocationMatched) => {
     return '工时填报'
   }
   return item.meta.title
-}
-
-function isDashboard(route: RouteLocationMatched) {
-  const name = route && route.name
-  if (!name) {
-    return false
-  }
-  return (
-    name.toString().trim().toLocaleLowerCase() ===
-    'Dashboard'.toLocaleLowerCase()
-  )
 }
 
 function handleLink(item: any) {

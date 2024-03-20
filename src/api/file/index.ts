@@ -8,7 +8,7 @@ import { FileInfo } from './types'
  *
  * @param file
  */
-export function uploadFileApi(file: File): AxiosPromise<FileInfo> {
+export function uploadFileApi(file: any): AxiosPromise<FileInfo> {
   return http.upload('/api/v1/files', file, null)
 }
 

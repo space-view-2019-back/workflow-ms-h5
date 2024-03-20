@@ -82,7 +82,7 @@ import EditTxt from './EditTxt.vue'
 
 type PropsType = {
   enumList: []
-  update: (data: any) => void
+  update: (data: any, type: string) => void
   showClear: boolean
   setShowClear: (show: boolean) => void
 }
@@ -155,7 +155,7 @@ watch([() => addDialogVisible.value], () => {
 </script>
 
 <style lang="scss" scoped>
-::v-deep(.techGroup) {
+:deep(.techGroup) {
   display: flex;
   flex-wrap: wrap;
   justify-content: left;
@@ -169,11 +169,11 @@ watch([() => addDialogVisible.value], () => {
   }
 }
 
-::v-deep(.vxe-cell) {
+:deep(.vxe-cell) {
   padding: 0;
 }
 
-::v-deep(.clear) {
+:deep(.clear) {
   color: #f56c6c;
   cursor: pointer;
 }
@@ -220,7 +220,7 @@ watch([() => addDialogVisible.value], () => {
   color: #646466;
 }
 
-::v-deep(.vxe-table--body-wrapper) {
+:deep(.vxe-table--body-wrapper) {
   tbody {
     .vxe-body--column {
       height: auto !important;

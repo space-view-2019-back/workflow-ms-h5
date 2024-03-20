@@ -5,7 +5,7 @@
       ref="ipt"
       @blur="change"
       v-model="text"
-      autofocus="autofocus"
+      :autofocus="true"
     ></el-input>
     <span v-else @dblclick="showInput">{{ text }}</span>
   </span>
@@ -55,7 +55,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-::v-deep(.el-input__wrapper) {
+:deep(.el-input__wrapper) {
   padding: 0;
   background: none;
   box-shadow: none;

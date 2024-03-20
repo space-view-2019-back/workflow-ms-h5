@@ -24,7 +24,7 @@ import { modeListApi } from '@/api/work'
 import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EventBus from '@/utils/eventbus'
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 import JoinFlowNodeDialog from './drawer/JoinFlowNodeDialog.vue'
 import FlowDrawer from './drawer/index.vue'
@@ -59,23 +59,23 @@ const getUnWageList = async () => {
 /**
  * 初始化滚动
  */
-const initScroll = () => {
-  nextTick(() => {
-    const flowMain = document.getElementsByClassName('flow-main')[0]
-    const rootNodeWrap = document.getElementsByClassName('root-node-wrap')[0]
-    const flowEditorNode =
-      document.getElementsByClassName('flow-editor-node')[0]
-    let rootWidth = rootNodeWrap.clientWidth
-    let rootHeight = rootNodeWrap.clientHeight
-    let flowWidth = flowEditorNode.clientWidth
-    let flowHeight = flowEditorNode.clientHeight
-    if (rootWidth && rootHeight && flowWidth && flowHeight) {
-      let scrollX = rootWidth / 2 - flowMain.clientWidth / 2
-      let scrollY = (rootHeight - flowHeight) / 2 - flowMain.clientHeight * 0.1
-      flowMain.scrollTo(scrollX, scrollY)
-    }
-  })
-}
+// const initScroll = () => {
+//   nextTick(() => {
+//     const flowMain = document.getElementsByClassName('flow-main')[0]
+//     const rootNodeWrap = document.getElementsByClassName('root-node-wrap')[0]
+//     const flowEditorNode =
+//       document.getElementsByClassName('flow-editor-node')[0]
+//     let rootWidth = rootNodeWrap.clientWidth
+//     let rootHeight = rootNodeWrap.clientHeight
+//     let flowWidth = flowEditorNode.clientWidth
+//     let flowHeight = flowEditorNode.clientHeight
+//     if (rootWidth && rootHeight && flowWidth && flowHeight) {
+//       let scrollX = rootWidth / 2 - flowMain.clientWidth / 2
+//       let scrollY = (rootHeight - flowHeight) / 2 - flowMain.clientHeight * 0.1
+//       flowMain.scrollTo(scrollX, scrollY)
+//     }
+//   })
+// }
 
 /**
  * 获取型号级联
@@ -120,6 +120,7 @@ onUnmounted(() => {
 .app-container {
   position: relative;
   height: 100%;
+  padding: 10px 20px;
 
   .flow-main {
     position: relative;

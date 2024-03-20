@@ -33,7 +33,7 @@ const props = withDefaults(defineProps<PropsType>(), {
 
 const emits = defineEmits(['update:modelValue', 'change'])
 
-const selectedValue = computed<string | undefined>({
+const selectedValue = computed<string | string[] | undefined | any>({
   get() {
     return props.modelValue
   },

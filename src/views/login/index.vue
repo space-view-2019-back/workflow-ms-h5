@@ -127,7 +127,7 @@ import { useUserStore } from '@/store/modules/user'
 import { setToken } from '@/utils/auth'
 import { Iphone, Lock } from '@element-plus/icons-vue'
 import { ElForm, ElInput, ElMessage } from 'element-plus'
-import { nextTick, onMounted, reactive, ref, toRefs, watch } from 'vue'
+import { onMounted, reactive, ref, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const logo = ref<string>(
@@ -137,7 +137,6 @@ const userStore = useUserStore()
 const route = useRoute()
 
 const loginFormRef = ref(ElForm)
-const passwordRef = ref(ElInput)
 
 const state = reactive({
   redirect: '',
@@ -163,7 +162,7 @@ const state = reactive({
   showDialog: false,
 })
 
-function validatePassword(rule: any, value: any, callback: any) {
+function validatePassword(_: any, value: any, callback: any) {
   if (value.length < 6) {
     callback(new Error('The password can not be less than 6 digits'))
   } else {
@@ -171,30 +170,7 @@ function validatePassword(rule: any, value: any, callback: any) {
   }
 }
 
-const {
-  loginData,
-  loginRules,
-  loading,
-  passwordType,
-  capslockTooltipDisabled,
-} = toRefs(state)
-
-function checkCapslock(e: any) {
-  const { key } = e
-  state.capslockTooltipDisabled =
-    key && key.length === 1 && key >= 'A' && key <= 'Z'
-}
-
-function showPwd() {
-  if (passwordType.value === 'password') {
-    passwordType.value = ''
-  } else {
-    passwordType.value = 'password'
-  }
-  nextTick(() => {
-    passwordRef.value.focus()
-  })
-}
+const { loginData, loginRules, loading } = toRefs(state)
 
 const count = ref(60)
 const isCodeSent = ref(false)

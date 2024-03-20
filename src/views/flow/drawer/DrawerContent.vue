@@ -361,6 +361,7 @@
     </div>
     <NodeLogs
       :node-logs="nodeLogs"
+      :log-loading="logLoading"
       v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
     />
   </div>
@@ -459,7 +460,7 @@ import {
   WarningFilled,
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import { PropType, computed, nextTick, ref, watch } from 'vue'
 
 import { Card, useMaps } from '../hooks'
@@ -598,7 +599,7 @@ const handleNodeStatus = async () => {
       cardRef.actualStartTime = info.actualStartTime
       cardRef.actualEndTime = info.actualEndTime
       cardRef.updateTime = info.updateTime
-      getNodeLogs(props.nodeDetails.id)
+      getNodeLogs(props.nodeDetails)
     } else if (
       props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
       props.nodeDetails.nodeStatus === StatusEnum.START ||
@@ -649,7 +650,7 @@ const currentDutyUserId = ref<string[]>([])
  */
 const initForm = (newValue: Card) => {
   // 获取日志
-  getNodeLogs(newValue.id)
+  getNodeLogs(newValue)
 
   // 回显工期
   let workDuration = Number(newValue.workDuration || 0)
@@ -727,7 +728,7 @@ const changeAccessStatus = async (val: string | number | boolean) => {
     if (success) {
       ElMessage.success('接入状态更新成功')
       await refreshCard()
-      getNodeLogs(props.nodeDetails.id)
+      getNodeLogs(props.nodeDetails)
     }
   } finally {
     accessStatusLoading.value = false
@@ -759,7 +760,7 @@ const changeDutyPerson = async (value: string[]) => {
   if (success) {
     ElMessage.success('责任人更新成功')
     await refreshCard()
-    getNodeLogs(node.id)
+    getNodeLogs(node)
   }
 }
 
@@ -798,7 +799,7 @@ const changeApprover = async (id: string[]) => {
   if (success) {
     ElMessage.success('审核人更新成功')
     await refreshCard()
-    getNodeLogs(props.nodeDetails.id)
+    getNodeLogs(props.nodeDetails)
   }
 }
 
@@ -912,7 +913,7 @@ const changeWorkDuration = async (
       props.nodeDetails.id!
     )
     if (success) {
-      ElMessage.success('更新成功')
+      ElMessage.success('工期更新成功')
       // 这里可能是主流程或子流程
       await refreshCard()
     }
@@ -943,7 +944,7 @@ const refuse = async () => {
   refuseText.value = ''
   refuseDialogVisible.value = false
   ElMessage.success('状态更新成功')
-  getNodeLogs(props.nodeDetails.id)
+  getNodeLogs(props.nodeDetails)
 }
 
 // 延迟
@@ -978,7 +979,7 @@ const delay = async () => {
       (e) => e.value === delayText.value
     )!.label
     ElMessage.success('状态更新成功')
-    getNodeLogs(props.nodeDetails.id)
+    getNodeLogs(props.nodeDetails)
   }
   delayText.value = ''
   delayDialogVisible.value = false
@@ -988,11 +989,18 @@ const delay = async () => {
  * 日志
  */
 const nodeLogs = ref<NodeLogsType[]>([])
-const getNodeLogs = async (id: string | undefined) => {
-  if (!id) return
-  const { success, info } = await getNodeLogsApi(id)
-  if (success) {
-    nodeLogs.value = info
+const logLoading = ref(false)
+const getNodeLogs = async (card: Card) => {
+  nodeLogs.value = []
+  if (!card.id || card.nodeType === NodeTypeEnum.MILEPOST) return
+  logLoading.value = true
+  try {
+    const { success, info } = await getNodeLogsApi(card.id)
+    if (success) {
+      nodeLogs.value = info
+    }
+  } finally {
+    logLoading.value = false
   }
 }
 
@@ -1022,10 +1030,10 @@ const scroll = (type: 'home' | 'end') => {
     })
   }
 }
-const scrollChange = () => {
+const scrollChange = debounce(() => {
   let height = drawRef.value.scrollTop
   homeAndEndVisible.value = height > 300
-}
+}, 100)
 
 /**
  * 弹出刷新对话框
@@ -1121,6 +1129,8 @@ const getJoinProcess = async () => {
         workFlowStore.setDefaultConfig(process.info)
         workFlowStore.setFlowMainData(nodeList.info)
         appStore.setStatusInfo(workFlowStore.getFlowName)
+        const statusInfo = `${workFlowStore.defaultConfig?.name} / ${workFlowStore.defaultChildConfig?.name}（查看子流程）`
+        appStore.setStatusInfo(statusInfo)
       }
     })
     .then(() => {
@@ -1146,7 +1156,8 @@ const getFlowByJoinNodeId = async () => {
     workFlowStore.setCurrentFlow('FlowNodeData')
     workFlowStore.setDefaultConfig(null)
     workFlowStore.setFlowMainData(info)
-    appStore.setStatusInfo('查看关联节点')
+    const statusInfo = `${workFlowStore.defaultConfig?.name} / ${props.nodeDetails.joinNodeName}（查看被关联的节点）`
+    appStore.setStatusInfo(statusInfo)
   }
   joinNodeLoading.value = false
 }

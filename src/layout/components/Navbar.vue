@@ -4,7 +4,6 @@ import qxsj_logo from '@/assets/qxsj_logo.png'
 import { usePermissionStore } from '@/store/modules/permission'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
-import { UserFilled } from '@element-plus/icons-vue'
 import { useWindowSize } from '@vueuse/core'
 import { ElMessageBox } from 'element-plus'
 import { ref, watch } from 'vue'
@@ -123,7 +122,8 @@ watch(
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 120px;
+  height: 10vh;
+  min-height: 56px;
   box-shadow: 0 0 2px rgb(0 0 0 / 20%);
 
   .qxsj-logo,

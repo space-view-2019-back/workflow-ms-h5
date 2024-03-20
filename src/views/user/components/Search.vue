@@ -147,7 +147,8 @@ import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { useOptions } from '@/views/flow/hooks/useOptionsList'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { ElMessage, type FormRules } from 'element-plus'
+import { FormInstance } from 'element-plus'
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 
 import { OptionsEnum } from '../enum/index'
@@ -320,7 +321,7 @@ const userAddEditSuccess = () => {
       }
     }
 
-    ::v-deep(.el-form-item__label) {
+    :deep(.el-form-item__label) {
       height: 52px;
       line-height: 52px;
     }

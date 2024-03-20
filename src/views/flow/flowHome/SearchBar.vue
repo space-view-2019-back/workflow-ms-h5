@@ -159,7 +159,7 @@ watch(queryParams, (newValue) => {
 
   .bar-right {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
 
     .el-input {
       width: 240px;
