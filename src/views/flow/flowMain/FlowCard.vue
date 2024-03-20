@@ -656,6 +656,10 @@ function cardToBranch() {
       align-items: center;
       justify-content: space-around;
       height: 42px;
+
+      .svg-icon {
+        font-size: 16px;
+      }
     }
   }
 
