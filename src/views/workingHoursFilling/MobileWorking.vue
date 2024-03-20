@@ -328,7 +328,9 @@ onMounted(() => {
         .left,
         .right {
           i {
-            font-size: 12rem !important;
+            width: 10rem;
+            height: 10rem;
+            font-size: 10rem;
           }
         }
       }
@@ -373,8 +375,8 @@ onMounted(() => {
 
       .icon {
         right: 35rem;
-        width: 14rem;
-        height: 15rem;
+        width: 12rem;
+        height: 12rem;
       }
 
       .left,
@@ -403,6 +405,10 @@ onMounted(() => {
     font-size: 10rem;
     color: #0c419a;
     border: 1px solid #0c419a;
+
+    :deep(span) {
+      font-size: 10rem;
+    }
   }
 
   :deep(.el-calendar) {
@@ -515,6 +521,11 @@ onMounted(() => {
         line-height: normal;
         color: #0c419a;
 
+        span {
+          font-size: 9rem;
+          font-weight: 400;
+        }
+
         .input-type {
           width: 4rem;
           height: 4rem;
@@ -577,6 +588,20 @@ onMounted(() => {
 
       .config {
         display: none;
+      }
+
+      .time {
+        font-size: 12rem;
+      }
+
+      .checkout-set {
+        span {
+          font-size: 10rem;
+        }
+
+        .el-icon {
+          font-size: 10rem;
+        }
       }
     }
   }
@@ -685,6 +710,12 @@ onMounted(() => {
       padding: 0 10rem;
       font-size: 12rem;
       border-radius: 100rem;
+
+      i {
+        width: 12rem;
+        height: 12rem;
+        font-size: 12rem;
+      }
     }
   }
 
@@ -732,6 +763,7 @@ onMounted(() => {
         .label {
           display: -webkit-box; // 特别显示模式
           max-width: 210rem;
+          font-size: 12rem;
           font-weight: 350;
           line-height: 14rem;
           -webkit-box-orient: vertical; // 盒子中内容竖直排列
@@ -751,6 +783,15 @@ onMounted(() => {
 
           .el-input {
             font-size: 12rem;
+
+            .el-input__wrapper {
+              height: 28rem;
+            }
+
+            input {
+              height: 100%;
+              font-size: 12rem;
+            }
           }
 
           .text {

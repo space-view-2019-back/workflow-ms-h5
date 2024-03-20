@@ -44,11 +44,11 @@
       </el-form-item>
     </el-form>
     <div class="total">
-      <el-button class="btn" @click="showDictionaryDialog = true" color="#fff">
+      <el-button class="btn" @click="showDictionaryDialog = true">
         <img src="@/assets/icons/add.svg" alt="" />
         <span>字典配置</span></el-button
       >
-      <el-button class="btn" @click="showAddUserDialog" color="#fff">
+      <el-button class="btn" @click="showAddUserDialog">
         <img src="@/assets/icons/add.svg" alt="" />
         <span> 添加用户 </span>
       </el-button>
@@ -115,6 +115,7 @@
     class="add-dept-dialog"
   >
     <el-form
+      ref="AddDeptRef"
       :model="form"
       :rules="rules"
       label-position="left"
@@ -163,7 +164,7 @@ const query = reactive({
   nickname: '',
   isQueryDetail: true,
   likeTechGroup: '',
-  size: localStorage.getItem('userListSize') || 10,
+  size: 1000,
 })
 
 const workFlow = useWorkFlowStore()
@@ -174,6 +175,7 @@ const { showDictionaryDialog, enumList, update, showClear, setShowClear } =
 const AddEditUserRef = ref()
 
 // 添加部门弹窗
+const AddDeptRef = ref<FormInstance>()
 const addDeptVisible = ref<boolean>(false)
 const addDeptLoading = ref<boolean>(false)
 const rules = reactive<FormRules<{ deptName: string }>>({
@@ -183,17 +185,24 @@ const form = ref({
   deptName: '',
 })
 const addDept = async () => {
-  const res = await deptSave({
-    deptName: form.value.deptName,
-    deptType: '1',
+  if (!AddDeptRef.value) return
+  AddDeptRef.value?.validate(async (valid) => {
+    if (valid) {
+      addDeptLoading.value = true
+      const res = await deptSave({
+        deptName: form.value.deptName,
+        deptType: '1',
+      })
+      if (res.success) {
+        ElMessage.success('添加成功')
+        nextTick(() => {
+          EvenBus.$emit('changeDept')
+        })
+        addDeptVisible.value = false
+      }
+      addDeptLoading.value = false
+    }
   })
-  if (res.success) {
-    ElMessage.success('添加成功')
-    nextTick(() => {
-      EvenBus.$emit('changeDept')
-    })
-    addDeptVisible.value = false
-  }
 }
 
 watch([() => addDeptVisible.value], () => {
@@ -216,10 +225,14 @@ const statusList = [
   },
 ]
 
+let timer: any = null
 watch(
   [() => query],
   () => {
-    EvenBus.$emit('changeUserList', query)
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      EvenBus.$emit('changeUserList', query)
+    }, 300)
   },
   {
     // 首次渲染组件就触发一次
@@ -241,9 +254,14 @@ getOptions(OptionsEnum.USER_GROUP_LIST)
 const { addUser, addUserConfig } = useAddUser()
 const showAddUserDialog = () => {
   type.value = 'add'
-  getDeptList()
   addUserConfig.visible = true
 }
+
+watch([() => addUserConfig.visible], () => {
+  if (addUserConfig.visible) {
+    getDeptList()
+  }
+})
 
 /**
  * 更新部门列表

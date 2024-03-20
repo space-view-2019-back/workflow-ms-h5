@@ -31,7 +31,6 @@
         <el-select
           v-model="from.techGroup"
           class="multiple m-2"
-          multiple
           placeholder="选择专业组"
           collapse-tags
           size="large"
@@ -97,7 +96,7 @@ type PropsType = {
   visible: boolean
   user: {
     role: string
-    techGroup: string[]
+    techGroup: string
     mobile: string
     username: string
     nickname: string
@@ -109,7 +108,7 @@ const props = withDefaults(defineProps<PropsType>(), {
   visible: false,
   user: () => ({
     role: '',
-    techGroup: [],
+    techGroup: '',
     mobile: '',
     username: '',
     nickname: '',
@@ -124,7 +123,7 @@ const Emits = defineEmits(['success'])
 
 const from = ref({
   role: '',
-  techGroup: [],
+  techGroup: '',
   mobile: '',
   username: '',
   nickname: '',
@@ -162,7 +161,6 @@ const addEditUser = () => {
       if (query.deptId && Array.isArray(query.deptId)) {
         query.deptId = query.deptId[query.deptId.length - 1]
       }
-      query.techGroup = query.techGroup.join(',')
 
       const res = await saveOrUpdate(query)
       if (res.success) {
@@ -185,9 +183,9 @@ const setUser = (user: any) => {
   from.value.username = user.mobile
   if (user.techGroup) {
     if (user.techGroup.indexOf(',') > -1) {
-      from.value.techGroup = user.techGroup.split(',').filter((i) => i)
+      from.value.techGroup = user.techGroup.split(',').filter((i) => i)[0]
     } else {
-      from.value.techGroup = [user.techGroup].filter((i) => i)
+      from.value.techGroup = [user.techGroup].filter((i) => i)[0]
     }
   }
 }
@@ -206,7 +204,7 @@ const init = () => {
   }
   if (props.type === 'add') {
     ruleFormRef.value?.resetFields()
-    from.value.techGroup = []
+    from.value.techGroup = ''
   }
 }
 

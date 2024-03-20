@@ -1,6 +1,6 @@
 <template>
   <div class="Table">
-    <div class="structure-list" :style="{ height: tableHeight + 49 + 'px' }">
+    <div class="structure-list" :style="{ height: tableHeight + 'px' }">
       <el-menu
         :default-active="deptActiveIndex"
         active-text-color="#0c419a"
@@ -104,15 +104,21 @@
         :row-config="{
           isHover: true,
           useKey: true,
-          height: 60,
+          height: 50,
         }"
+        :scroll-y="{ enabled: true }"
         :export-config="{}"
         :loading="tableLoading"
         :sort-config="{ trigger: 'cell' }"
         align="center"
         :checkbox-config="{ checkField: 'checked' }"
       >
-        <vxe-column type="seq" fixed="left" title="序号"></vxe-column>
+        <vxe-column
+          type="seq"
+          fixed="left"
+          title="序号"
+          width="100"
+        ></vxe-column>
         <vxe-column field="mobile" title="手机号"></vxe-column>
         <vxe-column field="nickname" title="姓名"></vxe-column>
         <vxe-column title="角色">
@@ -136,6 +142,7 @@
                   .split(',')
                   .filter((i) => i)"
                 style="margin: 5px"
+                type="info"
                 :key="index"
               >
                 <span>{{ item }}</span>
@@ -148,16 +155,16 @@
         <vxe-column title="在线状态">
           <template #default="{ row }">
             <div>
-              <el-tag v-if="row.onLine">在线</el-tag>
-              <el-tag v-else class="ml-2" type="info">离线</el-tag>
+              <el-tag v-if="row.onLine" type="info">在线</el-tag>
+              <el-tag v-else class="ml-2">离线</el-tag>
             </div>
           </template>
         </vxe-column>
         <vxe-column title="最后登录信息" width="189">
           <template #default="{ row }">
-            <div v-if="row.lastLoginLog">
-              <div><b>IP:</b> {{ row.lastLoginLog.loginIp }}</div>
-              <div><b>时间:</b> {{ row.lastLoginLog.loginTime }}</div>
+            <div v-if="row.lastLoginLog" class="login-info">
+              <div>IP: {{ row.lastLoginLog.loginIp }}</div>
+              <div>时间: {{ row.lastLoginLog.loginTime }}</div>
             </div>
           </template>
         </vxe-column>
@@ -199,7 +206,7 @@
           </template>
         </vxe-column>
       </vxe-table>
-      <div class="page">
+      <!-- <div class="page">
         <el-pagination
           v-model:current-page="current"
           v-model:page-size="data.size"
@@ -209,7 +216,7 @@
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
         />
-      </div>
+      </div> -->
     </div>
   </div>
 
@@ -285,19 +292,19 @@ const editUser = (data: any) => {
   EvenBus.$emit('editUser', data)
 }
 
-const current = ref(0)
-const size = ref(10)
-const handleSizeChange = (pageSize: number) => {
-  size.value = pageSize
-  queryData.value.size = size
-  localStorage.setItem('userListSize', `${pageSize}`)
-  getData(queryData.value)
-}
-const handleCurrentChange = (pageCurrent: number) => {
-  current.value = pageCurrent
-  queryData.value.current = current
-  getData(queryData.value)
-}
+// const current = ref(0)
+// const size = ref(10)
+// const handleSizeChange = (pageSize: number) => {
+//   size.value = pageSize
+//   queryData.value.size = size
+//   localStorage.setItem('userListSize', `${pageSize}`)
+//   getData(queryData.value)
+// }
+// const handleCurrentChange = (pageCurrent: number) => {
+//   current.value = pageCurrent
+//   queryData.value.current = current
+//   getData(queryData.value)
+// }
 
 // 修改用户状态
 const setUserStatus = async (row: any) => {
@@ -354,7 +361,7 @@ const getHeight = () => {
   const appMain = document.querySelector('.app-main')?.clientHeight || 0
   const tabBarHeight =
     document.querySelector('.user-search')?.clientHeight || 0 + 40
-  tableHeight.value = appMain - tabBarHeight - 70
+  tableHeight.value = appMain - tabBarHeight - 20
 }
 
 /**
@@ -390,9 +397,10 @@ const addDept = async () => {
     addDeptLoading.value = false
     return
   }
+  if (!ruleFormRef.value) return
   ruleFormRef.value?.validate(async (valid) => {
     if (valid) {
-      if (!ruleFormRef.value) return
+      console.log(valid, 'valid')
       addDeptLoading.value = true
       const data = {
         id: currentDept.value?.id,
@@ -501,13 +509,24 @@ onUnmounted(() => {
 .Table {
   display: flex;
   align-items: center;
+  color: #000;
 
   .vxe-table {
     flex: 1;
   }
 
+  .vxe-table--render-default {
+    color: #000;
+  }
+
   .Table-main {
     width: calc(100% - 240px);
+  }
+
+  :deep(.login-info) {
+    font-size: 12px;
+    line-height: 19px;
+    color: #000;
   }
 }
 
@@ -597,7 +616,7 @@ onUnmounted(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  height: 60px;
+  height: 50px;
   overflow-y: auto;
 }
 

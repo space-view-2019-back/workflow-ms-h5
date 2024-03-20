@@ -54,7 +54,7 @@
 
       <div class="app-login">
         <div class="dd" @click="toDDLogin">
-          <img src="@/assets/icons/dd.png" alt="钉钉登录" title="钉钉登录" />
+          <img src="@/assets/icons/dd.svg" alt="钉钉登录" title="钉钉登录" />
           钉钉登录
         </div>
       </div>
@@ -446,7 +446,8 @@ $light-gray: #eee;
 
   img {
     display: block;
-    width: 1.2vw;
+    width: 22px;
+    height: 22px;
     margin-right: 5px;
   }
 }

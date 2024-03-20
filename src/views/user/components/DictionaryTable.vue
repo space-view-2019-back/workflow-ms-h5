@@ -189,12 +189,20 @@ watch([() => addDialogVisible.value], () => {
     color: #0c419a !important;
     background-color: #fff !important;
     border: 1px solid #0c419a !important;
+
+    &:hover {
+      background-color: #ecf5ff !important;
+    }
   }
 
   .el-button--danger {
     color: #a60202 !important;
     background-color: #fff !important;
     border: 1px solid #a60202 !important;
+
+    &:hover {
+      background-color: #f5eeee !important;
+    }
   }
 }
 

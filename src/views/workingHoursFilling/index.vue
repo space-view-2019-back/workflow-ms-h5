@@ -27,9 +27,8 @@
             @change-value="changeMonthValue"
           />
           <el-button
-            type="danger"
-            color="#ffffff"
             class="ml-2"
+            style="color: #0c419a"
             @click="backCurrentDay"
           >
             返回今日
@@ -40,7 +39,7 @@
         <template #date-cell="{ data }">
           <div
             class="calendar-content"
-            :class="{ weekend: isWeekend(data.day) }"
+            :class="[{ weekend: isWeekend(data.day) }]"
           >
             <div class="content" @click.stop="clickDay(data)">
               <div class="calendar-day">
@@ -229,10 +228,11 @@ onBeforeUnmount(() => {
 })
 
 const isWeekend = (day: string): boolean => {
-  if (!dayDetailMap.value[day]) {
-    return false
+  const givenDate = new Date(day).getDay()
+  if (givenDate == 6 || givenDate == 0) {
+    return true
   }
-  return dayDetailMap.value[day].dayCode == 2
+  return false
 }
 
 const deptList = ref<DeptSelectListRES[]>([])
@@ -394,6 +394,7 @@ watch([() => currentMonth.value, () => currentYear.value], () => {
 })
 
 const clickDay = (data: any) => {
+  console.log(data, 'data')
   const [year, month] = data.day.split('-')
   userTargetTime.value = data.day
   currentYear.value = year
@@ -586,9 +587,9 @@ const setUser = (ids: string[]) => {
     .is-selected {
       background: none !important;
 
-      .calendar-content {
-        background: none !important;
-      }
+      // .calendar-content {
+      //   background: none !important;
+      // }
     }
   }
 

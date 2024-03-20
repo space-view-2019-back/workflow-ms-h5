@@ -17,7 +17,6 @@
         <el-button
           v-if="checkoutFilling"
           class="add"
-          color="#fff"
           @click="setShowConfigList(true)"
         >
           <img src="@/assets/icons/show.svg" alt="" /> 批量显示
@@ -27,7 +26,6 @@
           v-if="checkoutFilling"
           class="add"
           @click="setShowConfigList(false)"
-          color="#fff"
         >
           <img src="@/assets/icons/hide.svg" alt="" /> 批量隐藏
         </el-button>
@@ -35,7 +33,6 @@
         <el-button
           v-if="user.isSYS_MANAGE && !checkoutFilling"
           class="add"
-          color="#fff"
           @click="addEvent"
         >
           <img src="@/assets/icons/add.svg" alt="" /> 创建
@@ -43,7 +40,6 @@
 
         <el-button
           v-if="user.isSYS_MANAGE"
-          type="primary"
           link
           class="checkout"
           @click="checkoutHide"
@@ -248,7 +244,6 @@ const getHeight = () => {
     }, 10)
   }
   height.value = dialogHeight - 110
-  console.log(height.value)
 }
 
 /**
@@ -720,15 +715,21 @@ const setShowConfig = async (row: any) => {
 
     :deep(.el-input__wrapper) {
       padding-right: 25px;
-      font-size: 14px;
+      font-size: 12px;
       border: 0 !important;
       border-bottom: 1px solid #9e9e9e !important;
       border-radius: 0;
       box-shadow: none;
+      transition: all 0.3s;
 
       input {
         height: 38px;
       }
+    }
+
+    :deep(.is-focus) {
+      border-bottom-color: #0c419a !important;
+      transition: all 0.3s;
     }
   }
 
