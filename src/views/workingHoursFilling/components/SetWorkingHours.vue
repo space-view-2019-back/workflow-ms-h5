@@ -279,7 +279,7 @@ const showInputFun = () => {
     showInput.value = true
     return
   }
-  if (props.userId.length) {
+  if (props.userId && props.userId.length) {
     return
   }
   showInput.value = true
