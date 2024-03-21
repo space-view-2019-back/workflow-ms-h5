@@ -19,6 +19,8 @@
           <UseSelect
             :options="yearOptions"
             :value="currentYear"
+            :min="2023"
+            :max="systemYear"
             @change-value="changeYearValue"
           />
           <UseSelect
@@ -184,6 +186,8 @@ const calendarValue = ref(new Date())
 const currentTime = ref()
 // 用户点击日期
 const userTargetTime = ref<string>()
+// 系统年
+const systemYear = new Date().getFullYear()
 
 const setWeek = () => {
   const weekList = document.querySelectorAll('.el-calendar-table th')
@@ -314,7 +318,9 @@ function getYearPicker() {
   const year = new Date().getFullYear() // 获取当前年份
   currentYear.value = year
   for (let i = year - 30; i <= year + 30; i++) {
-    yearOptions.value.push({ label: i, value: i })
+    if (i > 2022 && i <= year) {
+      yearOptions.value.push({ label: i, value: i })
+    }
   }
 }
 getYearPicker()

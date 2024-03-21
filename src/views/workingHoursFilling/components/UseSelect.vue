@@ -36,6 +36,8 @@ import { defineEmits, defineProps, ref, watch, withDefaults } from 'vue'
 type PropsType = {
   value: number
   options: { label: string | number; value: number | string }[]
+  min?: number
+  max?: number
 }
 const props = withDefaults(defineProps<PropsType>(), {
   value: 0,
@@ -66,6 +68,16 @@ watch(
 )
 
 const setValue = (target: number) => {
+  if (props.min) {
+    if (value.value + target < props.min) {
+      return
+    }
+  }
+  if (props.max) {
+    if (value.value + target > props.max) {
+      return
+    }
+  }
   if (value.value == 1 && target == -1) {
     return
   }
