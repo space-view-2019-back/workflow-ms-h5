@@ -42,7 +42,7 @@
         {{ getNickname(row.defApplyUserId) }}
       </template>
     </vxe-column>
-    <vxe-column title="操作" min-width="160">
+    <vxe-column title="操作" min-width="120">
       <template #default="{ row }">
         <!-- <el-button
           v-if="user.isSYS_MANAGE"
@@ -53,33 +53,20 @@
         </el-button> -->
         <el-button
           link
+          type="primary"
           style="color: #0c419a"
           @click="handleFlow(row)"
           :loading="row.handleLoading"
           >查看
         </el-button>
         <el-button
+          type="primary"
           v-if="user.isSYS_MANAGE"
           link
           style="color: #0c419a"
           @click="handleEdit(row)"
           >编辑
         </el-button>
-        <el-popconfirm
-          v-if="user.isSYS_MANAGE"
-          title="确认删除？"
-          @confirm="handleDelete(row)"
-        >
-          <template #reference>
-            <el-button
-              link
-              style="color: #a60202"
-              plain
-              :loading="row.delLoading"
-              >删除
-            </el-button>
-          </template>
-        </el-popconfirm>
       </template>
     </vxe-column>
   </vxe-table>
@@ -87,18 +74,12 @@
 
 <script lang="ts" setup>
 import { getNodeListApi } from '@/api/node'
-import {
-  getListPageApi,
-  getProcessTimeApi,
-  removeProcessApi,
-} from '@/api/process'
+import { getListPageApi, getProcessTimeApi } from '@/api/process'
 import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
 import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
-import { ElMessage } from 'element-plus'
-// import { cloneDeep } from 'lodash-es'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { VxeTableInstance } from 'vxe-table'
 
@@ -196,16 +177,6 @@ async function setProcessInfo(processId: string) {
  */
 const handleEdit = (row: SaveOrUpdateResult) => {
   EvenBus.$emit('openCreateFlowDialog', { row, mode: 'modify' })
-}
-
-const handleDelete = async (row: SaveOrUpdateResult) => {
-  row.delLoading = true
-  const { success } = await removeProcessApi(row.id as string)
-  row.delLoading = false
-  if (success) {
-    ElMessage.success('删除成功')
-    updateTable(queryParams.value)
-  }
 }
 
 /**

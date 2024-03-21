@@ -106,16 +106,35 @@
     </el-form>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="dialogFormVisible = false" type="primary" link
-          >取消</el-button
+        <el-popconfirm
+          v-if="user.isSYS_MANAGE && !form.nodeId && Boolean(form.id)"
+          title="确认删除？"
+          @confirm="handleDelete"
         >
-        <el-button
-          type="primary"
-          :loading="loading"
-          @click="handleConfirm(ruleFormRef)"
-        >
-          确定
-        </el-button>
+          <template #reference>
+            <el-button
+              type="danger"
+              style="color: #a60202"
+              plain
+              :loading="delLoading"
+              >删除
+            </el-button>
+          </template>
+        </el-popconfirm>
+
+        <div class="item-center flex flex-1 justify-end">
+          <el-button @click="dialogFormVisible = false" type="primary" link
+            >取消</el-button
+          >
+          <el-button
+            type="primary"
+            :loading="loading"
+            v-if="user.isSYS_MANAGE"
+            @click="handleConfirm(ruleFormRef)"
+          >
+            确定
+          </el-button>
+        </div>
       </span>
     </template>
   </el-dialog>
@@ -124,7 +143,12 @@
 <script lang="ts" setup>
 import { BasicModel } from '@/api/auth/types'
 import { joinProcessApi } from '@/api/node'
-import { copyProcess, getProcessTimeApi, saveOrUpdate } from '@/api/process'
+import {
+  copyProcess,
+  getProcessTimeApi,
+  removeProcessApi,
+  saveOrUpdate,
+} from '@/api/process'
 import {
   HolidayEnum,
   SaveOrUpdateResult,
@@ -133,6 +157,7 @@ import {
 import BaseCascader from '@/components/Form/BaseCascader.vue'
 import BaseSelect from '@/components/Form/BaseSelect.vue'
 import { useAppStore } from '@/store/modules/app'
+import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { findParents } from '@/utils/arrayUtil'
 import EvenBus from '@/utils/eventbus'
@@ -146,6 +171,7 @@ import { useNodeUtil } from '../hooks/useNode'
 
 const workFlowStore = useWorkFlowStore()
 const appStore = useAppStore()
+const user = useUserStore()
 
 const mode = ref<'create' | 'modify' | 'copy'>('create')
 
@@ -236,6 +262,8 @@ const rules = reactive<FormRules>({
  */
 const modelOptions = computed(() => workFlowStore.styleList)
 const baseForm = {
+  // nodeId:'',  // 创建子流程时，父节点的id
+  // id:'', // 流程id
   style: [], // styleId 和 styleIdList 的暂存
   techGroup: '', //专业组
   systemGroup: '',
@@ -272,6 +300,27 @@ async function setProcessInfo(processId: string) {
 }
 
 /**
+ * 删除流程
+ */
+const delLoading = ref(false)
+const handleDelete = async () => {
+  const processId = form.value.id
+  if (!processId) return
+  delLoading.value = true
+  try {
+    const { success } = await removeProcessApi(processId as string)
+    if (success) {
+      dialogFormVisible.value = false
+      form.value = cloneDeep(baseForm)
+      ElMessage.success('删除成功')
+      EvenBus.$emit('queryTable', null)
+    }
+  } finally {
+    delLoading.value = false
+  }
+}
+
+/**
  * 创建或编辑流程
  */
 const loading = ref(false)
@@ -285,6 +334,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
           let promise: BasicModel<any>
           let formData = formatFormData(form.value)
           if (form.value.nodeId) {
+            // 创建子流程
             promise = await joinProcessApi(formData, form.value.nodeId)
           } else {
             promise = await saveOrUpdate(formData)
@@ -346,7 +396,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
 function formatFormData(formData: any): saveOrUpdateType {
   const cloneForm = cloneDeep(formData)
   if (mode.value === 'create') {
-    cloneForm.id && delete cloneForm.ida
+    cloneForm.id && delete cloneForm.id
     cloneForm.styleId = cloneForm.style[cloneForm.style.length - 1]
     cloneForm.startTime = resetSecond(cloneForm.startTime)
   } else if (mode.value === 'modify') {
@@ -536,6 +586,12 @@ onUnmounted(() => {
         }
       }
     }
+  }
+
+  .dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 </style>
