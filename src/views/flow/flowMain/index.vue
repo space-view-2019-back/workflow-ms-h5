@@ -400,6 +400,7 @@ async function setProcessInfo(processId: string) {
   const { success, info } = await getProcessTimeApi(processId)
   if (success) {
     workFlowStore.setProcessInfo(info)
+    return info
   }
 }
 
@@ -415,8 +416,6 @@ const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
     workFlowStore.getFlowData,
     null
   )
-  console.log(startTime, endTime)
-
   let node: Branch | Card
   if (type === NodeOperateTypeEnum.BRANCH) {
     // 添加分支
@@ -487,14 +486,14 @@ async function cardToBranch(card: Card) {
   let findIndex = flowMainData.value.findIndex(
     (node: Card) => node.id === card.id
   )
-  const { success: success1 } = await removeNodeById(card.id!)
+  const { success: success1, info: info1 } = await removeNodeById(card.id!)
   if (!success1) return
-  await setProcessInfo(processId)
+  const promise = await setProcessInfo(processId)
   if (findIndex > 0) {
     const preNode = flowMainData.value[findIndex - 1]
     newBranch.preNodeId = preNode.id
   }
-  newBranch.processTime = processUpdateTime
+  newBranch.processTime = promise?.processUpdateTime || info1.processUpdateTime
   const { success, info } = await saveNode(newBranch)
   if (!success) return
   const processInfo = info[newBranch.fakeId].processInfo
@@ -659,6 +658,10 @@ onUnmounted(() => {
                     align-items: center;
                     justify-content: space-around;
                     height: 42px;
+
+                    .svg-icon {
+                      font-size: 16px;
+                    }
                   }
                 }
 

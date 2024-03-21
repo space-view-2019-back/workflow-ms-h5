@@ -1148,6 +1148,7 @@ const joinNodeLoading = ref(false)
 // 根据节点id获取流程
 const getFlowByJoinNodeId = async () => {
   const joinNodeId = props.nodeDetails.joinNodeId!
+  workFlowStore.setCurrentJoinNodeId(joinNodeId)
   workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
   joinNodeLoading.value = true
   const { success, info } = await getNodeListApi(joinNodeId, true)

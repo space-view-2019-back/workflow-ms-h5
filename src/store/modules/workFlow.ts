@@ -23,6 +23,7 @@ interface State {
   defaultChildConfig: SaveOrUpdateResult | null // 只有在FlowNodeData模式的查看模式情况下，设置为null
   currentFlow: 'flowMainData' | 'flowChildData' | 'FlowNodeData' // 主流程 | 节点关联流程 | 节点关联节点
   currentNodeId: string // 用于记录主分支在关联流程或节点展示时的节点id
+  currentJoinNodeId: string // FlowNodeData 模式下，存储关联节点的joinNodeId
   flowMainData: any
   flowChildData: any
   endTime: string
@@ -48,6 +49,7 @@ export const useWorkFlowStore = defineStore({
     defaultChildConfig: null,
     currentFlow: 'flowMainData',
     currentNodeId: '',
+    currentJoinNodeId: '',
     flowMainData: [],
     flowChildData: [],
     endTime: '',
@@ -128,6 +130,9 @@ export const useWorkFlowStore = defineStore({
     },
     setCurrentNodeId(value: string) {
       this.currentNodeId = value
+    },
+    setCurrentJoinNodeId(value: string) {
+      this.currentJoinNodeId = value
     },
     setFlowMainData(value: any) {
       if (this.currentFlow === 'flowMainData') {
