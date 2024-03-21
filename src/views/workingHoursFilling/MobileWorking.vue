@@ -278,7 +278,7 @@ onMounted(() => {
 
       .month,
       .day {
-        width: 100rem;
+        min-width: 100rem;
         padding: 4rem 8rem;
         margin-right: 12rem;
         font-size: 12rem;
@@ -686,7 +686,7 @@ onMounted(() => {
   }
 
   .day {
-    padding-right: 16rem;
+    padding-right: 0;
     margin-top: 16rem;
     margin-bottom: 10rem;
     font-size: 13rem;
@@ -714,7 +714,7 @@ onMounted(() => {
 
   .working-hours {
     height: calc(100% - 65rem);
-    padding-right: 16rem;
+    padding-right: 0;
 
     &::-webkit-scrollbar {
       width: 6rem !important;
@@ -745,6 +745,14 @@ onMounted(() => {
         }
       }
 
+      .model {
+        .title {
+          span {
+            font-size: 12rem;
+          }
+        }
+      }
+
       .item-list,
       .children-node {
         min-height: 24rem;
@@ -753,6 +761,12 @@ onMounted(() => {
         font-size: 12rem;
         line-height: 20rem;
 
+        .header {
+          img {
+            width: 14rem;
+          }
+        }
+
         .label {
           display: -webkit-box; // 特别显示模式
           max-width: 210rem;
@@ -760,6 +774,10 @@ onMounted(() => {
           font-weight: 350;
           line-height: 14rem;
           -webkit-box-orient: vertical; // 盒子中内容竖直排列
+
+          span {
+            font-size: 12rem;
+          }
         }
 
         .labelDelete {
@@ -850,6 +868,14 @@ onMounted(() => {
         padding-left: 15rem;
       }
     }
+  }
+}
+</style>
+
+<style lang="scss">
+.el-popper {
+  .el-cascader-node__label {
+    font-size: 12rem;
   }
 }
 </style>

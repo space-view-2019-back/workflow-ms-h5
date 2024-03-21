@@ -74,7 +74,7 @@
                 >
                   <span v-if="data.type != 'next-month'">{{ item.name }}</span>
                   <span class="hours" v-if="data.type != 'next-month'">
-                    {{ item.workTime }}</span
+                    {{ item.workTime }}h</span
                   >
                 </div>
               </div>

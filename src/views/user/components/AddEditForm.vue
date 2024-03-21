@@ -17,7 +17,11 @@
         />
       </el-form-item>
 
-      <el-form-item label="部门/科室：" class="def-el-form-item" prop="deptId">
+      <el-form-item
+        label="部门/科室："
+        class="def-el-form-item cascader"
+        prop="deptId"
+      >
         <el-cascader
           placeholder="请选择部门/科室"
           v-model="from.deptId"
@@ -232,6 +236,12 @@ defineExpose({
     :deep(.el-select) {
       margin-left: 0;
     }
+  }
+}
+
+.cascader {
+  :deep(.el-input__wrapper) {
+    padding: 1px 15px;
   }
 }
 </style>

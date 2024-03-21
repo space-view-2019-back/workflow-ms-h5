@@ -15,6 +15,7 @@ const permissionStore = usePermissionStoreHook()
 const whiteList = ['/login']
 
 router.beforeEach(async (to, from, next) => {
+  console.log(to, from)
   NProgress.start()
   const userStore = useUserStoreHook()
   if (userStore.token) {
@@ -47,9 +48,8 @@ router.beforeEach(async (to, from, next) => {
       }
     }
   } else {
-    if (location.href.indexOf('authCode=') > -1) {
-      const code = location.href.split('authCode=')[1]
-      const res = await loginByToken({ authCode: code })
+    if (to.params && to.params.token) {
+      const res = await loginByToken({ authCode: to.params.token })
       if (res.success) {
         setToken(res.info)
         userStore.token = res.info

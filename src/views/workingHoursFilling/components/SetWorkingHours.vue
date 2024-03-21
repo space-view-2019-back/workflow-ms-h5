@@ -53,7 +53,6 @@
             <div class="header">
               <img
                 src="@/assets/icons/satellite-solid.svg"
-                @click="showAddDialog"
                 v-if="isModel(item)"
               />
               <div class="children-title">

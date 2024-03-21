@@ -29,7 +29,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
   },
   {
-    path: '/mobileWorking',
+    path: '/mobileWorking/:token',
     component: () => import('@/views/workingHoursFilling/MobileWorking.vue'),
     meta: { hidden: true },
   },
