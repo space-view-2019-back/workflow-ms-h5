@@ -86,9 +86,12 @@
           <el-button @click="addUserConfig.visible = false" class="clone"
             >取消</el-button
           >
-          <el-button @click="addUser(AddEditUserRef)" type="primary">{{
-            type === 'add' ? '确定' : '修改'
-          }}</el-button>
+          <el-button
+            @click="addOrUpdateUser"
+            :loading="addUserLoading"
+            type="primary"
+            >{{ type === 'add' ? '确定' : '修改' }}</el-button
+          >
         </span>
       </span>
     </template>
@@ -255,6 +258,14 @@ getOptions(OptionsEnum.USER_GROUP_LIST)
 
 // 添加用户弹窗
 const { addUser, addUserConfig } = useAddUser()
+const addUserLoading = ref<boolean>(false)
+const addOrUpdateUser = () => {
+  addUserLoading.value = true
+  addUser(AddEditUserRef.value, () => {
+    addUserLoading.value = false
+  })
+}
+
 const showAddUserDialog = () => {
   type.value = 'add'
   addUserConfig.visible = true

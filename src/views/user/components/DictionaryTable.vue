@@ -103,6 +103,9 @@ const showAddEnum = (row: any) => {
 
 // 新增
 const addEnum = (row: any) => {
+  if (!addEnumTxt.value) {
+    return
+  }
   const obj = {
     label: addEnumTxt.value,
     value: addEnumTxt.value,
