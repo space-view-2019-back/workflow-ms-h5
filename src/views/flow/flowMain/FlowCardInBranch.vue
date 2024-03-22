@@ -355,8 +355,12 @@ const dialogVisible = ref(false)
 function handleCard() {
   if (workFlowStore.currentFlow === 'FlowNodeData') {
     if (workFlowStore.defaultChildConfig) {
+      // 第一次关联节点时，defaultChildConfig有值，打开确认关联对话框
       joinNodeId.value = props.data.id!
       dialogVisible.value = true
+    } else {
+      // 父流程点击已经被关联的节点时，defaultChildConfig没有值，展开对话框
+      EvenBus.$emit('showDrawer', props.data)
     }
   } else {
     EvenBus.$emit('showDrawer', props.data)
