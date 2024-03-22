@@ -312,7 +312,8 @@ const userAddEditSuccess = () => {
 .user-search {
   display: flex;
   flex-wrap: wrap;
-  margin: 16px 32px 0 0;
+  padding-right: 32px;
+  margin: 16px 0 0;
   border-bottom: 1px solid #dadada;
 
   .el-form {

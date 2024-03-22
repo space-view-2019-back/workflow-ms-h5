@@ -53,7 +53,7 @@
         <el-input
           style="width: 100%"
           v-model="from.nickname"
-          placeholder="输入昵称"
+          placeholder="输入姓名"
           size="large"
         />
       </el-form-item>

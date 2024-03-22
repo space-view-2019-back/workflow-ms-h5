@@ -356,11 +356,6 @@ const gridOptions = reactive<any>({
     { field: '-', title: '合计' },
     { field: '-', title: '-' },
   ],
-  toolbarConfig: {
-    slots: {
-      buttons: 'toolbar_buttons',
-    },
-  },
   data: [],
 })
 

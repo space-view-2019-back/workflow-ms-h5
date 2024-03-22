@@ -130,7 +130,7 @@ const setValue = (target: number) => {
     width: 14px;
     height: 14px;
     pointer-events: none;
-    transition: all 0.3s;
+    transition: transform 0.3s;
     transform: translateY(-50%) rotate(180deg);
   }
 

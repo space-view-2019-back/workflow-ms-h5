@@ -237,7 +237,7 @@
       v-if="userOperateType != 'del'"
     >
       <el-form-item :label="deptTypeLabel" prop="deptName">
-        <el-input v-model="form.deptName" placeholder="请填写部门" />
+        <el-input v-model="form.deptName" placeholder=" " />
       </el-form-item>
     </el-form>
 
@@ -379,7 +379,7 @@ const getDeptList = async () => {
 const addDeptVisible = ref<boolean>(false)
 const addDeptLoading = ref<boolean>(false)
 const rules = reactive<FormRules<{ deptName: string }>>({
-  deptName: [{ required: true, message: ' ', trigger: 'blur' }],
+  deptName: [{ required: true, message: ' ', trigger: 'change' }],
 })
 const form = ref({
   deptName: '',

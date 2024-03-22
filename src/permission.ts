@@ -15,7 +15,6 @@ const permissionStore = usePermissionStoreHook()
 const whiteList = ['/login']
 
 router.beforeEach(async (to, from, next) => {
-  console.log(to, from)
   NProgress.start()
   const userStore = useUserStoreHook()
   if (userStore.token) {

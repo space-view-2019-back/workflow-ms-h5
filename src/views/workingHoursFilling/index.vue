@@ -191,11 +191,9 @@ const systemYear = new Date().getFullYear()
 
 const setWeek = () => {
   const weekList = document.querySelectorAll('.el-calendar-table th')
-  console.log(weekList, 'weekList')
-
   if (!weekList.length) {
     return setTimeout(() => {
-      // setWeek()
+      setWeek()
     }, 10)
   }
 
@@ -242,7 +240,6 @@ const isWeekend = (day: string): boolean => {
 const deptList = ref<DeptSelectListRES[]>([])
 const getDeptSelectList = async () => {
   const res = await deptSelectList()
-  console.log(res, 'res ---')
   deptList.value = res.info
 }
 
@@ -400,7 +397,6 @@ watch([() => currentMonth.value, () => currentYear.value], () => {
 })
 
 const clickDay = (data: any) => {
-  console.log(data, 'data')
   const [year, month] = data.day.split('-')
   userTargetTime.value = data.day
   currentYear.value = year
@@ -411,7 +407,6 @@ const clickDay = (data: any) => {
 }
 
 const setUser = (ids: string[]) => {
-  console.log(ids, 'ids')
   if (!ids) {
     getWorkTimeRecordTotal()
     return

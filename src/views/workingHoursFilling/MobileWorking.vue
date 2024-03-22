@@ -26,12 +26,7 @@
           @change-value="changeMonthValue"
         />
       </div>
-      <el-button
-        type="danger"
-        color="#ffffff"
-        @click="backCurrentDay"
-        class="back-day ml-2"
-      >
+      <el-button color="#ffffff" @click="backCurrentDay" class="back-day ml-2">
         返回今日
       </el-button>
     </div>
