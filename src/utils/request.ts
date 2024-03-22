@@ -8,6 +8,8 @@ import axios, {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import qs from 'qs'
 
+const user = useUserStoreHook()
+
 // 创建 axios 实例
 const service = axios.create({
   baseURL: import.meta.env.VITE_APP_BASE_API,
@@ -23,7 +25,6 @@ service.interceptors.request.use(
         `Expected 'config' and 'config.headers' not to be undefined`
       )
     }
-    const user = useUserStoreHook()
     if (user.token) {
       ;(config.headers as any).Authorization = getToken()
     }
@@ -51,7 +52,8 @@ service.interceptors.response.use(
           type: 'error',
         })
         localStorage.clear()
-        window.location.href = '/login'
+        user.resetToken()
+        window.location.href = window.location.origin + '/#/login'
         return
       } else if (code === '90003') {
         // 如果是节点延迟或拒绝
@@ -75,7 +77,8 @@ service.interceptors.response.use(
           type: 'warning',
         }).then(() => {
           localStorage.clear()
-          window.location.href = '/'
+          user.resetToken()
+          window.location.href = window.location.origin + '/#/login'
         })
       } else {
         ElMessage({
