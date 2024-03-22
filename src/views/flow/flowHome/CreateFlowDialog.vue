@@ -65,6 +65,7 @@
             placeholder="请选择开始时间"
             format="YYYY/MM/DD HH:mm"
             value-format="YYYY-MM-DD HH:00:00"
+            popper-class="startTime-popper"
           />
           <el-icon class="datetime-suffix-icon">
             <WarningFilled />
@@ -591,6 +592,18 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
+  }
+}
+
+.startTime-popper {
+  .el-time-spinner {
+    .el-time-spinner__wrapper:nth-child(1) {
+      width: 100% !important;
+    }
+
+    .el-time-spinner__wrapper:nth-child(2) {
+      display: none !important;
+    }
   }
 }
 </style>
