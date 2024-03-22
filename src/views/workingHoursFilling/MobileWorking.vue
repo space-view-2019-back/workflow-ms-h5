@@ -449,16 +449,16 @@ onMounted(() => {
         }
       }
 
-      .is-today {
-        background-color: #eff6ff !important;
-      }
-
       .is-selected {
         background: none !important;
 
         .calendar-content {
           background: none !important;
         }
+      }
+
+      .is-today {
+        background: #eff6ff !important;
       }
     }
 

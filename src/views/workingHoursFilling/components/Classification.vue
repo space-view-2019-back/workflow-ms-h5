@@ -696,6 +696,12 @@ const setShowConfig = async (row: any) => {
   }
 }
 
+:deep(.vxe-table) {
+  .vxe-checkbox--icon {
+    color: #0c419a !important;
+  }
+}
+
 .search-box {
   position: relative;
   display: inline-block;

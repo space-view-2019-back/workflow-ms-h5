@@ -186,15 +186,14 @@ const setWBSTable = (info: WbsReportTotalRES[]) => {
 
   gridOptions.columns = [
     {
-      type: 'seq',
       width: '150',
       title: '序号',
       treeNode: true,
-      field: 'taskName',
+      field: 'seqNo',
     },
     {
       title: title.taskName,
-      field: 'seqNo',
+      field: 'taskName',
       minWidth: 100,
     },
     {
@@ -272,15 +271,15 @@ const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
 
   gridOptions.border = true
   gridOptions.columns = [
-    { type: 'seq', width: 100, title: row1.seqNo, field: 'seqNo' },
-    { width: 150, title: row1.mainDept, field: 'mainDept' },
-    { width: 150, title: row1.subDept, field: 'subDept' },
+    { width: 100, title: row1.seqNo, field: 'seqNo' },
+    { width: 110, title: row1.mainDept, field: 'mainDept' },
+    { width: 110, title: row1.subDept, field: 'subDept' },
     {
-      width: 150,
+      width: 110,
       title: row1.techGroup,
       field: 'techGroup',
     },
-    { width: 150, title: row1.userName, field: 'userName' },
+    { width: 110, title: row1.userName, field: 'userName' },
     {
       width: 150,
       title: row1.workTimeTotal,
@@ -446,11 +445,11 @@ const exportEvent = () => {
   .search-type,
   .search-model {
     width: 158px;
-    height: 36px;
+    height: 32px;
     margin-right: 32px;
 
     label {
-      font-size: 14px;
+      font-size: 12px;
     }
 
     .label-floating {
@@ -459,12 +458,12 @@ const exportEvent = () => {
   }
 
   input {
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .el-input,
   .el-input__wrapper {
-    height: 100%;
+    height: 32px;
   }
 
   .label-floating {
@@ -473,10 +472,10 @@ const exportEvent = () => {
 
   .search-time {
     width: 280px;
-    height: 36px;
+    height: 32px;
 
     label {
-      font-size: 14px;
+      font-size: 12px;
     }
 
     .label-floating {
