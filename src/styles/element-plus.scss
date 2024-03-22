@@ -13,7 +13,7 @@
   background-color: var(--el-color-primary) !important;
 
   &:hover {
-    background-color: #3d67ae !important;
+    background-color: #0c419add !important;
   }
 }
 
@@ -28,8 +28,7 @@
 }
 
 .el-button--primary.is-link {
-  padding: 8px 15px !important;
-  font-weight: 600;
+  padding: 4px 6px !important;
   color: var(--el-color-primary) !important;
   background-color: transparent !important;
 
@@ -46,6 +45,21 @@
   --el-button-hover-bg-color: #eebe77 !important;
 
   background-color: #e6a23c !important;
+}
+
+.el-button--danger {
+  color: #fff !important;
+  background-color: #a60202 !important;
+
+  &:hover {
+    background-color: #a60202dd !important;
+  }
+}
+
+.el-button--danger.is-link {
+  padding: 4px 6px !important;
+  color: #a60202 !important;
+  background-color: transparent !important;
 }
 
 .el-button--info {
