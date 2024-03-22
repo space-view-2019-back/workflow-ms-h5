@@ -19,7 +19,6 @@
         :options="modelOptions"
         placeholder="请选择型号"
         :show-all-levels="false"
-        :cascader-props="cascaderProps"
       />
       <BaseSelect
         v-model="form.techGroup"
@@ -49,7 +48,9 @@
         <el-checkbox-group
           v-model="form.holidayCfg"
           class="el-checkbox-group-vacation"
-          :disabled="Boolean(form.nodeId) || mode === 'modify'"
+          :disabled="
+            Boolean(form.nodeId) || mode === 'modify' || mode === 'copy'
+          "
         >
           <el-checkbox :value="HolidayEnum.Holiday" border>节假日</el-checkbox>
           <el-checkbox :value="HolidayEnum.Weekend" border>周末</el-checkbox>
@@ -63,7 +64,7 @@
             type="datetime"
             placeholder="请选择开始时间"
             format="YYYY/MM/DD HH:mm"
-            value-format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DD HH:00:00"
           />
           <el-icon class="datetime-suffix-icon">
             <WarningFilled />
@@ -107,7 +108,12 @@
     <template #footer>
       <span class="dialog-footer">
         <el-popconfirm
-          v-if="user.isSYS_MANAGE && !form.nodeId && Boolean(form.id)"
+          v-if="
+            user.isSYS_MANAGE &&
+            !form.nodeId &&
+            Boolean(form.id) &&
+            mode !== 'copy'
+          "
           title="确认删除？"
           @confirm="handleDelete"
         >
@@ -174,10 +180,6 @@ const appStore = useAppStore()
 const user = useUserStore()
 
 const mode = ref<'create' | 'modify' | 'copy'>('create')
-
-const cascaderProps = computed(() => ({
-  multiple: mode.value === 'copy',
-}))
 
 const getMode = computed(() => {
   if (mode.value === 'create') {
@@ -264,7 +266,7 @@ const modelOptions = computed(() => workFlowStore.styleList)
 const baseForm = {
   // nodeId:'',  // 创建子流程时，父节点的id
   // id:'', // 流程id
-  style: [], // styleId 和 styleIdList 的暂存
+  style: [], // styleId 的暂存
   techGroup: '', //专业组
   systemGroup: '',
   name: '',
@@ -369,6 +371,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
             appStore.setStatusInfo(workFlowStore.getFlowName)
           }
           ElMessage.success('创建成功')
+          form.value = cloneDeep(baseForm)
         } else if (mode.value === 'modify') {
           const { success } = await saveOrUpdate(formatFormData(form.value))
           if (!success) return
@@ -406,9 +409,7 @@ function formatFormData(formData: any): saveOrUpdateType {
     const sourceId = formData.id
     cloneForm.id && delete cloneForm.id
     cloneForm.sourceId = sourceId
-    cloneForm.styleIdList = cloneForm.style.map(
-      (item: string[]) => item[item.length - 1]
-    )
+    cloneForm.styleId = cloneForm.style[cloneForm.style.length - 1]
   }
   cloneForm.defApplyUserId =
     cloneForm.defApplyUserId[cloneForm.defApplyUserId.length - 1]
@@ -428,7 +429,7 @@ interface Process {
 onMounted(() => {
   EvenBus.$on('openCreateFlowDialog', (process: Process) => {
     if (process.mode === 'create') {
-      if (mode.value !== 'create') {
+      if (mode.value !== 'create' || form.value.nodeId) {
         // 如果上一次打开过复制或修改，则清空表单
         form.value = cloneDeep(baseForm)
       }
@@ -442,7 +443,7 @@ onMounted(() => {
         workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
     } else if (process.mode === 'copy') {
       mode.value = 'copy'
-      form.value = { ...process.row, style: [] }
+      form.value = { ...process.row, style: [], name: '' }
       const defApplyUserId = process.row!.defApplyUserId
       form.value.defApplyUserId =
         workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
@@ -466,8 +467,6 @@ onMounted(() => {
     form.value.style = findParents(modelOptions.value, styleId!)
     form.value.techGroup = techGroup
     form.value.systemGroup = systemGroup
-    console.log(holidayCfg)
-
     form.value.holidayCfg = holidayCfg.map((e: HolidayEnum) => Number(e))
     form.value.startTime = card.scheduledStartTime
     form.value.defApplyUserId =

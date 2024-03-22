@@ -44,13 +44,13 @@
     </vxe-column>
     <vxe-column title="操作" min-width="120">
       <template #default="{ row }">
-        <!-- <el-button
+        <el-button
           v-if="user.isSYS_MANAGE"
           link
           style="color: #0c419a"
           @click="copyFlow(row)"
           >复制
-        </el-button> -->
+        </el-button>
         <el-button
           link
           type="primary"
@@ -80,6 +80,7 @@ import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
+import { cloneDeep } from 'lodash-es'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { VxeTableInstance } from 'vxe-table'
 
@@ -139,9 +140,9 @@ const updateTable = async (params: QueryParams | null) => {
 /**
  * 复制流程
  */
-// const copyFlow = (row: SaveOrUpdateResult) => {
-//   EvenBus.$emit('openCreateFlowDialog', { row: cloneDeep(row), mode: 'copy' })
-// }
+const copyFlow = (row: SaveOrUpdateResult) => {
+  EvenBus.$emit('openCreateFlowDialog', { row: cloneDeep(row), mode: 'copy' })
+}
 /**
  * 查看流程
  */
