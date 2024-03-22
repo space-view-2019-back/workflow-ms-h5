@@ -34,7 +34,6 @@ export const useUserList = () => {
         queryData[key] = query[key]
       }
     })
-    console.log(queryData, 'queryData')
     const { success, info } = await getUserList(queryData)
     if (success) {
       data.data = info.records
@@ -59,8 +58,8 @@ export const useAddUser = () => {
     from: {},
   })
 
-  const addUser = async (Component: any) => {
-    Component.addEditUser()
+  const addUser = async (Component: any, callback = () => {}) => {
+    Component.addEditUser(callback)
   }
 
   return {

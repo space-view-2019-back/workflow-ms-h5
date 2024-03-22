@@ -153,7 +153,7 @@ const rules = reactive<FormRules>({
   techGroup: [{ required: true, message: ' ', trigger: 'blur' }],
 })
 
-const addEditUser = () => {
+const addEditUser = (callback: any) => {
   if (!ruleFormRef.value) {
     return
   }
@@ -177,6 +177,9 @@ const addEditUser = () => {
       }
     } else {
       console.log('error submit!', fields)
+    }
+    if (callback) {
+      callback()
     }
   })
 }

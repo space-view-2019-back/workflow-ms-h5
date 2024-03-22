@@ -56,7 +56,8 @@
                 v-if="isModel(item)"
               />
               <div class="children-title">
-                {{ children.mainName }} / {{ children.subName }}
+                {{ children.mainName }}
+                <span v-if="children.subName"> / {{ children.subName }}</span>
               </div>
             </div>
 
@@ -68,9 +69,12 @@
             >
               <div class="label">
                 <span class="mr-2"
-                  >{{ childrenNode.mainName }} >>
-                  {{ childrenNode.subName }}</span
-                >
+                  >{{ childrenNode.mainName }}
+                  <span v-if="childrenNode.subName">
+                    >>
+                    {{ childrenNode.subName }}
+                  </span>
+                </span>
                 <span
                   class="clear"
                   v-if="childrenNode.recordType == 2 && showInput"
@@ -110,8 +114,8 @@
             :key="children.reqId"
           >
             <div class="label" :class="{ labelDelete: children.delete }">
-              {{ children.subName }} >>
               {{ children.mainName }}
+              <span v-if="children.subName"> >> {{ children.subName }} </span>
             </div>
             <div class="ipt">
               <div v-if="showInput">
@@ -183,7 +187,8 @@
 
     <!-- 删除节点 -->
     <el-dialog v-model="delVisible" width="480" class="del-dialog">
-      是否删除 {{ delNode.mainName }} >> {{ delNode.subName }} 流程节点
+      是否删除 {{ delNode.mainName }}
+      <span v-if="delNode.subName">>> {{ delNode.subName }}</span> 流程节点
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="delVisible = false" text class="clone"
