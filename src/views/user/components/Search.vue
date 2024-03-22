@@ -70,13 +70,26 @@
       @success="userAddEditSuccess"
     />
     <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="addUserConfig.visible = false" class="clone"
-          >取消</el-button
+      <span
+        class="dialog-footer"
+        :class="{ 'show-del': User.isSYS_MANAGE && false }"
+      >
+        <el-button
+          v-if="User.isSYS_MANAGE && false"
+          @click="addUserConfig.visible = false"
+          color="#a60000"
+          class="clone del"
+          >删除</el-button
         >
-        <el-button @click="addUser(AddEditUserRef)" type="primary">{{
-          type === 'add' ? '确定' : '修改'
-        }}</el-button>
+
+        <span>
+          <el-button @click="addUserConfig.visible = false" class="clone"
+            >取消</el-button
+          >
+          <el-button @click="addUser(AddEditUserRef)" type="primary">{{
+            type === 'add' ? '确定' : '修改'
+          }}</el-button>
+        </span>
       </span>
     </template>
   </el-dialog>
@@ -385,7 +398,21 @@ const userAddEditSuccess = () => {
 }
 
 .dialog-footer {
+  &.show-del {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
   .clone {
+    border: 0;
+  }
+
+  .del {
+    span {
+      color: #fff;
+    }
+
     border: 0;
   }
 }
