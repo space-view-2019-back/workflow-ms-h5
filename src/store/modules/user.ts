@@ -27,6 +27,7 @@ export const useUserStore = defineStore('user', () => {
   const avatar = ref<string>('')
   const deptList = ref<DeptListRES[]>([])
   const deptSelect = ref<DeptListRES[]>([])
+  const positionList = ref<OptionType[]>([])
 
   // actions
   // 登录
@@ -152,6 +153,11 @@ export const useUserStore = defineStore('user', () => {
     deep(params, deptSelect.value)
   }
 
+  function setUserPositionList(value: OptionsType[]) {
+    positionList.value = value
+    console.log(positionList.value)
+  }
+
   //
 
   return {
@@ -169,12 +175,14 @@ export const useUserStore = defineStore('user', () => {
     avatar,
     deptList,
     deptSelect,
+    positionList,
     setDeptList,
     loginByMobile,
     getInfos,
     setDeptSelect,
     logout,
     resetToken,
+    setUserPositionList,
   }
 })
 

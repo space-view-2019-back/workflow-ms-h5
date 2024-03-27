@@ -6,7 +6,8 @@
         <div class="day">日均工时: {{ workTimeAvg }}</div>
       </div>
       <div class="user">
-        <img src="@/assets/icons/working-user.svg" />
+        <img :src="User.avatar" v-if="User.nickname" />
+        <img v-else src="@/assets/icons/working-user.svg" />
         <span>{{ User.nickname }}</span>
       </div>
     </div>
@@ -404,6 +405,8 @@ onMounted(() => {
     color: #0c419a;
     border: 1px solid #0c419a;
 
+    --el-button-active-bg-color: #eff6ff !important;
+
     :deep(span) {
       font-size: 10rem;
     }
@@ -758,6 +761,23 @@ onMounted(() => {
         }
       }
 
+      .group-name {
+        height: 20rem;
+        line-height: 20rem;
+      }
+
+      .add-model-text {
+        display: flex;
+        align-items: center;
+        height: 20rem;
+        line-height: 20rem !important;
+
+        .text {
+          height: 20rem !important;
+          line-height: 19rem !important;
+        }
+      }
+
       .item-list,
       .children-node {
         min-height: 24rem;
@@ -768,7 +788,7 @@ onMounted(() => {
 
         .header {
           img {
-            width: 14rem;
+            width: 24rem;
           }
         }
 
@@ -830,6 +850,18 @@ onMounted(() => {
         .children-title {
           margin-left: 10rem;
           font-size: 12rem;
+
+          span {
+            font-size: 12rem;
+          }
+        }
+      }
+    }
+
+    .other {
+      .item-list {
+        .label {
+          padding-left: 8rem;
         }
       }
     }
@@ -843,6 +875,10 @@ onMounted(() => {
   }
 
   .el-dialog__close {
+    font-size: 14rem;
+  }
+
+  span {
     font-size: 14rem;
   }
 }

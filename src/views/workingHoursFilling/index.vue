@@ -85,7 +85,6 @@
                 <el-popover
                   popper-class="popper-calendar-events"
                   placement="right-end"
-                  :width="200"
                   trigger="hover"
                   :teleported="false"
                 >
@@ -141,6 +140,7 @@
           :user-target-time="userTargetTime"
           :user-id="queryParams.user"
           @change="getWorkTimeRecordTotal"
+          :day-detail-map="dayDetailMap"
         />
       </div>
     </div>
@@ -430,7 +430,37 @@ const setUser = (ids: string[]) => {
     top: 22px;
     left: 16px;
     display: flex;
+    align-items: center;
     width: calc(100% - 440px);
+
+    .el-form-item__content {
+      line-height: 28px;
+    }
+
+    .el-form-item--default {
+      margin-bottom: 0 !important;
+
+      :deep(.custom-select) {
+        height: 28px;
+        line-height: 28px;
+
+        label {
+          line-height: 14px !important;
+        }
+
+        .label-floating {
+          top: -7px !important;
+        }
+
+        .el-cascader {
+          display: block;
+        }
+      }
+
+      :deep(input) {
+        height: 28px;
+      }
+    }
 
     .working-hours {
       width: 114px;
@@ -703,8 +733,15 @@ const setUser = (ids: string[]) => {
     }
 
     .popper-calendar-events {
+      width: auto !important;
+      min-width: 200px;
+
       .calendar-events {
         overflow-y: hidden;
+
+        .event {
+          width: auto !important;
+        }
       }
 
       .event {

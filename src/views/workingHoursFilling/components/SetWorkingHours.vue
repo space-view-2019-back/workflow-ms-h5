@@ -2,10 +2,38 @@
   <div class="SetWorkingHours">
     <div class="config">
       <div class="left">
-        <span class="garden"></span>
-        <span class="garden"></span>
-        <span class="garden"></span>
-        <span class="garden"></span>
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="正常"
+          placement="top"
+        >
+          <span class="garden"></span>
+        </el-tooltip>
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="异常"
+          placement="top"
+        >
+          <span class="garden"></span>
+        </el-tooltip>
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="补填"
+          placement="top"
+        >
+          <span class="garden"></span>
+        </el-tooltip>
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="待填"
+          placement="top"
+        >
+          <span class="garden"></span>
+        </el-tooltip>
       </div>
       <div class="right">
         <el-button
@@ -21,10 +49,10 @@
     </div>
     <div class="day">
       <div class="time">
-        <span class="garden"></span>
+        <span :class="[getInputType, { garden: getInputType }]"></span>
         今天 {{ props.userTargetTime }}
       </div>
-      <div class="checkout-set" v-if="showInput" @click="changeShowInput">
+      <div class="checkout-set" v-if="!showInput" @click="changeShowInput">
         填报
       </div>
       <div class="checkout-set" v-else @click="showInputFun">
@@ -37,12 +65,11 @@
         <!-- 型号 -->
         <div class="model" v-if="isModel(item)">
           <div class="title">
-            <span class="text"> {{ item.groupName }}</span>
-            <img
-              v-if="showInput"
-              src="@/assets/icons/plus.svg"
-              @click="showAddDialog"
-            />
+            <div class="add-model-text" v-if="showInput">
+              <span class="text"> {{ item.groupName }}</span>
+              <img src="@/assets/icons/plus.svg" @click="showAddDialog" />
+            </div>
+            <span class="group-name" v-else> {{ item.groupName }}</span>
           </div>
 
           <div
@@ -103,7 +130,6 @@
             </div>
           </div>
         </div>
-
         <div class="other" v-else>
           <div class="title">
             {{ item.groupName }}
@@ -224,6 +250,7 @@ import { Close, Edit, Select } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 import {
+  computed,
   defineEmits,
   defineProps,
   onMounted,
@@ -233,13 +260,17 @@ import {
   withDefaults,
 } from 'vue'
 
+import { WorkInputType } from '../enum/index'
+
 type PropsType = {
   userTargetTime: string
   userId: string[]
+  dayDetailMap: any
 }
 const props = withDefaults(defineProps<PropsType>(), {
   userTargetTime: DateUtils.formatByDefault(new Date()).split(' ')[0],
   userId: () => [],
+  dayDetailMap: () => ({}),
 })
 
 const workingHoursStore = useWorkingHours()
@@ -280,13 +311,14 @@ const changeShowInput = () => {
 
 const showInputFun = () => {
   if (props.userId && props.userId.includes(User.id)) {
-    showInput.value = true
+    showInput.value = false
     return
   }
   if (props.userId && props.userId.length) {
+    showInput.value = true
     return
   }
-  showInput.value = true
+  showInput.value = false
 }
 
 /**
@@ -413,6 +445,17 @@ const inputBlur = (e: any) => {
   e.target?.blur()
 }
 
+const getInputType = computed((): number | boolean => {
+  if (!props.userTargetTime || !props.dayDetailMap) {
+    return false
+  }
+
+  if (props.dayDetailMap[props.userTargetTime]) {
+    return WorkInputType[props.dayDetailMap[props.userTargetTime].inputType]
+  }
+  return false
+})
+
 /**
  * 删除流程节点
  */
@@ -507,13 +550,27 @@ const delProcess = async () => {
     line-height: 20px; /* 153.846% */
     color: #0c419a;
 
-    .garden {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin-right: 8px;
-      background-color: #585757;
-      border-radius: 50%;
+    .time {
+      .garden {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 8px;
+        background-color: #585757;
+        border-radius: 50%;
+      }
+
+      .NORMAL {
+        background-color: #047857;
+      }
+
+      .CANDIDATE {
+        background-color: #0c419a;
+      }
+
+      .MISSING {
+        background-color: #b33f2e;
+      }
     }
 
     .checkout-set {
@@ -557,6 +614,11 @@ const delProcess = async () => {
       border-radius: 6px;
     }
 
+    .add-model-text {
+      display: flex;
+      align-items: center;
+    }
+
     .item {
       margin-bottom: 20px;
 
@@ -566,13 +628,16 @@ const delProcess = async () => {
         padding: 0 10px;
         margin-bottom: 8px;
         font-size: 12px;
-        line-height: 18px;
+        line-height: 20px;
         color: #fff;
         vertical-align: middle;
         background: #8b5cf6;
         border-radius: 6px;
 
         .text {
+          display: inline-block;
+          height: 20px;
+          line-height: 20px;
           vertical-align: middle;
         }
 
@@ -588,7 +653,7 @@ const delProcess = async () => {
       .children-node {
         display: flex;
         align-items: center;
-        min-height: 24px;
+        min-height: 28px;
         padding-left: 8px;
         margin-bottom: 8px;
         font-size: 12px;
@@ -680,6 +745,14 @@ const delProcess = async () => {
           font-style: normal;
           font-weight: 700;
           color: #212121;
+        }
+      }
+    }
+
+    .other {
+      .item-list {
+        .label {
+          padding-left: 8px;
         }
       }
     }

@@ -2,10 +2,12 @@ import { getUserCascaderListApi } from '@/api/auth'
 import { UserCascaderList } from '@/api/auth/types'
 import { getSelectListApi } from '@/api/basic'
 import { typeEnum } from '@/api/basic/types'
+import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import { traverseAndStoreUsersFromArray } from '@/utils/arrayUtil'
 
 const workFlowStore = useWorkFlowStore()
+const userStore = useUserStore()
 // 获取可选列表
 export function useOptions() {
   async function getOptions(type: typeEnum) {
@@ -14,6 +16,9 @@ export function useOptions() {
       switch (type) {
         case 'USER_GROUP_LIST':
           workFlowStore.setUserGroupList(info)
+          break
+        case 'POSITION_LIST':
+          userStore.setUserPositionList(info)
           break
         case 'ROLE_LIST':
           workFlowStore.setRoleList(info)

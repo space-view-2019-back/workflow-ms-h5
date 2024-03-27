@@ -74,6 +74,7 @@
         <template #edit="{ row }">
           <el-input
             v-if="hideRemove(row)"
+            ref="autoFocusRef"
             v-model="row.name"
             autofocus
             @keyup.enter="cloneEdit"
@@ -486,6 +487,7 @@ const cloneEdit = () => {
 /**
  * 新增
  */
+const autoFocusRef = ref<HTMLElement>()
 const addEvent = async () => {
   const data: any = {
     id: null,
@@ -506,6 +508,9 @@ const addEvent = async () => {
   })
   setTimeout(() => {
     xTableRef.value?.setEditRow(data, 'name')
+    setTimeout(() => {
+      autoFocusRef.value?.focus()
+    }, 10)
   }, 10)
 }
 

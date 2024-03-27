@@ -84,7 +84,7 @@ const setValue = (target: number) => {
   if (value.value == props.options.length && target == 1) {
     return
   }
-  value.value = value.value + target
+  value.value = Number(value.value) + Number(target)
 }
 </script>
 

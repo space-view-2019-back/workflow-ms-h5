@@ -7,16 +7,6 @@
       label-width="150"
       label-position="left"
     >
-      <el-form-item label="手机号：" class="def-el-form-item" prop="mobile">
-        <el-input
-          v-model="from.mobile"
-          placeholder="请输入手机号"
-          size="large"
-          style="width: 100%"
-          :disabled="props.type === 'edit'"
-        />
-      </el-form-item>
-
       <el-form-item
         label="部门/科室："
         class="def-el-form-item cascader"
@@ -31,11 +21,56 @@
         />
       </el-form-item>
 
+      <el-form-item
+        label="岗位信息："
+        class="def-el-form-item cascader"
+        prop="position"
+      >
+        <el-select
+          collapse-tags
+          :multiple-limit="1"
+          allow-create
+          filterable
+          default-first-option
+          style="width: 100%"
+          v-model="from.position"
+          :reserve-keyword="false"
+          placeholder="请输入岗位信息"
+          size="large"
+        >
+          <el-option
+            v-for="item in User.positionList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="姓名：" class="def-el-form-item" prop="nickname">
+        <el-input
+          style="width: 100%"
+          v-model="from.nickname"
+          placeholder="请输入姓名"
+          size="large"
+        />
+      </el-form-item>
+
+      <el-form-item label="手机号：" class="def-el-form-item" prop="mobile">
+        <el-input
+          v-model="from.mobile"
+          placeholder="请输入手机号"
+          size="large"
+          style="width: 100%"
+          :disabled="props.type === 'edit'"
+        />
+      </el-form-item>
+
       <el-form-item label="专业组：" class="def-el-form-item" prop="techGroup">
         <el-select
           v-model="from.techGroup"
           class="multiple m-2"
-          placeholder="选择专业组"
+          placeholder="请选择专业组"
           collapse-tags
           size="large"
           style="width: 100%"
@@ -49,20 +84,11 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="姓名：" class="def-el-form-item" prop="nickname">
-        <el-input
-          style="width: 100%"
-          v-model="from.nickname"
-          placeholder="输入姓名"
-          size="large"
-        />
-      </el-form-item>
-
       <el-form-item label="角色：" class="def-el-form-item" prop="role">
         <el-select
           v-model="from.role"
           class="m-2"
-          placeholder="选择角色"
+          placeholder="请选择角色"
           size="large"
           style="width: 100%"
         >
@@ -150,6 +176,7 @@ const rules = reactive<FormRules>({
     },
   ],
   role: [{ required: true, message: ' ', trigger: 'blur' }],
+  position: [{ required: true, message: ' ', trigger: 'blur' }],
   techGroup: [{ required: true, message: ' ', trigger: 'blur' }],
 })
 
@@ -188,6 +215,7 @@ const addEditUser = (callback: any) => {
 const setUser = (user: any) => {
   from.value = user
   from.value.username = user.mobile
+  from.value.position = user.position
   if (user.techGroup) {
     if (user.techGroup.indexOf(',') > -1) {
       from.value.techGroup = user.techGroup.split(',').filter((i) => i)[0]

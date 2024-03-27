@@ -21,6 +21,7 @@ export type typeEnum =
   | 'ROLE_LIST'
   | 'NODE_DELAY_LIST'
   | 'SYSTEM_LIST'
+  | 'POSITION_LIST'
 
 export interface EnumListModal {
   id: string
