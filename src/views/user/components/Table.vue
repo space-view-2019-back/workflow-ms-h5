@@ -119,21 +119,8 @@
           title="序号"
           width="100"
         ></vxe-column>
-        <vxe-column field="mobile" title="手机号"></vxe-column>
         <vxe-column field="nickname" title="姓名"></vxe-column>
-        <vxe-column title="角色">
-          <template #default="{ row }">
-            <div style="text-align: center">
-              <span
-                v-if="workFlow.roleList.find((item) => item.value === row.role)"
-                >{{
-                  workFlow.roleList.find((item) => item.value === row.role)
-                    ?.label
-                }}</span
-              >
-            </div>
-          </template>
-        </vxe-column>
+        <vxe-column field="mobile" title="手机号"></vxe-column>
         <vxe-column field="techGroup" title="专业组">
           <template #default="{ row }">
             <div v-if="row.techGroup" class="techGroup">
@@ -150,6 +137,20 @@
             </div>
           </template>
         </vxe-column>
+        <vxe-column title="角色">
+          <template #default="{ row }">
+            <div style="text-align: center">
+              <span
+                v-if="workFlow.roleList.find((item) => item.value === row.role)"
+                >{{
+                  workFlow.roleList.find((item) => item.value === row.role)
+                    ?.label
+                }}</span
+              >
+            </div>
+          </template>
+        </vxe-column>
+
         <vxe-column field="createTime" title="创建时间"></vxe-column>
 
         <vxe-column title="在线状态">

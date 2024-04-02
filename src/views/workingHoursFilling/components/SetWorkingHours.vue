@@ -52,10 +52,10 @@
         <span :class="[getInputType, { garden: getInputType }]"></span>
         今天 {{ props.userTargetTime }}
       </div>
-      <div class="checkout-set" v-if="!showInput" @click="changeShowInput">
+      <div class="checkout-set" v-if="!showInput" @click="showInputFun">
         填报
       </div>
-      <div class="checkout-set" v-else @click="showInputFun">
+      <div class="checkout-set" v-else @click="changeShowInput">
         <i> <Edit color="#60480e" /></i>
         <span class="ml-1"> 工时共{{ dayHours }}小时</span>
       </div>
@@ -311,14 +311,14 @@ const changeShowInput = () => {
 
 const showInputFun = () => {
   if (props.userId && props.userId.includes(User.id)) {
-    showInput.value = false
-    return
-  }
-  if (props.userId && props.userId.length) {
     showInput.value = true
     return
   }
-  showInput.value = false
+  if (props.userId && props.userId.length) {
+    showInput.value = false
+    return
+  }
+  showInput.value = true
 }
 
 /**
