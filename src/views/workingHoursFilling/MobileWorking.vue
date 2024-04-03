@@ -87,6 +87,7 @@
         :user-target-time="userTargetTime"
         :user-id="queryParams.user"
         @change="getWorkTimeRecordTotal"
+        :day-detail-map="dayDetailMap"
       />
     </div>
   </div>
@@ -261,6 +262,10 @@ const setRem = () => {
 }
 onMounted(() => {
   setRem()
+  var targetElement = document.head
+  // 禁止用户缩放
+  targetElement.innerHTML +=
+    '<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0;" name="viewport" />'
   // 监听屏幕尺寸变化
   window.addEventListener('resize', setRem)
 })
@@ -593,7 +598,14 @@ onMounted(() => {
       }
 
       .time {
+        display: flex;
+        align-items: center;
         font-size: 12rem;
+      }
+
+      .garden {
+        width: 4rem;
+        height: 4rem;
       }
 
       .checkout-set {
@@ -664,6 +676,7 @@ onMounted(() => {
   }
 
   input {
+    height: 100%;
     font-size: 12rem;
   }
 }
@@ -803,6 +816,7 @@ onMounted(() => {
 
           span {
             font-size: 12rem;
+            vertical-align: middle;
           }
         }
 
@@ -857,6 +871,13 @@ onMounted(() => {
           }
         }
       }
+
+      .clear {
+        .el-icon svg {
+          width: 8rem;
+          height: 8rem;
+        }
+      }
     }
 
     .other {
@@ -890,6 +911,17 @@ onMounted(() => {
   li {
     height: 34rem;
     font-size: 10rem;
+
+    span {
+      display: block;
+      height: 100%;
+      line-height: 34rem;
+    }
+
+    .el-icon svg {
+      width: 4rem;
+      height: 4rem;
+    }
   }
 
   .el-cascader-menu {
