@@ -239,10 +239,11 @@ const getInputType = (day: string): string => {
 }
 
 const isWeekend = (day: string): boolean => {
-  if (!dayDetailMap.value[day]) {
-    return false
+  const givenDate = new Date(day).getDay()
+  if (givenDate == 6 || givenDate == 0) {
+    return true
   }
-  return dayDetailMap.value[day].dayCode == 2
+  return false
 }
 
 watch([() => currentMonth.value, () => currentYear.value], () => {
