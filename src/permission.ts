@@ -28,7 +28,7 @@ function isMobileDevice(): boolean {
   return false
 }
 
-async function nextMobileWorking(to, from, next) {
+async function nextMobileWorking(to, next) {
   const userStore = useUserStoreHook()
   // 手机端登录
   if (userStore.token) {
@@ -63,7 +63,7 @@ router.beforeEach(async (to, from, next) => {
   NProgress.start()
   const userStore = useUserStoreHook()
   if (isMobileDevice()) {
-    return nextMobileWorking(to, from, next)
+    return nextMobileWorking(to, next)
   }
   if (userStore.token) {
     // 登录成功，跳转到首页
