@@ -6,7 +6,7 @@
         <div class="day">日均工时: {{ workTimeAvg }}</div>
       </div>
       <div class="user">
-        <img :src="User.avatar" v-if="User.nickname" />
+        <img :src="User.avatar" v-if="User.avatar" />
         <img v-else src="@/assets/icons/working-user.svg" />
         <span>{{ User.nickname }}</span>
       </div>
@@ -97,7 +97,7 @@
 import { workTimeRecordTotal } from '@/api/workingHoursFilling/index'
 import { useUserStore } from '@/store/modules/user'
 import DateUtils from '@/utils/dateUtil'
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeMount, onMounted, ref, watch } from 'vue'
 
 import SetWorkingHours from './components/SetWorkingHours.vue'
 import UseSelect from './components/UseSelect.vue'
@@ -113,6 +113,12 @@ const userTargetTime = ref<string>()
 const systemYear = new Date().getFullYear()
 const currentTime = ref()
 const User = useUserStore()
+onBeforeMount(() => {
+  if (!User.nickname) {
+    User.getInfos()
+  }
+})
+
 const queryParams = ref<{ user: string[] }>({
   user: [],
 })

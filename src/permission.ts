@@ -14,9 +14,57 @@ const permissionStore = usePermissionStoreHook()
 // 白名单路由
 const whiteList = ['/login']
 
+function isMobileDevice(): boolean {
+  // 假设屏幕宽度小于等于 768px 的设备为移动端
+  if (window && window.innerWidth <= 768) {
+    return true
+  }
+
+  if (navigator && navigator.userAgent) {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    )
+  }
+  return false
+}
+
+async function nextMobileWorking(to, from, next) {
+  const userStore = useUserStoreHook()
+  // 手机端登录
+  if (userStore.token) {
+    if (to.path.indexOf('/mobileWorking') !== -1) {
+      next()
+    }
+    next({ path: `/mobileWorking/${userStore.token}` })
+  } else if (to.params && to.params.token) {
+    const res = await loginByToken({ authCode: to.params.token })
+    if (res.success) {
+      setToken(res.info)
+      userStore.token = res.info
+      await userStore.getInfos()
+      // 登录成功，跳转到首页
+      if (to.path === '/login') {
+        next({ path: `/mobileWorking/${userStore.token}` })
+        NProgress.done()
+      }
+      next({ path: `/mobileWorking/${userStore.token}` })
+    }
+  }
+  // 未登录可以访问白名单页面
+  if (whiteList.indexOf(to.path) !== -1) {
+    next()
+  } else {
+    next(`/login?redirect=${to.path}`)
+    NProgress.done()
+  }
+}
+
 router.beforeEach(async (to, from, next) => {
   NProgress.start()
   const userStore = useUserStoreHook()
+  if (isMobileDevice()) {
+    return nextMobileWorking(to, from, next)
+  }
   if (userStore.token) {
     // 登录成功，跳转到首页
     if (to.path === '/login') {
@@ -47,20 +95,6 @@ router.beforeEach(async (to, from, next) => {
       }
     }
   } else {
-    if (to.params && to.params.token) {
-      const res = await loginByToken({ authCode: to.params.token })
-      if (res.success) {
-        setToken(res.info)
-        userStore.token = res.info
-        await userStore.getInfos()
-        // 登录成功，跳转到首页
-        if (to.path === '/login') {
-          next({ path: '/' })
-          NProgress.done()
-        }
-        next()
-      }
-    }
     // 未登录可以访问白名单页面
     if (whiteList.indexOf(to.path) !== -1) {
       next()
