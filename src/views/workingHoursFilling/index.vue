@@ -146,6 +146,7 @@
           :user-id="queryParams.user"
           @change="getWorkTimeRecordTotal"
           :day-detail-map="dayDetailMap"
+          :system-time="systemTime"
         />
       </div>
     </div>
@@ -357,6 +358,7 @@ const changeMonthValue = (month: number) => {
 /**
  * 返回今日
  */
+const systemTime = ref<string>('')
 const backCurrentDay = () => {
   const year = new Date().getFullYear() // 获取当前年份
   currentYear.value = year
@@ -364,6 +366,7 @@ const backCurrentDay = () => {
   currentMonth.value = month
   calendarValue.value = new Date()
   userTargetTime.value = DateUtils.formatByDefault(new Date()).split(' ')[0]
+  systemTime.value = DateUtils.formatByDefault(new Date()).split(' ')[0]
   nextTick(() => {
     setDayHeight()
   })
@@ -651,19 +654,21 @@ const setUser = (ids: string[]) => {
     .next {
       position: relative;
 
-      &::before {
-        position: absolute;
-        top: 1px;
-        left: 1px;
-        width: calc(100% - 2px);
-        height: calc(100% - 2px);
-        content: ' ';
-        background-color: #fafafa;
-      }
-
-      &:hover {
+      .calendar-content {
         &::before {
-          background-color: #eff6ff !important;
+          position: absolute;
+          top: 1px;
+          left: 1px;
+          width: calc(100% - 2px);
+          height: calc(100% - 2px);
+          content: ' ';
+          background-color: #fafafa;
+        }
+
+        &:hover {
+          &::before {
+            background-color: #eff6ff !important;
+          }
         }
       }
 
@@ -847,6 +852,10 @@ const setUser = (ids: string[]) => {
   .is-selected-day {
     background-color: #eff6ff !important;
     border: 1px solid #0c419a !important;
+
+    &::before {
+      background-color: #eff6ff !important;
+    }
   }
 
   .weekend {

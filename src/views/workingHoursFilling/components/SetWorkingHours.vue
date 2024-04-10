@@ -50,7 +50,8 @@
     <div class="day">
       <div class="time">
         <span :class="[getInputType, { garden: getInputType }]"></span>
-        今天 {{ props.userTargetTime }}
+        {{ systemTime == props.userTargetTime ? '今天' : '' }}
+        {{ props.userTargetTime }}
       </div>
       <div class="checkout-set" v-if="!showInput" @click="showInputFun">
         填报
@@ -95,8 +96,8 @@
               :class="{ 'allow-clear': childrenNode.recordType == 2 }"
             >
               <div class="label">
-                <span class="mr-2"
-                  >{{ childrenNode.mainName }}
+                <span class="mr-2">
+                  <span>{{ childrenNode.mainName }}</span>
                   <span v-if="childrenNode.subName">
                     >>
                     {{ childrenNode.subName }}
@@ -124,7 +125,12 @@
                 </div>
 
                 <span v-else class="hours">
-                  {{ childrenNode.workTime }} 时
+                  {{
+                    childrenNode.workTime > 9999
+                      ? '9999+'
+                      : childrenNode.workTime
+                  }}
+                  时
                 </span>
               </div>
             </div>
@@ -266,10 +272,12 @@ type PropsType = {
   userTargetTime: string
   userId: string[]
   dayDetailMap: any
+  systemTime: string
 }
 const props = withDefaults(defineProps<PropsType>(), {
   userTargetTime: DateUtils.formatByDefault(new Date()).split(' ')[0],
   userId: () => [],
+  systemTime: '',
   dayDetailMap: () => ({}),
 })
 
@@ -350,7 +358,7 @@ const addWorkTimeAddStyleRecord = () => {
         })
         addProcessRef.value?.resetFields()
         addVisible.value = false
-        getWorkTimeRecordDetail()
+        getWorkTimeRecordDetail('init')
         Emits('change')
       } catch (error) {
         addLoading.value = false
@@ -400,8 +408,10 @@ const getHours = (data: WorkTimeRecordDetail[]) => {
 }
 
 const loading = ref(false)
-const getWorkTimeRecordDetail = async () => {
-  loading.value = true
+const getWorkTimeRecordDetail = async (type: 'update' | 'init') => {
+  if (type === 'init') {
+    loading.value = true
+  }
   const query = {
     date: props.userTargetTime,
   }
@@ -412,17 +422,19 @@ const getWorkTimeRecordDetail = async () => {
   dayHours.value = 0
   getHours(res.info || [])
   detailList.value = res.info || []
-  loading.value = false
+  if (type === 'init') {
+    loading.value = false
+  }
 }
 
 watch([() => props.userTargetTime, () => props.userId], () => {
-  getWorkTimeRecordDetail()
+  getWorkTimeRecordDetail('init')
   if (props.userId && !props.userId.includes(User.id)) {
     showInput.value = false
   }
 })
 onMounted(() => {
-  getWorkTimeRecordDetail()
+  getWorkTimeRecordDetail('init')
 })
 
 /**
@@ -440,7 +452,7 @@ const setWorkTimeUpdateRecord = async (data: any) => {
     typeId: data.reqId,
   }
   await workTimeUpdateRecord(query)
-  getWorkTimeRecordDetail()
+  getWorkTimeRecordDetail('update')
   Emits('change')
 }
 
@@ -478,7 +490,7 @@ const delProcess = async () => {
     if (res.success) {
       delLoading.value = false
       ElMessage.success('删除成功')
-      getWorkTimeRecordDetail()
+      getWorkTimeRecordDetail('init')
       Emits('change')
       delVisible.value = false
     }

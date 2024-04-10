@@ -41,8 +41,9 @@
               { weekend: isWeekend(data.day) },
               { 'is-selected-day': data.day == userTargetTime },
             ]"
+            @click.stop="clickDay(data)"
           >
-            <div class="content" @click.stop="clickDay(data)">
+            <div class="content">
               <div class="calendar-day">
                 <div class="day">
                   {{ data.day.split('-').slice(2).join('-') }}
@@ -76,7 +77,11 @@
                   ]"
                 ></span>
                 <span v-if="data.type != 'next-month'">
-                  {{ dayDetailMap[data.day].workTimeTotal }}h</span
+                  {{
+                    dayDetailMap[data.day].workTimeTotal > 9999
+                      ? '9999+'
+                      : dayDetailMap[data.day].workTimeTotal
+                  }}h</span
                 >
               </div>
             </div>
@@ -91,6 +96,7 @@
         :user-id="queryParams.user"
         @change="getWorkTimeRecordTotal"
         :day-detail-map="dayDetailMap"
+        :system-time="systemTime"
       />
     </div>
   </div>
@@ -165,6 +171,7 @@ const changeYearValue = (year: number) => {
 /**
  * 返回今日
  */
+const systemTime = ref<string>('')
 const backCurrentDay = () => {
   const year = new Date().getFullYear() // 获取当前年份
   currentYear.value = year
@@ -172,6 +179,7 @@ const backCurrentDay = () => {
   currentMonth.value = month
   calendarValue.value = new Date()
   userTargetTime.value = DateUtils.formatByDefault(new Date()).split(' ')[0]
+  systemTime.value = DateUtils.formatByDefault(new Date()).split(' ')[0]
 }
 
 const setWeek = () => {
@@ -448,14 +456,22 @@ onMounted(() => {
       .next {
         position: relative;
 
-        &::before {
-          position: absolute;
-          top: 1rem;
-          left: 1px;
-          width: calc(100% - 2px);
-          height: calc(100% - 2rem);
-          content: ' ';
-          background-color: #fafafa;
+        .calendar-content {
+          &::before {
+            position: absolute;
+            top: 1px;
+            left: 1px;
+            width: calc(100% - 2px);
+            height: calc(100% - 2px);
+            content: ' ';
+            background-color: #fafafa;
+          }
+
+          &:hover {
+            &::before {
+              background-color: #eff6ff !important;
+            }
+          }
         }
 
         .day {
@@ -568,6 +584,10 @@ onMounted(() => {
     .is-selected-day {
       background-color: #eff6ff !important;
       border: 1px solid #0c419a !important;
+
+      &::before {
+        background-color: #eff6ff !important;
+      }
     }
 
     .weekend {
@@ -700,6 +720,7 @@ onMounted(() => {
 :deep(.SetWorkingHours) {
   min-height: 200rem;
   padding: 16rem;
+  padding-bottom: 100rem;
 
   .config {
     .left {
