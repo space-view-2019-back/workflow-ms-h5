@@ -41,9 +41,13 @@
         <template #date-cell="{ data }">
           <div
             class="calendar-content"
-            :class="[{ weekend: isWeekend(data.day) }]"
+            :class="[
+              { weekend: isWeekend(data.day) },
+              { 'is-selected-day': data.day == userTargetTime },
+            ]"
+            @click.stop="clickDay(data)"
           >
-            <div class="content" @click.stop="clickDay(data)">
+            <div class="content">
               <div class="calendar-day">
                 <div class="day">
                   {{ data.day.split('-').slice(2).join('-') }}
@@ -129,6 +133,7 @@
                 <span v-if="data.type != 'next-month'"
                   >共 {{ dayDetailMap[data.day].workTimeTotal }}h</span
                 >
+                <span v-else>共 0h</span>
               </div>
             </div>
           </div>
@@ -205,6 +210,7 @@ const setWeek = () => {
 onMounted(() => {
   setWeek()
   setDayHeight()
+  backCurrentDay()
   window.addEventListener('resize', () => {
     setDayHeight()
   })
@@ -323,6 +329,9 @@ function getYearPicker() {
 getYearPicker()
 const changeYearValue = (year: number) => {
   currentYear.value = year
+  nextTick(() => {
+    setDayHeight()
+  })
 }
 
 /**
@@ -340,6 +349,9 @@ const getMonth = () => {
 getMonth()
 const changeMonthValue = (month: number) => {
   currentMonth.value = month
+  nextTick(() => {
+    setDayHeight()
+  })
 }
 
 /**
@@ -363,6 +375,7 @@ const backCurrentDay = () => {
 const dayDetailMap = ref<any>({})
 const workTimeAvg = ref<number>(0)
 const workTimeTotal = ref<number>(0)
+const dayDetailMapKey = ref<string[]>([])
 const getWorkTimeRecordTotal = async () => {
   const date = new Date()
   const time = DateUtils.formatByDefault(date).split(' ')[0]
@@ -378,18 +391,57 @@ const getWorkTimeRecordTotal = async () => {
     query['userId'] = queryParams.value.user[queryParams.value.user.length - 1]
   }
   calendarValue.value = new Date(query.date)
+  // 获取当月的工时统计
+  dayDetailMapKey.value.push(query.date)
   const res = await workTimeRecordTotal(query)
   res.info.dayDetailList.forEach((item: any) => {
     dayDetailMap.value[item.workDate] = item
   })
+
   workTimeTotal.value = res.info.workTimeTotal || 0
   workTimeAvg.value = res.info.workTimeAvg || 0
   if (String(workTimeAvg.value).indexOf('.') > -1) {
     workTimeAvg.value = Number(String(workTimeAvg.value.toFixed(3)))
   }
-  nextTick(() => {
-    setDayHeight()
-  })
+
+  setTimeout(async () => {
+    // 获取上一个月的工时统计
+
+    if (currentMonth.value == 1) {
+      query.date = `${currentYear.value - 1}-12-01`
+    } else {
+      const month =
+        currentMonth.value - 1 > 10
+          ? currentMonth.value - 1
+          : `0${currentMonth.value - 1}`
+      query.date = `${currentYear.value}-${month}-01`
+    }
+    if (!dayDetailMapKey.value.includes(query.date)) {
+      dayDetailMapKey.value.push(query.date)
+      const prevRes = await workTimeRecordTotal(query)
+      prevRes.info.dayDetailList.forEach((item: any) => {
+        dayDetailMap.value[item.workDate] = item
+      })
+    }
+
+    // 获取下一个月的工时统计
+    if (currentMonth.value == 12) {
+      query.date = `${currentYear.value + 1}-01-01`
+    } else {
+      const month =
+        currentMonth.value > 9
+          ? currentMonth.value + 1
+          : `0${currentMonth.value + 1}`
+      query.date = `${currentYear.value}-${month}-01`
+    }
+    if (!dayDetailMapKey.value.includes(query.date)) {
+      dayDetailMapKey.value.push(query.date)
+      const nextRes = await workTimeRecordTotal(query)
+      nextRes.info.dayDetailList.forEach((item: any) => {
+        dayDetailMap.value[item.workDate] = item
+      })
+    }
+  }, 500)
 }
 
 watch([() => currentMonth.value, () => currentYear.value], () => {
@@ -404,6 +456,9 @@ const clickDay = (data: any) => {
   if (String(month)[0] == '0') {
     currentMonth.value = Number(String(month)[1])
   }
+  nextTick(() => {
+    setDayHeight()
+  })
 }
 
 const setUser = (ids: string[]) => {
@@ -598,12 +653,18 @@ const setUser = (ids: string[]) => {
 
       &::before {
         position: absolute;
-        top: 0;
+        top: 1px;
         left: 1px;
         width: calc(100% - 2px);
-        height: 100%;
+        height: calc(100% - 2px);
         content: ' ';
         background-color: #fafafa;
+      }
+
+      &:hover {
+        &::before {
+          background-color: #eff6ff !important;
+        }
       }
 
       .day {
@@ -624,15 +685,16 @@ const setUser = (ids: string[]) => {
     height: 100%;
     padding: 8px;
     padding-bottom: 0 !important;
+    border: 1px solid transparent !important;
+
+    &:hover {
+      background-color: #eff6ff !important;
+    }
 
     .content {
       position: relative;
       display: flex;
       flex-direction: column;
-    }
-
-    &:hover {
-      background-color: #eff6ff !important;
     }
 
     .calendar-day {
@@ -780,6 +842,11 @@ const setUser = (ids: string[]) => {
         background-color: #b33f2e;
       }
     }
+  }
+
+  .is-selected-day {
+    background-color: #eff6ff !important;
+    border: 1px solid #0c419a !important;
   }
 
   .weekend {

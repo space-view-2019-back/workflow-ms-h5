@@ -60,7 +60,7 @@
         <span class="ml-1"> 工时共{{ dayHours }}小时</span>
       </div>
     </div>
-    <div class="working-hours">
+    <div class="working-hours" v-loading="loading">
       <div class="item" v-for="(item, index) in detailList" :key="index">
         <!-- 型号 -->
         <div class="model" v-if="isModel(item)">
@@ -398,7 +398,10 @@ const getHours = (data: WorkTimeRecordDetail[]) => {
     }
   })
 }
+
+const loading = ref(false)
 const getWorkTimeRecordDetail = async () => {
+  loading.value = true
   const query = {
     date: props.userTargetTime,
   }
@@ -409,6 +412,7 @@ const getWorkTimeRecordDetail = async () => {
   dayHours.value = 0
   getHours(res.info || [])
   detailList.value = res.info || []
+  loading.value = false
 }
 
 watch([() => props.userTargetTime, () => props.userId], () => {

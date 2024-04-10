@@ -37,7 +37,10 @@
         <template #date-cell="{ data }">
           <div
             class="calendar-content"
-            :class="{ weekend: isWeekend(data.day) }"
+            :class="[
+              { weekend: isWeekend(data.day) },
+              { 'is-selected-day': data.day == userTargetTime },
+            ]"
           >
             <div class="content" @click.stop="clickDay(data)">
               <div class="calendar-day">
@@ -186,6 +189,7 @@ const setWeek = () => {
   })
 }
 onMounted(() => {
+  backCurrentDay()
   setWeek()
   getWorkTimeRecordTotal()
 })
@@ -446,10 +450,10 @@ onMounted(() => {
 
         &::before {
           position: absolute;
-          top: 0;
+          top: 1rem;
           left: 1px;
           width: calc(100% - 2px);
-          height: 100%;
+          height: calc(100% - 2rem);
           content: ' ';
           background-color: #fafafa;
         }
@@ -476,6 +480,7 @@ onMounted(() => {
       height: 100%;
       padding: 3rem;
       padding-bottom: 0 !important;
+      border: 1px solid transparent !important;
 
       .content {
         position: relative;
@@ -558,6 +563,11 @@ onMounted(() => {
           background-color: #b33f2e;
         }
       }
+    }
+
+    .is-selected-day {
+      background-color: #eff6ff !important;
+      border: 1px solid #0c419a !important;
     }
 
     .weekend {
@@ -688,6 +698,7 @@ onMounted(() => {
 }
 
 :deep(.SetWorkingHours) {
+  min-height: 200rem;
   padding: 16rem;
 
   .config {
