@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import userUrl from '@/assets/icons/user2.svg'
 import qxsj_logo_mini from '@/assets/logo.png'
 import qxsj_logo from '@/assets/qxsj_logo.png'
 import { usePermissionStore } from '@/store/modules/permission'
@@ -100,7 +101,9 @@ watch(
       </div>
       <el-dropdown trigger="click">
         <div class="flex items-center justify-center pr-[20px]">
-          <img :src="userStore.avatar" class="h-[40px] w-[40px] rounded-lg" />
+          <el-avatar :size="40" :src="userStore.avatar">
+            <img :src="userUrl" />
+          </el-avatar>
         </div>
 
         <template #dropdown>
@@ -161,6 +164,10 @@ watch(
     height: 40px;
     font-size: 20px;
     color: #007fad;
+  }
+
+  .el-avatar {
+    background-color: transparent;
   }
 }
 </style>

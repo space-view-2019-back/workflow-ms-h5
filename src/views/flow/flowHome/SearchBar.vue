@@ -120,11 +120,12 @@ watch(queryParams, (newValue) => {
 .search-bar-container {
   display: flex;
   justify-content: space-between;
-  margin: 16px 32px 10px 16px;
+  margin: 16px 0 10px;
   border-bottom: 1px solid #dadada;
 
   .title {
     margin-right: 10px;
+    margin-left: 16px;
 
     .left-title {
       font-size: 14px;
@@ -160,10 +161,14 @@ watch(queryParams, (newValue) => {
   .bar-right {
     display: flex;
     align-items: flex-start;
+    justify-content: flex-end;
 
     .el-input {
       width: 240px;
-      margin-right: 32px;
+    }
+
+    .el-button {
+      margin-left: 32px;
     }
   }
 }
