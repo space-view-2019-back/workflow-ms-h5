@@ -407,44 +407,42 @@ const getWorkTimeRecordTotal = async () => {
     workTimeAvg.value = Number(String(workTimeAvg.value.toFixed(3)))
   }
 
-  setTimeout(async () => {
-    // 获取上一个月的工时统计
+  // 获取上一个月的工时统计
+  if (currentMonth.value == 1) {
+    query.date = `${currentYear.value - 1}-12-01`
+  } else {
+    const month =
+      currentMonth.value > 10
+        ? currentMonth.value - 1
+        : `0${currentMonth.value - 1}`
+    query.date = `${currentYear.value}-${month}-01`
+  }
+  if (!dayDetailMapKey.value.includes(query.date)) {
+    dayDetailMapKey.value.push(query.date)
+    const prevRes = await workTimeRecordTotal(query)
+    prevRes.info.dayDetailList.forEach((item: any) => {
+      dayDetailMap.value[item.workDate] = item
+    })
+  }
 
-    if (currentMonth.value == 1) {
-      query.date = `${currentYear.value - 1}-12-01`
-    } else {
-      const month =
-        currentMonth.value - 1 > 10
-          ? currentMonth.value - 1
-          : `0${currentMonth.value - 1}`
-      query.date = `${currentYear.value}-${month}-01`
-    }
-    if (!dayDetailMapKey.value.includes(query.date)) {
-      dayDetailMapKey.value.push(query.date)
-      const prevRes = await workTimeRecordTotal(query)
-      prevRes.info.dayDetailList.forEach((item: any) => {
-        dayDetailMap.value[item.workDate] = item
-      })
-    }
-
-    // 获取下一个月的工时统计
-    if (currentMonth.value == 12) {
-      query.date = `${currentYear.value + 1}-01-01`
-    } else {
-      const month =
-        currentMonth.value > 9
-          ? currentMonth.value + 1
-          : `0${currentMonth.value + 1}`
-      query.date = `${currentYear.value}-${month}-01`
-    }
-    if (!dayDetailMapKey.value.includes(query.date)) {
-      dayDetailMapKey.value.push(query.date)
-      const nextRes = await workTimeRecordTotal(query)
-      nextRes.info.dayDetailList.forEach((item: any) => {
-        dayDetailMap.value[item.workDate] = item
-      })
-    }
-  }, 500)
+  // 获取下一个月的工时统计
+  if (currentMonth.value == 12) {
+    if (currentYear.value + 1 > systemYear) return
+    query.date = `${currentYear.value + 1}-01-01`
+  } else {
+    const month =
+      currentMonth.value > 8
+        ? currentMonth.value + 1
+        : `0${currentMonth.value + 1}`
+    query.date = `${currentYear.value}-${month}-01`
+  }
+  if (!dayDetailMapKey.value.includes(query.date)) {
+    dayDetailMapKey.value.push(query.date)
+    const nextRes = await workTimeRecordTotal(query)
+    nextRes.info.dayDetailList.forEach((item: any) => {
+      dayDetailMap.value[item.workDate] = item
+    })
+  }
 }
 
 watch([() => currentMonth.value, () => currentYear.value], () => {

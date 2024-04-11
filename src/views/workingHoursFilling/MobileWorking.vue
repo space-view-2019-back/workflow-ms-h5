@@ -206,6 +206,7 @@ onMounted(() => {
  * 获取填报统计(月)
  */
 const dayDetailMap = ref<any>({})
+const dayDetailMapKey = ref<string[]>([])
 const getWorkTimeRecordTotal = async () => {
   const date = new Date()
   const time = DateUtils.formatByDefault(date).split(' ')[0]
@@ -227,6 +228,43 @@ const getWorkTimeRecordTotal = async () => {
   workTimeAvg.value = res.info.workTimeAvg || 0
   if (String(workTimeAvg.value).indexOf('.') > -1) {
     workTimeAvg.value = Number(String(workTimeAvg.value.toFixed(3)))
+  }
+
+  // 获取上一个月的工时统计
+  if (currentMonth.value == 1) {
+    query.date = `${currentYear.value - 1}-12-01`
+  } else {
+    const month =
+      currentMonth.value > 10
+        ? currentMonth.value - 1
+        : `0${currentMonth.value - 1}`
+    query.date = `${currentYear.value}-${month}-01`
+  }
+  if (!dayDetailMapKey.value.includes(query.date)) {
+    dayDetailMapKey.value.push(query.date)
+    const prevRes = await workTimeRecordTotal(query)
+    prevRes.info.dayDetailList.forEach((item: any) => {
+      dayDetailMap.value[item.workDate] = item
+    })
+  }
+
+  // 获取下一个月的工时统计
+  if (currentMonth.value == 12) {
+    if (currentYear.value + 1 > systemYear) return
+    query.date = `${currentYear.value + 1}-01-01`
+  } else {
+    const month =
+      currentMonth.value > 8
+        ? currentMonth.value + 1
+        : `0${currentMonth.value + 1}`
+    query.date = `${currentYear.value}-${month}-01`
+  }
+  if (!dayDetailMapKey.value.includes(query.date)) {
+    dayDetailMapKey.value.push(query.date)
+    const nextRes = await workTimeRecordTotal(query)
+    nextRes.info.dayDetailList.forEach((item: any) => {
+      dayDetailMap.value[item.workDate] = item
+    })
   }
 }
 

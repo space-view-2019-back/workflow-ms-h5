@@ -114,7 +114,7 @@ const getHeight = () => {
       getHeight()
     }, 100)
   }
-  tableHeight.value = parentNode.clientHeight - 36 - 40
+  tableHeight.value = parentNode.clientHeight - 36 - 40 - 22
 }
 onMounted(() => {
   getModelList()
@@ -183,7 +183,7 @@ const getList = async () => {
 const setWBSTable = (info: WbsReportTotalRES[]) => {
   const title = info[0]
   gridOptions.data = []
-
+  gridOptions.border = 'none'
   gridOptions.columns = [
     {
       width: '150',
@@ -430,6 +430,7 @@ const exportEvent = () => {
 :deep(.search-bar) {
   display: flex;
   align-items: center;
+  margin-bottom: 22px;
 
   .left {
     display: flex;
@@ -482,6 +483,7 @@ const exportEvent = () => {
 :deep(.table-content) {
   position: relative;
   width: 100%;
+  border-top: 1px solid #e8e8e8;
 
   /* 默认显示所有vxe-table的滚动条 */
   * {
@@ -512,8 +514,11 @@ const exportEvent = () => {
   }
 
   .vxe-body--column {
-    background-color: #f9fbff;
     background-image: none !important;
+  }
+
+  .vxe-body--row.row--stripe {
+    background-color: #f9fbff !important;
   }
 }
 
