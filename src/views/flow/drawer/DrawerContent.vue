@@ -1055,8 +1055,8 @@ const backupId = ref('')
 watch(
   () => props.nodeDetails,
   (newValue) => {
+    initForm(newValue)
     if (!backupId.value || backupId.value !== props.nodeDetails.id) {
-      initForm(newValue)
       setTimeout(() => {
         nextTick(() => scroll('home'))
       }, 100)

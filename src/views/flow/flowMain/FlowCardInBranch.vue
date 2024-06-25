@@ -1,5 +1,5 @@
 <template>
-  <div class="flow-editor-node approval">
+  <div class="flow-editor-node list-group-item approval">
     <!-- 顶部箭头 -->
     <div class="top-arrow">
       <el-icon color="#c4c4c4"><ArrowDownBold /></el-icon>
@@ -353,9 +353,18 @@ const formatDuration = (workDuration: number | string) => {
 const joinNodeId = ref('')
 const dialogVisible = ref(false)
 function handleCard() {
+  return
   if (workFlowStore.currentFlow === 'FlowNodeData') {
     if (workFlowStore.defaultChildConfig) {
       // 第一次关联节点时，defaultChildConfig有值，打开确认关联对话框
+      if (props.data.nodeType === NodeTypeEnum.MILEPOST) {
+        ElMessage.warning('里程碑不能被关联')
+        return
+      }
+      if (props.data.joinProcessId || props.data.joinNodeId) {
+        ElMessage.warning('当前节点已关联节点或流程，禁止关联')
+        return
+      }
       joinNodeId.value = props.data.id!
       dialogVisible.value = true
     } else {

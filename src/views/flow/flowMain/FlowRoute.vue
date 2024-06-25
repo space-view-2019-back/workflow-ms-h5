@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flow-editor-node route"
+    class="flow-editor-node list-group-item route"
     v-if="data?.children?.length"
     :id="data.id"
   >
@@ -21,7 +21,7 @@
       添加分支
     </el-button>
     <el-button class="add-branch" v-else plain round> 分支 </el-button>
-    <div class="branches">
+    <div class="branches list-group">
       <flow-branch
         :data="item"
         v-for="item in data?.children"

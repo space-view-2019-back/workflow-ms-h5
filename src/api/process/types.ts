@@ -55,6 +55,7 @@ export interface QueryParams {
   techGroup: string | null
   name: string | null
   status: string | null
+  holidayCfg?: HolidayEnum[]
 }
 
 export interface CopyProcess extends SaveOrUpdateResult {

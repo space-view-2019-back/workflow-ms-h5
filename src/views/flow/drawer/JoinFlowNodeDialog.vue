@@ -132,6 +132,7 @@ const updateTable = async () => {
     techGroup: queryParams.techGroup || null,
     name: queryParams.name || null,
     status: queryParams.status || null,
+    holidayCfg: workFlowStore.getConfig.holidayCfg,
   })
   if (success && xTable.value) {
     xTable.value.reloadData(

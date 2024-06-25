@@ -3,7 +3,7 @@
     <!-- 1.流程图 -->
     <div class="root-node-wrap">
       <div class="flow-editor-node branch">
-        <div class="nodes">
+        <div class="nodes list-group">
           <div class="larkflow-path-startnode">
             <div class="larkflow-path-startnode-text">
               <span>开始</span>
@@ -102,6 +102,7 @@ import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import Sortable from 'sortablejs'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import {
@@ -515,7 +516,37 @@ async function cardToBranch(card: Card) {
   }
 }
 
+/**
+ * 拖拽节点
+ */
+
+const dragCard = () => {
+  Sortable.create(document.querySelector('.list-group'), {
+    handle: '.list-group-item',
+    fallbackOnBody: true,
+    animation: 200,
+    draggable: '.list-group-item', // 允许拖拽的项目类名
+    onEnd: (sortableEvent) => {
+      console.log(sortableEvent)
+    },
+  })
+
+  // Sortable.create(document.querySelector('.nodes'), {
+  //   handle: '.flow-editor-node',
+  //   fallbackOnBody: true,
+  //   animation: 200,
+  //   draggable: '.flow-editor-node', // 允许拖拽的项目类名
+  //   onEnd: (sortableEvent) => {
+  //     console.log(sortableEvent)
+  //   },
+  // })
+}
+
 onMounted(() => {
+  setTimeout(() => {
+    dragCard()
+  }, 2000)
+
   EvenBus.$on('addSiblingBranch', (branch: any) => {
     addSiblingBranch(branch)
   })
