@@ -9,6 +9,12 @@ export const localStorage = {
   // 获取永久缓存
   get(key: string) {
     const json: any = window.localStorage.getItem(key)
+    if (!json) {
+      return ''
+    }
+    if (json == 'default') {
+      return 'default'
+    }
     return JSON.parse(json)
   },
   // 移除永久缓存

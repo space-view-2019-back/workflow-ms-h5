@@ -236,3 +236,53 @@ interface deptListRESChild {
   value: string
   children: deptListRESChild[]
 }
+
+export interface GetDingWorkTime {
+  date: string
+  userId: string
+}
+
+export interface GetDingWorkTimeRES {
+  success: boolean
+  code: null
+  msg: null
+  info: number
+}
+
+export interface WbsProgressReportData {
+  endTime: string
+  startDate: string
+  styleId: string
+}
+
+export interface WbsProgressReportRES {
+  children: WbsProgressReportRESChild[]
+  detailDataList: any[]
+  endTime: string
+  firstEndTime: string
+  firstStartTime: string
+  lastEndTime: string
+  lastStartTime: string
+  seqNo: string
+  startTime: string
+  taskName: string
+  techGroupList: any[]
+  workTime: number
+  workTimeOffset: number
+}
+
+interface WbsProgressReportRESChild {
+  children: WbsProgressReportRESChild[]
+  detailDataList: any[]
+  endTime: string
+  firstEndTime: string
+  firstStartTime: string
+  lastEndTime: string
+  lastStartTime: string
+  seqNo: string
+  startTime: string
+  taskName: string
+  techGroupList: any[]
+  workTime: number
+  workTimeOffset: number
+}

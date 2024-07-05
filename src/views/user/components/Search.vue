@@ -255,7 +255,7 @@ onMounted(() => {
 const { getOptions } = useOptions()
 getOptions(OptionsEnum.ROLE_LIST)
 getOptions(OptionsEnum.USER_GROUP_LIST)
-getOptions(OptionsEnum.POSITION_LIST)
+// getOptions(OptionsEnum.POSITION_LIST)
 
 // 添加用户弹窗
 const { addUser, addUserConfig } = useAddUser()

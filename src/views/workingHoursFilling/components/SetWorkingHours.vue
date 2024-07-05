@@ -53,6 +53,10 @@
         {{ systemTime == props.userTargetTime ? '今天' : '' }}
         {{ props.userTargetTime }}
       </div>
+      <div class="dd-time">
+        <img src="@/assets/icons/dd-logo.svg" alt="" />
+        钉钉工时: <span class="number">{{ ddWorkTime }}</span> 时
+      </div>
       <div class="checkout-set" v-if="!showInput" @click="showInputFun">
         填报
       </div>
@@ -169,8 +173,13 @@
       </div>
     </div>
 
-    <!-- 创建其他节点 -->
-    <el-dialog v-model="addVisible" title="创建其他" width="480" class="dialog">
+    <!-- 创建型号其他 -->
+    <el-dialog
+      v-model="addVisible"
+      title="创建型号其他"
+      width="480"
+      class="dialog"
+    >
       <el-form
         label-position="left"
         :model="form"
@@ -237,6 +246,7 @@
 
 <script setup lang="ts">
 import {
+  getDingWorkTime,
   processSelectList,
   removeRecord,
   workTimeAddStyleRecord,
@@ -427,23 +437,41 @@ const getWorkTimeRecordDetail = async (type: 'update' | 'init') => {
   }
 }
 
+/**
+ * 获取dd工时
+ */
+const ddWorkTime = ref(0)
+const getDDWorkingHours = async () => {
+  const query = {
+    date: props.userTargetTime,
+    userId: User.id,
+  }
+  if (props.userId && props.userId.length) {
+    query['userId'] = props.userId[props.userId.length - 1]
+  }
+  const res = await getDingWorkTime(query)
+  ddWorkTime.value = res.info || 0
+}
+
 watch([() => props.userTargetTime, () => props.userId], () => {
   getWorkTimeRecordDetail('init')
+  getDDWorkingHours()
   if (props.userId && !props.userId.includes(User.id)) {
     showInput.value = false
   }
 })
 onMounted(() => {
   getWorkTimeRecordDetail('init')
+  getDDWorkingHours()
 })
 
 /**
  * 更新数据
  */
 const setWorkTimeUpdateRecord = async (data: any) => {
-  const reg = /^[1-9]\d*$/
+  const reg = /^[0-9]\d*$/
   if (!reg.test(data.workTime)) {
-    ElMessage.warning('请填写大于0的正整数')
+    ElMessage.warning('输入有误')
     return
   }
   const query = {
@@ -604,6 +632,19 @@ const delProcess = async () => {
       i {
         width: 12px;
         height: 12px;
+      }
+    }
+
+    .dd-time {
+      display: flex;
+
+      img {
+        height: 20px;
+        margin-right: 5px;
+      }
+
+      .number {
+        margin: 0 2px;
       }
     }
   }

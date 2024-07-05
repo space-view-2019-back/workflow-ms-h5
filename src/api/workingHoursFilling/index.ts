@@ -4,9 +4,13 @@ import {
   DeptListRES,
   DeptSave,
   DeptSelectListRES,
+  GetDingWorkTime,
+  GetDingWorkTimeRES,
   ProcessSelectList,
   ShowConfig,
   UserInfo,
+  WbsProgressReportData,
+  WbsProgressReportRES,
   WbsReportTotal,
   WbsReportTotalRES,
   WorkTimeAddStyleRecord,
@@ -43,6 +47,15 @@ export function workTypeList(
  */
 export function workTypeModelList(): Promise<BaseRES<WorkTypeModelList[]>> {
   return http.get('/workType/modelList')
+}
+
+/**
+ * wbs进度统计报表
+ */
+export function wbsProgressReport(
+  data: WbsProgressReportData
+): Promise<BaseRES<WbsProgressReportRES[]>> {
+  return http.post('/workTime/wbsProgressReport', data)
 }
 
 /**
@@ -185,4 +198,13 @@ export function deptRemove(
  */
 export function deptSelectList(): Promise<BaseRES<DeptSelectListRES[]>> {
   return http.post('/dept/selectList')
+}
+
+/**
+ * 获取dd工时
+ */
+export function getDingWorkTime(
+  data: GetDingWorkTime
+): Promise<GetDingWorkTimeRES> {
+  return http.post('/workTime/dingWorkTime', data)
 }

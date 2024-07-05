@@ -59,6 +59,7 @@
       align="center"
       :tree-config="{
         children: 'children',
+        showLine: true,
       }"
       :row-config="{ keyField: 'id', isCurrent: true, isHover: true }"
       :edit-config="{ trigger: 'click', mode: 'row' }"

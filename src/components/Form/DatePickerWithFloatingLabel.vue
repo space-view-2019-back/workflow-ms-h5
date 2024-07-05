@@ -34,14 +34,14 @@ import {
 import { computed, ref } from 'vue'
 
 type PropsType = {
-  label: string | number
-  options: CascaderOption[]
+  label?: string | number
+  options?: CascaderOption[]
   cascaderProps?: Partial<CascaderProps>
   modelValue: string | string[] | number[] | any
   multiple?: boolean
-  startPlaceholder: string
-  endPlaceholder: string
-  rangeSeparator: string
+  startPlaceholder?: string
+  endPlaceholder?: string
+  rangeSeparator?: string
 }
 const props = withDefaults(defineProps<PropsType>(), {
   options: () => [],

@@ -63,10 +63,11 @@
 </template>
 
 <script setup lang="ts">
-import { workTypeModelList } from '@/api/workingHoursFilling/index'
 import {
+  wbsProgressReport,
   wbsReportTotal,
   workTimeReportTotal,
+  workTypeModelList,
 } from '@/api/workingHoursFilling/index'
 import {
   WbsReportTotalRES,
@@ -87,13 +88,17 @@ const query = ref({
 
 const typeOptions = [
   { label: 'WBS工时统计', value: 1 },
+  { label: 'WBS工期及进展统计表', value: 3 },
   { label: '分类公时', value: 2 },
 ]
 
 const isShowModel = ref<boolean>(false)
 watch([() => query.value.type], () => {
-  if (query.value.type && query.value.type[0] == '1') {
-    isShowModel.value = true
+  if (query.value.type) {
+    if (query.value.type[0] == '1' || query.value.type[0] == '3') {
+      return (isShowModel.value = true)
+    }
+    isShowModel.value = false
   } else {
     isShowModel.value = false
   }
@@ -133,11 +138,13 @@ const getList = async () => {
   if (!query.value.type) {
     return ElMessage.warning('请选择类型')
   }
-  if (query.value.type && query.value.type[0] == '1') {
-    if (!query.value.model || !Array.isArray(query.value.model)) {
-      return ElMessage.warning('请选择型号')
-    } else {
-      params.styleId = query.value.model[query.value.model.length - 1]
+  if (query.value.type) {
+    if (query.value.type[0] == '1' || query.value.type[0] == '3') {
+      if (!query.value.model || !Array.isArray(query.value.model)) {
+        return ElMessage.warning('请选择型号')
+      } else {
+        params.styleId = query.value.model[query.value.model.length - 1]
+      }
     }
   }
   if (!query.value.time || !Array.isArray(query.value.time)) {
@@ -152,21 +159,31 @@ const getList = async () => {
 
   let res: any = null
   tableLoading.value = true
+  // WBS 表格
   if (query.value.type[0] == '1') {
     res = await wbsReportTotal(params)
-  } else {
-    res = await workTimeReportTotal(params.endTime, params.startDate)
+    if (res.info.length) {
+      setWBSTable(res.info)
+    }
   }
 
-  if (res.success && res.info.length) {
-    // WBS 表格
-    if (query.value.type[0] == '1') {
-      setWBSTable(res.info)
-    } else {
-      // 设置分类公式表格
+  // 设置分类公式表格
+  if (query.value.type[0] == '2') {
+    res = await workTimeReportTotal(params.endTime, params.startDate)
+    if (res.info.length) {
       setWorkTimeReportTotal(res.info)
     }
-  } else {
+  }
+
+  // WBS 工期及进展统计表
+  if (query.value.type[0] == '3') {
+    res = await wbsProgressReport(params)
+    if (res.info.length) {
+      setWBSDurationStatistics(res.info)
+    }
+  }
+
+  if (!res.success || !res.info.length) {
     gridOptions.data = []
     gridOptions.columns = [
       { type: 'seq', title: '序号', width: '100' },
@@ -338,6 +355,34 @@ const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
   }
 }
 
+// WBS 工期及进展统计表
+const setWBSDurationStatistics = (res: WorkTimeReportTotalRES[]) => {
+  gridOptions.columns = [
+    {
+      type: 'seq',
+      title: '序号',
+      width: '100',
+      field: 'seqNo',
+    },
+    { field: 'taskName', title: '任务名称', treeNode: true },
+    { field: 'techGroupList', title: '专业/类型' },
+    { field: 'firstStartTime', title: '最早开始时间' },
+    { field: 'firstEndTime', title: '最早完成时间' },
+    { field: 'lastStartTime', title: '最晚开始时间' },
+    { field: 'lastEndTime', title: '最晚完成时间' },
+    { field: 'startTime', title: '实际开始时间' },
+    { field: 'endTime', title: '实际完成时间' },
+    { field: 'workTime', title: '实际工期' },
+    { field: 'workTimeOffset', title: '完成时间偏差' },
+    { field: 'handeUserList', title: '参与人员名单' },
+  ]
+  gridOptions.treeConfig = {
+    childrenField: 'children',
+    showLine: true,
+  }
+  gridOptions.data = res
+}
+
 const gridOptions = reactive<any>({
   height: 600,
   align: 'center',
@@ -347,7 +392,7 @@ const gridOptions = reactive<any>({
   scrollY: { enabled: true },
   scrollX: { enabled: true },
   treeConfig: {
-    children: 'children',
+    childrenField: 'children',
   },
   columns: [
     { type: 'seq', title: '序号', width: '100' },

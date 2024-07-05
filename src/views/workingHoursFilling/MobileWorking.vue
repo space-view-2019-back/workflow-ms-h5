@@ -808,6 +808,21 @@ onMounted(() => {
         font-size: 12rem;
       }
     }
+
+    .dd-time {
+      display: flex;
+      font-size: 12rem;
+
+      img {
+        height: 20rem;
+        margin-right: 5rem;
+      }
+
+      .number {
+        margin: 0 2rem;
+        font-size: 12rem;
+      }
+    }
   }
 
   .working-hours {
