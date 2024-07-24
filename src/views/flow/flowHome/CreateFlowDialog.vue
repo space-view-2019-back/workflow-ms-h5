@@ -173,8 +173,9 @@ import { ElMessage, FormInstance, FormRules } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 
-import { Card } from '../hooks'
+import { Card, JoinDetail } from '../hooks'
 import { useNodeUtil } from '../hooks/useNode'
+import { NodeJoinDetailEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const appStore = useAppStore()
@@ -354,8 +355,18 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
               workFlowStore.flowMainData,
               form.value.nodeId!
             )
-            card!.joinProcessName = form.value.name
-            card!.joinProcessId = promise.info.id
+            if (!card!.nodeJoinDetail) {
+              card!.nodeJoinDetail = {} as Record<
+                NodeJoinDetailEnum,
+                JoinDetail[]
+              >
+            }
+            card!.nodeJoinDetail[NodeJoinDetailEnum.JOIN_PROCESS] = [
+              {
+                tarNodeId: promise.info.id,
+                joinName: form.value.name,
+              },
+            ]
             EvenBus.$emit('goWorkFlow', {
               ...cloneDeep(formData),
               joinUseNodeId: form.value.nodeId,

@@ -9,7 +9,7 @@ import {
 import { extractTree, flatTree } from '@/utils/arrayUtil'
 import { cloneDeep } from 'lodash-es'
 
-import { Branch, Card } from '.'
+import { Branch, Card, Group } from '.'
 import { GroupTypeEnum, NodeTypeEnum, StatusEnum } from '../types'
 
 export function useNode() {
@@ -107,9 +107,11 @@ export function useNodeUtil() {
   ): {
     card: Card | null
     branch: Branch | null
+    group: Group | null
   } {
     let card = null
     let branch = null
+    let group = null
     for (let i = 0; i < tree.length; i++) {
       if (!cardId) break
       let nodeFlag = false
@@ -120,11 +122,12 @@ export function useNodeUtil() {
       } else if (node.children.length) {
         for (let j = 0; j < node.children.length; j++) {
           let branchFlag
-          const group = node.children[j]
-          for (let k = 0; k < group.children.length; k++) {
-            if (group.children[k].id === cardId) {
-              card = group.children[k]
+          const tempGroup = node.children[j]
+          for (let k = 0; k < tempGroup.children.length; k++) {
+            if (tempGroup.children[k].id === cardId) {
+              card = tempGroup.children[k]
               branch = node
+              group = tempGroup
               branchFlag = true
               break
             }
@@ -139,7 +142,7 @@ export function useNodeUtil() {
         break
       }
     }
-    return { branch, card }
+    return { branch, card, group }
   }
 
   /**
@@ -163,9 +166,12 @@ export function useNodeUtil() {
    * 根据branch的Id找branch
    */
   function getBranchByBranchId(tree: any[], branchId: string) {
-    return tree.find((node) => {
+    const branch = tree.find((node) => {
       return node.id === branchId
     })
+    if (branch && branch.groupType === 'branch') {
+      return branch
+    }
   }
 
   /**

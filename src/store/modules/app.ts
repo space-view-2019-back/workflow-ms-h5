@@ -1,9 +1,4 @@
-import {
-  getSidebarStatus,
-  getSize,
-  setSidebarStatus,
-  setSize,
-} from '@/utils/localStorage'
+import { setSidebarStatus, setSize } from '@/utils/localStorage'
 import { useStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
@@ -25,9 +20,9 @@ export enum SizeType {
 export const useAppStore = defineStore('app', () => {
   // state
   const device = useStorage<string>('device', 'desktop')
-  const size = ref(getSize() || 'default')
+  const size = ref('default')
   const sidebar = reactive({
-    opened: getSidebarStatus() !== 'closed',
+    opened: true,
     withoutAnimation: false,
   })
   const statusInfo = ref('')

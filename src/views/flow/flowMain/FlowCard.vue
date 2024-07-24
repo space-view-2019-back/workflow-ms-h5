@@ -1,5 +1,12 @@
 <template>
-  <div class="flow-editor-node approval">
+  <div
+    class="flow-editor-node list-group-item approval"
+    :id="data.id"
+    :class="{
+      'active-node': joinNodeId === data.id,
+      'not-move': hasJoinNode || joinProcess || hasNodeJoin,
+    }"
+  >
     <!-- 顶部箭头 -->
     <div class="top-arrow">
       <el-icon color="#c4c4c4"><ArrowDownBold /></el-icon>
@@ -15,7 +22,7 @@
           <!-- 技术工作节点，矩形 -->
           <div
             class="larkflow-steps-rectangle-card"
-            :id="data.id"
+            :id="`${data.id}_style`"
             :class="getClass(data)"
             v-if="data.nodeType === NodeTypeEnum.TECHNOLOGY"
           >
@@ -75,7 +82,7 @@
           <div
             class="larkflow-steps-ellipse-card"
             :class="getClass(data)"
-            :id="data.id"
+            :id="`${data.id}_style`"
             v-else-if="data.nodeType === NodeTypeEnum.QUALITY"
           >
             <div class="larkflow-card-content" v-if="perspectiveMode">
@@ -124,7 +131,11 @@
             </div>
           </div>
           <!-- 里程碑 -->
-          <div class="larkflow-steps-circular-card" v-else :id="data.id">
+          <div
+            class="larkflow-steps-circular-card"
+            v-else
+            :id="`${data.id}_style`"
+          >
             <div class="larkflow-card-content" v-if="true">
               <el-tooltip
                 class="box-item"
@@ -167,8 +178,8 @@
               <el-button
                 size="small"
                 link
-                :disabled="Boolean(!data.joinProcessId)"
-                @click.stop="getJoinProcess"
+                :disabled="Boolean(!joinProcess?.tarNodeId)"
+                @click.stop="getJoinProcess(joinProcess?.tarNodeId)"
                 :loading="joinProcessLoading"
               >
                 <svg-icon icon-class="link2" />
@@ -180,10 +191,10 @@
             <svg-icon
               icon-class="joinProcess"
               color="#0c419a"
-              v-if="data.joinProcessId"
+              v-if="joinProcess?.tarNodeId"
             />
-            <svg-icon icon-class="joinNode" v-if="data.joinNodeId" />
-            <svg-icon icon-class="associated" v-if="data.associated" />
+            <svg-icon icon-class="joinNode" v-if="hasJoinNode" />
+            <svg-icon icon-class="associated" v-if="hasNodeJoin" />
           </div>
         </div>
       </template>
@@ -199,53 +210,14 @@
     </el-popover>
     <div class="bottom-v-line"></div>
     <!-- 主分支 -->
-    <el-icon
-      class="add-node-btn bottom-btn"
-      v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
-      ><Plus />
-      <div class="expand-bottom-btn"></div>
-      <div class="bottom-btn-hover">
-        <el-button
-          @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
-          v-debounce
-        >
-          <div class="btn-content">
-            <svg-icon icon-class="setting" />
-            <span>技术节点</span>
-          </div>
-        </el-button>
-        <el-button
-          @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)"
-          v-debounce
-        >
-          <div class="btn-content">
-            <svg-icon icon-class="security2" />
-            <span>质量节点</span>
-          </div>
-        </el-button>
-        <el-button
-          @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)"
-          v-debounce
-        >
-          <div class="btn-content">
-            <svg-icon icon-class="milestone" />
-            <span>里程碑</span>
-          </div>
-        </el-button>
-        <el-button
-          @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)"
-          v-debounce
-        >
-          <div class="btn-content">
-            <svg-icon icon-class="branch" />
-            <span>分支</span>
-          </div>
-        </el-button>
-      </div>
-    </el-icon>
+    <AddNode
+      :user="user"
+      :work-flow-store="workFlowStore"
+      :add-branch-or-card="addBranchOrCard"
+    />
 
     <!-- 节点关联节点dialog -->
-    <el-dialog v-model="dialogVisible" width="405">
+    <el-dialog v-model="dialogVisible" width="405" @close="closeDialog">
       <span>是否关联到该节点流程</span>
       <template #footer>
         <div class="dialog-footer">
@@ -273,13 +245,19 @@ import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
-import { ArrowDownBold, Plus, StarFilled } from '@element-plus/icons-vue'
+import { ArrowDownBold, StarFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { PropType, computed, ref } from 'vue'
 
-import { Card } from '../hooks'
+import { Card, JoinDetail } from '../hooks'
 import { useNodeUtil } from '../hooks/useNode'
-import { AccessStatusEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
+import {
+  AccessStatusEnum,
+  NodeJoinDetailEnum,
+  NodeOperateTypeEnum,
+  NodeTypeEnum,
+} from '../types'
+import AddNode from './AddNode.vue'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
@@ -294,8 +272,41 @@ const props = defineProps({
  * 获取删除节点权限
  */
 const getDelDisabled = computed(() => {
-  const { joinProcessId, joinNodeId, associated } = props.data
-  return Boolean(joinProcessId || joinNodeId || associated)
+  return Boolean(
+    hasJoinNode.value || joinProcess.value?.tarNodeId || hasNodeJoin.value
+  )
+})
+
+/**
+ * 是否存在关联的节点
+ */
+const hasJoinNode = computed(() => {
+  const { nodeJoinDetail } = props.data
+  return (
+    nodeJoinDetail && nodeJoinDetail[NodeJoinDetailEnum.JOIN_NODE]?.length > 0
+  )
+})
+
+/**
+ * 是否存在关联的流程
+ */
+const joinProcess = computed(() => {
+  const { nodeJoinDetail } = props.data
+  return (
+    nodeJoinDetail &&
+    nodeJoinDetail[NodeJoinDetailEnum.JOIN_PROCESS] &&
+    nodeJoinDetail[NodeJoinDetailEnum.JOIN_PROCESS][0]
+  )
+})
+
+/**
+ * 是否存在被关联
+ */
+const hasNodeJoin = computed(() => {
+  const { nodeJoinDetail } = props.data
+  return (
+    nodeJoinDetail && nodeJoinDetail[NodeJoinDetailEnum.NODE_JOIN]?.length > 0
+  )
 })
 
 /**
@@ -378,6 +389,19 @@ const dialogVisible = ref(false)
 function handleCard() {
   if (workFlowStore.currentFlow === 'FlowNodeData') {
     if (workFlowStore.defaultChildConfig) {
+      if (props.data.nodeType === NodeTypeEnum.MILEPOST) {
+        ElMessage.warning('里程碑不能被关联')
+        return
+      }
+      if (joinProcess.value?.tarNodeId || hasJoinNode.value) {
+        ElMessage.warning('当前节点已关联节点或流程，禁止关联')
+        return
+      }
+      // 如果节点被关联过一次，则提示
+      if (currentNodeHasNode()) {
+        ElMessage.warning('当前节点已被关联，请勿重复关联')
+        return
+      }
       // 第一次关联节点时，defaultChildConfig有值，打开确认关联对话框
       joinNodeId.value = props.data.id!
       dialogVisible.value = true
@@ -390,11 +414,25 @@ function handleCard() {
   }
 }
 
+// 判断currentNode中是否存在当前被关联的节点
+const currentNodeHasNode = () => {
+  const joinNodes =
+    workFlowStore.currentNode?.nodeJoinDetail?.[NodeJoinDetailEnum.JOIN_NODE] ||
+    []
+  return joinNodes.some((e: JoinDetail) => e.tarNodeId === props.data.id)
+}
+
+// 关闭dialog
+const closeDialog = () => {
+  joinNodeId.value = ''
+}
+
 // 关联节点
 const joinNodeLoading = ref(false)
 const joinNode = async () => {
-  const nodeId = workFlowStore.currentNodeId
-  const { success } = await joinNodeApi(nodeId, joinNodeId.value)
+  const nodeId = workFlowStore.currentNode?.id
+  if (!nodeId) return
+  const { success } = await joinNodeApi(nodeId, joinNodeId.value, true)
   if (success) {
     ElMessage.success('关联成功')
     dialogVisible.value = false
@@ -407,7 +445,7 @@ const joinNode = async () => {
       const { getCardAndBranchByCardId } = useNodeUtil()
       const { card } = getCardAndBranchByCardId(
         workFlowStore.getFlowData,
-        workFlowStore.currentNodeId
+        nodeId
       )
       if (card) {
         EvenBus.$emit('showDrawer', card)
@@ -436,11 +474,11 @@ function delCard() {
  * 获取子流程
  */
 const joinProcessLoading = ref(false)
-const getJoinProcess = async () => {
-  if (!props.data.joinProcessId) return
-  workFlowStore.setCurrentNodeId('')
+const getJoinProcess = async (tarNodeId: string | undefined) => {
+  if (!tarNodeId) return
+  workFlowStore.setCurrentNode(null)
   joinProcessLoading.value = true
-  const processId = props.data.joinProcessId
+  const processId = tarNodeId
   Promise.all([getProcessById(processId), getNodeListApi(processId)])
     .then((res) => {
       const [process, nodeList] = res
@@ -502,6 +540,13 @@ function cardToBranch() {
     width: 100%;
     height: 28px;
     margin: 0;
+  }
+}
+
+.active-node {
+  .larkflow-steps-rectangle-card,
+  .larkflow-steps-ellipse-card {
+    border-color: #05ff00 !important;
   }
 }
 </style>
@@ -632,7 +677,7 @@ function cardToBranch() {
   }
 }
 
-.bottom-btn-hover {
+:deep(.bottom-btn-hover) {
   position: absolute;
   top: -12px;
   left: 34px;
@@ -678,7 +723,7 @@ function cardToBranch() {
   }
 }
 
-.bottom-btn {
+:deep(.bottom-btn) {
   position: relative;
 
   &:hover .bottom-btn-hover {
@@ -687,7 +732,7 @@ function cardToBranch() {
   }
 }
 
-.expand-bottom-btn {
+:deep(.expand-bottom-btn) {
   position: absolute;
   top: 0;
   left: 0;

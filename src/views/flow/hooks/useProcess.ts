@@ -2,7 +2,11 @@ import { getProcessById } from '@/api/process'
 import { HolidayEnum } from '@/api/process/types'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
-import { AccessStatusEnum, GroupTypeEnum } from '@/views/flow/types'
+import {
+  AccessStatusEnum,
+  GroupTypeEnum,
+  NodeTypeEnum,
+} from '@/views/flow/types'
 
 import { Branch, Card } from '.'
 import { useNodeUtil } from './useNode'
@@ -75,7 +79,10 @@ function computedAccessTime(flow: any, targetId: string | null) {
       const findPreFirstAccessNode = flow
         .slice(0, findIndex + 1)
         .findLast((e) => {
-          return e.accessStatus === AccessStatusEnum.ACCESS
+          return (
+            e.accessStatus === AccessStatusEnum.ACCESS &&
+            e.nodeType !== NodeTypeEnum.MILEPOST
+          )
         })
       if (findPreFirstAccessNode) {
         startTime = (findPreFirstAccessNode as Card | Branch).scheduledEndTime
@@ -119,7 +126,10 @@ function computedBranchInnerNodeTime(branch: Branch, card: Card) {
   const preAccessNode = findGroup!.children
     .slice(0, findCardIndex + 1)
     .findLast((e) => {
-      return e.accessStatus === AccessStatusEnum.ACCESS
+      return (
+        e.accessStatus === AccessStatusEnum.ACCESS &&
+        e.nodeType !== NodeTypeEnum.MILEPOST
+      )
     })
   if (preAccessNode) {
     startTime = preAccessNode.scheduledEndTime
@@ -129,7 +139,10 @@ function computedBranchInnerNodeTime(branch: Branch, card: Card) {
   const postAccessNode = findGroup!.children
     .slice(findCardIndex + 1)
     .find((e) => {
-      return e.accessStatus === AccessStatusEnum.ACCESS
+      return (
+        e.accessStatus === AccessStatusEnum.ACCESS &&
+        e.nodeType !== NodeTypeEnum.MILEPOST
+      )
     })
 
   if (postAccessNode) {

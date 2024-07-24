@@ -4,7 +4,7 @@
     <FlowHome v-if="isFlowHome" />
 
     <!-- 流程图页：分支结构 -->
-    <div v-dragscroll class="flow-main" v-if="!isFlowHome">
+    <div class="flow-main" v-if="!isFlowHome">
       <FlowMain />
       <FlowDrawer />
     </div>

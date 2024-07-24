@@ -31,7 +31,7 @@ import {
   ArrowRightBold,
   CaretTop,
 } from '@element-plus/icons-vue'
-import { defineEmits, defineProps, ref, watch, withDefaults } from 'vue'
+import { defineProps, ref, watch, withDefaults } from 'vue'
 
 type PropsType = {
   value: number

@@ -1,5 +1,12 @@
 <template>
-  <div class="flow-editor-node approval">
+  <div
+    class="flow-editor-node list-group-item approval"
+    :id="data.id"
+    :class="{
+      'active-node': joinNodeId === data.id,
+      'not-move': isOnlyAccessNodeAndNotMilepost,
+    }"
+  >
     <!-- 顶部箭头 -->
     <div class="top-arrow">
       <el-icon color="#c4c4c4"><ArrowDownBold /></el-icon>
@@ -10,7 +17,7 @@
       <div
         class="larkflow-steps-rectangle-card"
         :class="getClass(data)"
-        :id="data.id"
+        :id="`${data.id}_style`"
         v-if="data.nodeType === NodeTypeEnum.TECHNOLOGY"
       >
         <div class="larkflow-card-content" v-if="perspectiveMode">
@@ -69,7 +76,7 @@
       <div
         class="larkflow-steps-ellipse-card"
         :class="getClass(data)"
-        :id="data.id"
+        :id="`${data.id}_style`"
         v-else-if="data.nodeType === NodeTypeEnum.QUALITY"
       >
         <div class="larkflow-card-content" v-if="perspectiveMode">
@@ -118,7 +125,7 @@
         </div>
       </div>
       <!-- 里程碑 -->
-      <div class="larkflow-steps-circular-card" :id="data.id" v-else>
+      <div class="larkflow-steps-circular-card" :id="`${data.id}_style`" v-else>
         <div class="larkflow-card-content" v-if="true">
           <el-tooltip
             class="box-item"
@@ -159,8 +166,8 @@
           <el-button
             size="small"
             link
-            :disabled="Boolean(!data.joinProcessId)"
-            @click.stop="getJoinProcess"
+            :disabled="Boolean(!joinProcess?.tarNodeId)"
+            @click.stop="getJoinProcess(joinProcess?.tarNodeId)"
             :loading="joinProcessLoading"
           >
             <svg-icon icon-class="link2" />
@@ -172,52 +179,23 @@
         <svg-icon
           icon-class="joinProcess"
           color="#0c419a"
-          v-if="data.joinProcessId"
+          v-if="joinProcess?.tarNodeId"
         />
-        <svg-icon icon-class="joinNode" v-if="data.joinNodeId" />
-        <svg-icon icon-class="associated" v-if="data.associated" />
+        <svg-icon icon-class="joinNode" v-if="hasJoinNode" />
+        <svg-icon icon-class="associated" v-if="hasNodeJoin" />
       </div>
     </div>
     <div class="bottom-v-line"></div>
     <!-- 分支内的节点 -->
-    <el-icon
-      class="add-node-btn bottom-btn"
-      v-if="user.isSYS_MANAGE && workFlowStore.currentFlow !== 'FlowNodeData'"
-      ><Plus />
-      <div class="expand-bottom-btn"></div>
-      <div class="bottom-btn-hover">
-        <el-button
-          @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
-          v-debounce
-        >
-          <div class="btn-content">
-            <svg-icon icon-class="setting" />
-            <span>技术节点</span>
-          </div>
-        </el-button>
-        <el-button
-          @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)"
-          v-debounce
-        >
-          <div class="btn-content">
-            <svg-icon icon-class="security2" />
-            <span>质量节点</span>
-          </div>
-        </el-button>
-        <el-button
-          @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)"
-          v-debounce
-        >
-          <div class="btn-content">
-            <svg-icon icon-class="milestone" />
-            <span>里程碑</span>
-          </div>
-        </el-button>
-      </div>
-    </el-icon>
+    <AddNode
+      :user="user"
+      :work-flow-store="workFlowStore"
+      :add-branch-or-card="addBranchOrCard"
+      :show-branch-button="false"
+    />
 
     <!-- 节点关联节点dialog -->
-    <el-dialog v-model="dialogVisible" width="405">
+    <el-dialog v-model="dialogVisible" width="405" @close="closeDialog">
       <span>是否关联到该节点流程</span>
       <template #footer>
         <div class="dialog-footer">
@@ -251,7 +229,13 @@ import { PropType, computed, ref } from 'vue'
 
 import { Card } from '../hooks'
 import { useNodeUtil } from '../hooks/useNode'
-import { AccessStatusEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
+import {
+  AccessStatusEnum,
+  NodeJoinDetailEnum,
+  NodeOperateTypeEnum,
+  NodeTypeEnum,
+} from '../types'
+import AddNode from './AddNode.vue'
 
 const props = defineProps({
   data: { required: true, type: Object as PropType<Card> },
@@ -268,8 +252,41 @@ const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
  * 获取删除节点权限
  */
 const getDelDisabled = computed(() => {
-  const { joinProcessId, joinNodeId, associated } = props.data
-  return Boolean(joinProcessId || joinNodeId || associated)
+  return Boolean(
+    hasJoinNode.value || joinProcess.value?.tarNodeId || hasNodeJoin.value
+  )
+})
+
+/**
+ * 是否存在关联的节点
+ */
+const hasJoinNode = computed(() => {
+  const { nodeJoinDetail } = props.data
+  return (
+    nodeJoinDetail && nodeJoinDetail[NodeJoinDetailEnum.JOIN_NODE]?.length > 0
+  )
+})
+
+/**
+ * 是否存在关联的流程
+ */
+const joinProcess = computed(() => {
+  const { nodeJoinDetail } = props.data
+  return (
+    nodeJoinDetail &&
+    nodeJoinDetail[NodeJoinDetailEnum.JOIN_PROCESS] &&
+    nodeJoinDetail[NodeJoinDetailEnum.JOIN_PROCESS][0]
+  )
+})
+
+/**
+ * 是否存在被关联
+ */
+const hasNodeJoin = computed(() => {
+  const { nodeJoinDetail } = props.data
+  return (
+    nodeJoinDetail && nodeJoinDetail[NodeJoinDetailEnum.NODE_JOIN]?.length > 0
+  )
 })
 
 /**
@@ -356,6 +373,14 @@ function handleCard() {
   if (workFlowStore.currentFlow === 'FlowNodeData') {
     if (workFlowStore.defaultChildConfig) {
       // 第一次关联节点时，defaultChildConfig有值，打开确认关联对话框
+      if (props.data.nodeType === NodeTypeEnum.MILEPOST) {
+        ElMessage.warning('里程碑不能被关联')
+        return
+      }
+      if (joinProcess.value?.tarNodeId || hasJoinNode.value) {
+        ElMessage.warning('当前节点已关联节点或流程，禁止关联')
+        return
+      }
       joinNodeId.value = props.data.id!
       dialogVisible.value = true
     } else {
@@ -367,12 +392,18 @@ function handleCard() {
   }
 }
 
+// 关闭dialog
+const closeDialog = () => {
+  joinNodeId.value = ''
+}
+
 // 关联节点
 const joinNodeLoading = ref(false)
 const joinNode = async () => {
   console.log(joinNodeId.value)
-  const nodeId = workFlowStore.currentNodeId
-  const { success } = await joinNodeApi(nodeId, joinNodeId.value)
+  const nodeId = workFlowStore.currentNode?.id
+  if (!nodeId) return
+  const { success } = await joinNodeApi(nodeId, joinNodeId.value, true)
   if (success) {
     ElMessage.success('关联成功')
     dialogVisible.value = false
@@ -385,7 +416,7 @@ const joinNode = async () => {
       const { getCardAndBranchByCardId } = useNodeUtil()
       const { card } = getCardAndBranchByCardId(
         workFlowStore.getFlowData,
-        workFlowStore.currentNodeId
+        nodeId
       )
       if (card) {
         EvenBus.$emit('showDrawer', card)
@@ -396,13 +427,63 @@ const joinNode = async () => {
   joinNodeLoading.value = false
 }
 
+/**
+ * 如果group上只有一个接入节点，且是当前节点，那就不能被拖动
+ * 不考虑只有一个里程碑的情况，因为删除之前有判断
+ * 为true时，禁止被拖动
+ */
+const isOnlyAccessNodeAndNotMilepost = computed(() => {
+  const group = props.branchData
+  const accessNodeList: Card[] = group.children.filter((card: Card) => {
+    if (
+      card.accessStatus === AccessStatusEnum.ACCESS &&
+      card.nodeType !== NodeTypeEnum.MILEPOST
+    ) {
+      return true
+    }
+    return false
+  })
+  if (accessNodeList.length > 1) {
+    // 大于1时，不限制拖拽
+    return false
+  } else if (
+    accessNodeList.length === 1 &&
+    accessNodeList[0].id !== props.data.id
+  ) {
+    // 等于1时，且接入节点不是自己，不限制拖拽
+    return false
+  } else {
+    return true
+  }
+})
+
 function delCard() {
-  if (props.branchData.children.length > 1) {
-    // 删除卡片
+  const group = props.branchData
+  if (group.children.length > 1) {
+    // 如果删除的是里程碑，直接删除
+    if (props.data.nodeType === NodeTypeEnum.MILEPOST) {
+      EvenBus.$emit('delCard', props.data)
+      return
+    }
+    // 如果删除的不是里程碑，
+    // 删除节点后要保证，分支上至少有一个接入的节点，否则提示不让删
+    const canDelete = group.children.some((card: Card) => {
+      if (
+        card.id !== props.data.id &&
+        card.accessStatus === AccessStatusEnum.ACCESS &&
+        card.nodeType !== NodeTypeEnum.MILEPOST
+      ) {
+        return true
+      }
+    })
+    if (!canDelete) {
+      ElMessage.warning('分支上至少需保留一个接入的节点')
+      return
+    }
     EvenBus.$emit('delCard', props.data)
   } else {
     // 删除分支
-    EvenBus.$emit('delBranch', props.branchData)
+    EvenBus.$emit('delBranch', group)
   }
 }
 
@@ -410,11 +491,11 @@ function delCard() {
  * 获取子流程
  */
 const joinProcessLoading = ref(false)
-const getJoinProcess = async () => {
-  if (!props.data.joinProcessId) return
-  workFlowStore.setCurrentNodeId('')
+const getJoinProcess = async (tarNodeId: string | undefined) => {
+  if (!tarNodeId) return
+  workFlowStore.setCurrentNode(null)
   joinProcessLoading.value = true
-  const processId = props.data.joinProcessId
+  const processId = tarNodeId
   Promise.all([getProcessById(processId), getNodeListApi(processId)])
     .then((res) => {
       const [process, nodeList] = res
@@ -446,7 +527,7 @@ async function setProcessInfo(processId: string) {
 /**
  * 添加分支或操作
  */
-function addBranchOrCard(type: 1 | 2 | 3) {
+function addBranchOrCard(type: NodeOperateTypeEnum) {
   EvenBus.$emit('addCard', { propsData: props.data, nodeType: type })
 }
 </script>
@@ -578,7 +659,7 @@ function addBranchOrCard(type: 1 | 2 | 3) {
   }
 }
 
-.bottom-btn-hover {
+:deep(.bottom-btn-hover) {
   position: absolute;
   top: -12px;
   left: 34px;
@@ -624,7 +705,7 @@ function addBranchOrCard(type: 1 | 2 | 3) {
   }
 }
 
-.bottom-btn {
+:deep(.bottom-btn) {
   position: relative;
 
   &:hover .bottom-btn-hover {
@@ -633,7 +714,7 @@ function addBranchOrCard(type: 1 | 2 | 3) {
   }
 }
 
-.expand-bottom-btn {
+:deep(.expand-bottom-btn) {
   position: absolute;
   top: 0;
   left: 0;

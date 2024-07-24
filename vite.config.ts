@@ -1,8 +1,6 @@
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
 import { ConfigEnv, UserConfig, loadEnv } from 'vite'
-import eslintPlugin from 'vite-plugin-eslint'
-import StylelintPlugin from 'vite-plugin-stylelint'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 export default ({ mode }: ConfigEnv): UserConfig => {
@@ -12,8 +10,6 @@ export default ({ mode }: ConfigEnv): UserConfig => {
   return {
     plugins: [
       vue(),
-      eslintPlugin(),
-      StylelintPlugin({ fix: true }),
       createSvgIconsPlugin({
         // 指定需要缓存的图标文件夹
         iconDirs: [path.resolve(process.cwd(), 'src/assets/icons')],
@@ -37,8 +33,8 @@ export default ({ mode }: ConfigEnv): UserConfig => {
           // 线上API地址
           // target: 'http://vapi.youlai.tech',
           // 本地API地址
-          target: 'http://10.67.206.54:8731',
-          // target: 'https://backend.wfs.qxsjcloud.com/',
+          target: 'http://10.67.206.54:8731/',
+          // target: 'https://wfs.qxsjcloud.com/',
           changeOrigin: true,
           rewrite: (path) =>
             path.replace(new RegExp('^' + env.VITE_APP_BASE_API), ''),

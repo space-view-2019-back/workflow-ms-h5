@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flow-editor-node route"
+    class="flow-editor-node list-group-item route"
     v-if="data?.children?.length"
     :id="data.id"
   >

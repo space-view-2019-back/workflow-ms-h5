@@ -5,6 +5,9 @@ import {
   SaveOrUpdateResult,
 } from '@/api/process/types'
 import { store } from '@/store'
+import EventBus from '@/utils/eventbus'
+import { getSnowFlakeId } from '@/utils/idUtils'
+import { Card } from '@/views/flow/hooks'
 import { defineStore } from 'pinia'
 
 type UserMap = Record<
@@ -18,11 +21,12 @@ type UserMap = Record<
 >
 
 interface State {
+  randomKey: string
   perspectiveMode: boolean
   defaultConfig: SaveOrUpdateResult | null
   defaultChildConfig: SaveOrUpdateResult | null // 只有在FlowNodeData模式的查看模式情况下，设置为null
   currentFlow: 'flowMainData' | 'flowChildData' | 'FlowNodeData' // 主流程 | 节点关联流程 | 节点关联节点
-  currentNodeId: string // 用于记录主分支在关联流程或节点展示时的节点id
+  currentNode: Card | null // 用于记录主分支在关联流程或节点展示时的节点
   currentJoinNodeId: string // FlowNodeData 模式下，存储关联节点的joinNodeId
   flowMainData: any
   flowChildData: any
@@ -44,11 +48,12 @@ interface State {
 export const useWorkFlowStore = defineStore({
   id: 'work-flow',
   state: (): State => ({
+    randomKey: '', // 随机的key值，用于拖拽时，数据不变时强制刷新dom
     perspectiveMode: true, // false-普通模式 true-透视模式
     defaultConfig: null,
     defaultChildConfig: null,
     currentFlow: 'flowMainData',
-    currentNodeId: '',
+    currentNode: null,
     currentJoinNodeId: '',
     flowMainData: [],
     flowChildData: [],
@@ -80,9 +85,9 @@ export const useWorkFlowStore = defineStore({
     },
     getFlowName(): string {
       if (this.currentFlow === 'flowMainData') {
-        return this.defaultConfig!.name || ''
+        return this.defaultConfig?.name || ''
       } else {
-        return `${this.defaultConfig!.name} / ${this.defaultChildConfig!.name}`
+        return `${this.defaultConfig?.name || ''} / ${this.defaultChildConfig!.name}`
       }
     },
     getConfig(): SaveOrUpdateResult {
@@ -101,6 +106,9 @@ export const useWorkFlowStore = defineStore({
     },
   },
   actions: {
+    setRandomKey(value?: string) {
+      this.randomKey = value || getSnowFlakeId()
+    },
     setCurrentFlow(value: 'flowMainData' | 'flowChildData' | 'FlowNodeData') {
       this.currentFlow = value
     },
@@ -128,24 +136,41 @@ export const useWorkFlowStore = defineStore({
         this.defaultChildConfig = value
       }
     },
-    setCurrentNodeId(value: string) {
-      this.currentNodeId = value
+    setCurrentNode(card: Card | null) {
+      this.currentNode = card
     },
     setCurrentJoinNodeId(value: string) {
       this.currentJoinNodeId = value
     },
     setFlowMainData(value: any) {
+      this.setRandomKey()
       if (this.currentFlow === 'flowMainData') {
         this.flowMainData = value
       } else {
         this.flowChildData = value
       }
+      // 重新初始化拖拽事件
+      EventBus.$emit('initSortable')
     },
     setProcessInfo(value: ProcessInfo) {
       if (this.currentFlow === 'flowMainData') {
         this.processInfo = value
+        // 如果流程结束时间有值，则更新默认配置的结束时间
+        if (this.defaultConfig) {
+          this.defaultConfig.endTime =
+            value?.processEndTime || this.defaultConfig.endTime
+          this.defaultConfig.updateTime =
+            value?.processUpdateTime || this.defaultConfig.updateTime
+        }
       } else {
         this.childProcessInfo = value
+        // 如果流程结束时间有值，则更新默认配置的结束时间
+        if (this.defaultChildConfig) {
+          this.defaultChildConfig.endTime =
+            value?.processEndTime || this.defaultChildConfig.endTime
+          this.defaultChildConfig.updateTime =
+            value?.processUpdateTime || this.defaultChildConfig.updateTime
+        }
       }
     },
     setEndTime(value: string) {

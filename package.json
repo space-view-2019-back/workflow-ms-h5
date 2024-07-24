@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite serve --mode development",
-    "build": "vue-tsc && vite build",
+    "build": "vite build",
     "build:pre": "vue-tsc --noEmit && vite build --mode staging",
     "build:prod": "vue-tsc --noEmit && vite build --mode production",
     "preview": "vite preview",

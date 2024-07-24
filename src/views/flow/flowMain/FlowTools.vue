@@ -52,7 +52,7 @@ import { getProcessTimeApi } from '@/api/process'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
-import EvenBus from '@/utils/eventbus'
+import EventBus from '@/utils/eventbus'
 import { Refresh, StarFilled, Top, Warning } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { computed, ref } from 'vue'
@@ -87,12 +87,12 @@ const handleBack = async () => {
       if (success) {
         workFlowStore.setFlowMainData(info)
         const { getCardAndBranchByCardId } = useNodeUtil()
-        if (workFlowStore.currentNodeId) {
+        if (workFlowStore.currentNode!.id) {
           const { card } = getCardAndBranchByCardId(
             workFlowStore.flowMainData,
-            workFlowStore.currentNodeId
+            workFlowStore.currentNode!.id
           )
-          EvenBus.$emit('showDrawer', card)
+          EventBus.$emit('showDrawer', card)
         }
         appStore.setStatusInfo(defaultConfig.value.name)
         await setProcessInfo(processId)
