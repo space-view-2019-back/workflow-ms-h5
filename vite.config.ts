@@ -1,8 +1,6 @@
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
 import { ConfigEnv, UserConfig, loadEnv } from 'vite'
-import eslintPlugin from 'vite-plugin-eslint'
-import StylelintPlugin from 'vite-plugin-stylelint'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 export default ({ mode }: ConfigEnv): UserConfig => {
@@ -12,8 +10,6 @@ export default ({ mode }: ConfigEnv): UserConfig => {
   return {
     plugins: [
       vue(),
-      eslintPlugin(),
-      StylelintPlugin({ fix: true }),
       createSvgIconsPlugin({
         // 指定需要缓存的图标文件夹
         iconDirs: [path.resolve(process.cwd(), 'src/assets/icons')],
