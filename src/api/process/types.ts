@@ -1,4 +1,4 @@
-import { TechGroupTypeEnum } from '@/views/flow/types'
+import { StatusEnum, TechGroupTypeEnum } from '@/views/flow/types'
 
 /**
  * 基础返回信息
@@ -45,6 +45,8 @@ export interface SaveOrUpdateResult extends saveOrUpdate {
   holidayCfg: HolidayEnum[]
   joinUseNodeId: string
   systemGroup: string
+  endTime?: string
+  status: StatusEnum
 }
 
 /**
@@ -64,7 +66,8 @@ export interface CopyProcess extends SaveOrUpdateResult {
 
 export interface RemoveBranch {
   branchId: string
-  saveCardIds: string[]
+  // saveCardIds: string[]
+  groupNodeId: string
 }
 
 export interface ProcessInfo {

@@ -3,7 +3,7 @@
     <!-- 1.流程图 -->
     <div class="root-node-wrap">
       <div class="flow-editor-node branch">
-        <div class="nodes list-group">
+        <div class="nodes list-group" :key="randomKey">
           <div class="larkflow-path-startnode">
             <div class="larkflow-path-startnode-text">
               <span>开始</span>
@@ -11,54 +11,11 @@
             </div>
             <div class="larkflow-path-startnode-bottom-line">
               <div class="larkflow-path-startnode-bottom-line-btn">
-                <el-icon
-                  class="add-node-btn bottom-btn"
-                  v-if="
-                    user.isSYS_MANAGE &&
-                    workFlowStore.currentFlow !== 'FlowNodeData'
-                  "
-                >
-                  <Plus />
-                  <div class="expand-bottom-btn"></div>
-                  <div class="bottom-btn-hover">
-                    <el-button
-                      @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
-                      v-debounce
-                    >
-                      <div class="btn-content">
-                        <svg-icon icon-class="setting" />
-                        <span>技术节点</span>
-                      </div>
-                    </el-button>
-                    <el-button
-                      @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)"
-                      v-debounce
-                    >
-                      <div class="btn-content">
-                        <svg-icon icon-class="security2" />
-                        <span>质量节点</span>
-                      </div>
-                    </el-button>
-                    <el-button
-                      @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)"
-                      v-debounce
-                    >
-                      <div class="btn-content">
-                        <svg-icon icon-class="milestone" />
-                        <span>里程碑</span>
-                      </div>
-                    </el-button>
-                    <el-button
-                      @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)"
-                      v-debounce
-                    >
-                      <div class="btn-content">
-                        <svg-icon icon-class="branch" />
-                        <span>分支</span>
-                      </div>
-                    </el-button>
-                  </div>
-                </el-icon>
+                <AddNode
+                  :user="user"
+                  :work-flow-store="workFlowStore"
+                  :add-branch-or-card="addBranchOrCard"
+                />
               </div>
             </div>
           </div>
@@ -94,14 +51,13 @@
 </template>
 
 <script setup lang="ts">
-import { getNodeListApi } from '@/api/node'
+import { getNodeListApi, moveNodeApi } from '@/api/node'
 import { getProcessTimeApi, removeBranch } from '@/api/process'
-import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
-import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import { cloneDeep } from 'lodash-es'
 import Sortable from 'sortablejs'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
@@ -114,9 +70,15 @@ import {
   createCard,
   createGroup,
 } from '../hooks'
-import { useNode } from '../hooks/useNode'
+import { useNode, useNodeUtil } from '../hooks/useNode'
 import { useProcess } from '../hooks/useProcess'
-import { AccessStatusEnum, NodeOperateTypeEnum, NodeTypeEnum } from '../types'
+import {
+  AccessStatusEnum,
+  NodeJoinDetailEnum,
+  NodeOperateTypeEnum,
+  NodeTypeEnum,
+} from '../types'
+import AddNode from './AddNode.vue'
 import FlowEditorNode from './FlowEditorNode.vue'
 
 const workFlowStore = useWorkFlowStore()
@@ -262,7 +224,10 @@ async function delBranch(group: Group) {
         const branchId = group.parentId
         const otherGroup = element.children.find((e: Card) => e.id !== group.id)
         const saveCardIds = otherGroup.children.map((card: any) => card.id)
-        const { success } = await removeBranch({ branchId, saveCardIds })
+        const { success } = await removeBranch({
+          branchId,
+          groupNodeId: group.id!,
+        })
         if (success) {
           const processId = workFlowStore.getConfig.id!
           const promise = await getNodeListApi(processId)
@@ -339,7 +304,7 @@ async function addCard(card: { propsData: Card; nodeType: NodeTypeEnum }) {
 }
 
 function blinkBorderColor(id: string) {
-  let element = document.getElementById(id)
+  let element = document.getElementById(`${id}_style`)
   if (!element) {
     return
   }
@@ -519,33 +484,156 @@ async function cardToBranch(card: Card) {
 /**
  * 拖拽节点
  */
-
-const dragCard = () => {
-  Sortable.create(document.querySelector('.list-group'), {
+const sortableRef = ref<Sortable | null>(null)
+const initSortableItem = (element: Element) => {
+  sortableRef.value = Sortable.create(element, {
     handle: '.list-group-item',
-    fallbackOnBody: true,
+    filter: '.not-move',
     animation: 200,
-    draggable: '.list-group-item', // 允许拖拽的项目类名
-    onEnd: (sortableEvent) => {
-      console.log(sortableEvent)
+    group: {
+      name: 'nested',
+      pull: true,
+      put: true,
     },
+    onEnd: async (e: any) => {
+      // 1.位置没变化时，证明没有交换成功
+      if (e.oldIndex === e.newIndex && e.from.id === e.to.id) {
+        return
+      }
+      const id = e.item.id
+      // 2.拖动的元素没有id时，直接返回
+      if (!id) return
+      const { getCardAndBranchByCardId, getBranchByBranchId } = useNodeUtil()
+      const { card, group } = getCardAndBranchByCardId(
+        workFlowStore.getFlowData,
+        id
+      )
+      const branch = getBranchByBranchId(workFlowStore.getFlowData, id)
+      // 3.拖动的元素存在id，既不是card也不是branch,直接返回
+      if (!card && !branch) return
+      const parentId = e.item.parentNode?.id
+      const previousId = e.item.previousElementSibling?.id
+      const nextId = e.item.nextElementSibling?.id
+      // 4.元素不能拖动到首和尾，否则重置
+      if (!previousId && !nextId) {
+        resetSortable()
+        ElMessage.warning('不能拖动到流程之外')
+        return
+      }
+      // 5.如果该元素为branch，则不能拖动到别的branch中
+      if (branch && parentId) {
+        resetSortable()
+        ElMessage.warning('分支不能拖拽到分支内')
+        return
+      }
+      // 6.节点有关联子节点或者子流程或被关联，不能被拖动
+      if (
+        card?.nodeJoinDetail &&
+        (card.nodeJoinDetail[NodeJoinDetailEnum.JOIN_NODE].length > 0 ||
+          card.nodeJoinDetail[NodeJoinDetailEnum.JOIN_PROCESS].length > 0 ||
+          card.nodeJoinDetail[NodeJoinDetailEnum.NODE_JOIN].length > 0)
+      ) {
+        resetSortable()
+        ElMessage.warning('节点有关联子节点或者子流程或被关联，不能被拖动')
+        return
+      }
+      // 7.分组里面如果只剩一个有效节点，这个节点也不能移动
+      if (group) {
+        const accessNodeList: Card[] = group.children.filter((e: Card) => {
+          if (
+            e.accessStatus === AccessStatusEnum.ACCESS &&
+            e.nodeType !== NodeTypeEnum.MILEPOST
+          ) {
+            return true
+          }
+          return false
+        })
+        if (
+          accessNodeList.length < 1 ||
+          (accessNodeList.length === 1 && accessNodeList[0].id === id)
+        ) {
+          resetSortable()
+          ElMessage.warning('分组里面如果只剩一个有效节点，这个节点也不能移动')
+          return
+        }
+      }
+      // 8.如果该元素为card，可以放行
+      try {
+        const nodeId = id
+        let preNodeId = null
+        let groupNodeId = null
+        if (parentId) {
+          // 分支内部
+          if (previousId) {
+            // group的第2-n个元素
+            preNodeId = previousId
+          } else {
+            // group的第一个元素
+            preNodeId = null
+          }
+          groupNodeId = parentId
+        } else {
+          // 分支外部
+          preNodeId = previousId || null
+        }
+        const processId = workFlowStore.getConfig.id!
+        const { success } = await moveNodeApi(
+          processId,
+          nodeId,
+          preNodeId,
+          groupNodeId
+        )
+        if (success) {
+          ElMessage.success('交换成功')
+          // 刷新列表
+          const promise = await getNodeListApi(processId)
+          if (promise.success) {
+            workFlowStore.setFlowMainData(promise.info)
+            await setProcessInfo(processId)
+          }
+        } else {
+          resetSortable()
+        }
+      } catch (error) {
+        console.error(error)
+        resetSortable()
+      }
+    },
+    onStart() {},
   })
+}
 
-  // Sortable.create(document.querySelector('.nodes'), {
-  //   handle: '.flow-editor-node',
-  //   fallbackOnBody: true,
-  //   animation: 200,
-  //   draggable: '.flow-editor-node', // 允许拖拽的项目类名
-  //   onEnd: (sortableEvent) => {
-  //     console.log(sortableEvent)
-  //   },
-  // })
+const initSortable = () => {
+  // 权限1，必须是管理员才可以拖拽
+  if (!user.isSYS_MANAGE) {
+    sortableRef.value?.destroy()
+    return
+  }
+
+  // 权限2，关联子节点时，新打开的流程不需要拖拽
+  if (workFlowStore.currentFlow === 'FlowNodeData') {
+    sortableRef.value?.destroy()
+    return
+  }
+
+  setTimeout(() => {
+    nextTick(() => {
+      const listGroups = document.querySelectorAll('.list-group')
+      listGroups.forEach((listGroup) => {
+        initSortableItem(listGroup)
+      })
+    })
+  }, 300)
+}
+const randomKey = computed(() => workFlowStore.randomKey)
+const resetSortable = () => {
+  workFlowStore.setFlowMainData(cloneDeep(flowMainData.value))
 }
 
 onMounted(() => {
-  setTimeout(() => {
-    dragCard()
-  }, 2000)
+  initSortable()
+
+  EvenBus.$on('initSortable', initSortable)
 
   EvenBus.$on('addSiblingBranch', (branch: any) => {
     addSiblingBranch(branch)
@@ -580,6 +668,17 @@ onUnmounted(() => {
 <style lang="scss">
 .flow-container {
   height: 100%;
+
+  .sortable-chosen {
+    background: #eee !important;
+
+    // .top-arrow,
+    // .bottom-v-line,
+    // .add-node-btn,
+    // .card-hover-btns {
+    //   display: none !important;
+    // }
+  }
 
   /* 重置和保存 */
   .flow-btns {

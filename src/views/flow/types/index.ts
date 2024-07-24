@@ -8,6 +8,7 @@ export enum StatusEnum {
   COMPLETE = 4, // 完成
   DELAY = 5, // 延误
   REJECT = 6, // 拒绝
+  STOP = 7, //终止
 }
 
 /**
@@ -27,8 +28,6 @@ export enum NodeOperateTypeEnum {
   MILEPOST = 3,
   BRANCH = 'branch',
 }
-
-export type statusKeys = 1 | 2 | 3 | 4 | 5 | 6
 
 export type statusWarningKeys = 1 | 2 | 3 | 4
 
@@ -66,4 +65,10 @@ export enum RoleEnum {
   NODE_APPROVE = 'node_approve', // 节点审核人
   NODE_DUTY = 'node_duty', // 节点责任人
   COMMON = 'common_user', //
+}
+
+export enum NodeJoinDetailEnum {
+  JOIN_NODE = 0, // 节点关联节点
+  JOIN_PROCESS = 1, // 节点关联流程
+  NODE_JOIN = 2, // 被其他节点关联
 }

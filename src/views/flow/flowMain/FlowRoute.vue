@@ -21,7 +21,7 @@
       添加分支
     </el-button>
     <el-button class="add-branch" v-else plain round> 分支 </el-button>
-    <div class="branches list-group">
+    <div class="branches">
       <flow-branch
         :data="item"
         v-for="item in data?.children"

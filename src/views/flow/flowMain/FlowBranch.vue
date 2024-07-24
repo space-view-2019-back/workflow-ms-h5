@@ -1,11 +1,8 @@
 <template>
-  <div
-    class="flow-editor-node list-group-item branch"
-    v-if="data?.children?.length"
-  >
+  <div class="flow-editor-node branch" v-if="data?.children?.length">
     <div class="top-line-mask"></div>
     <div class="top-v-line"></div>
-    <div class="nodes list-group">
+    <div class="nodes list-group group" :id="data.id">
       <FlowCardInBranch
         v-for="item in data?.children"
         :data="item"

@@ -119,8 +119,7 @@ const statusOptions = computed(() => [
 
 const visible = ref(false)
 // 创建子流程
-EvenBus.$on('joinFlowDialog', async (nodeId: string) => {
-  console.log(nodeId)
+EvenBus.$on('joinFlowDialog', async () => {
   visible.value = true
   await updateTable()
 })

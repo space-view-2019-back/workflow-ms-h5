@@ -91,9 +91,10 @@ export function joinProcessApi(
  */
 export function joinNodeApi(
   nodeId: string,
-  joinNodeId: string | null
+  joinNodeId: string | null,
+  add: boolean
 ): Promise<BasicModel<any>> {
-  return http.post('/processNode/joinNode', { nodeId, joinNodeId })
+  return http.post('/processNode/joinNode', { nodeId, joinNodeId, add })
 }
 
 /**
@@ -101,4 +102,23 @@ export function joinNodeApi(
  */
 export function updateNodeApi(data: UpdateNode): Promise<BasicModel<any>> {
   return http.post('/processNode/updateNode', data)
+}
+
+/**
+ * 节点移动
+ * preNodeId, 如果是分支内group的第一个节点，则传groupid
+ * groupNodeId, 只有移动到分支里边的时候，才有值
+ */
+export function moveNodeApi(
+  processId: string,
+  nodeId: string,
+  preNodeId: string | null,
+  groupNodeId: string | null
+): Promise<BasicModel<any>> {
+  return http.post('/processNode/move', {
+    processId,
+    nodeId,
+    preNodeId,
+    groupNodeId,
+  })
 }

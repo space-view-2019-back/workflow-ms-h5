@@ -15,6 +15,6 @@ export function getUUID() {
 /**
  * 生成雪花算法id
  */
-export function getSnowFlakeId() {
+export function getSnowFlakeId(): string {
   return snowflakeId.generate()
 }

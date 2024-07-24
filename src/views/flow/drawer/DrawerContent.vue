@@ -1,7 +1,7 @@
 <template>
   <div class="drawer-content" ref="drawRef" @mousewheel="scrollChange">
     <div class="node-info-title">节点信息</div>
-    <el-form :model="form" label-width="125px" label-position="left">
+    <el-form :model="form" label-width="140px" label-position="left">
       <el-form-item label="类型：">
         <span>{{ getNodeTypeLabel(nodeDetails.nodeType) }}</span>
       </el-form-item>
@@ -57,7 +57,6 @@
             </div>
             <div class="item">
               <div class="duty-user">
-                <!-- <span>责任人</span> -->
                 <cascader-with-floating-label
                   :model-value="currentDutyUserId"
                   label="责任人"
@@ -125,20 +124,7 @@
                   :max="999"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'day')"
-                  :disabled="
-                    Boolean(
-                      nodeDetails.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                        !user.isSYS_MANAGE ||
-                        workFlowStore.isJoinNodeWatchOnly ||
-                        nodeDetails.joinProcessId ||
-                        nodeDetails.joinNodeId ||
-                        [
-                          StatusEnum.START,
-                          StatusEnum.APPLY,
-                          StatusEnum.COMPLETE,
-                        ].includes(nodeDetails.nodeStatus)
-                    )
-                  "
+                  :disabled="changeWorkDurationDisabled"
                 />
                 <span>天</span>
               </div>
@@ -149,20 +135,7 @@
                   :max="23"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'hour')"
-                  :disabled="
-                    Boolean(
-                      nodeDetails.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                        !user.isSYS_MANAGE ||
-                        workFlowStore.isJoinNodeWatchOnly ||
-                        nodeDetails.joinProcessId ||
-                        nodeDetails.joinNodeId ||
-                        [
-                          StatusEnum.START,
-                          StatusEnum.APPLY,
-                          StatusEnum.COMPLETE,
-                        ].includes(nodeDetails.nodeStatus)
-                    )
-                  "
+                  :disabled="changeWorkDurationDisabled"
                 />
                 <span>时</span>
               </div>
@@ -249,34 +222,35 @@
           user.isSYS_MANAGE
         "
       >
-        <div class="associated-sub" v-if="nodeDetails.joinProcessId">
-          <el-button
-            type="primary"
-            link
-            :loading="joinProcessLoading"
-            @click="getJoinProcess"
-            >{{ nodeDetails.joinProcessName }}</el-button
-          >
+        <div class="associated-sub" v-if="hasJoinProcess">
+          <div v-for="(item, index) in joinProcessList" :key="index">
+            <el-button
+              type="primary"
+              link
+              :loading="joinProcessLoading"
+              @click="getJoinProcess(item.tarNodeId)"
+              >{{ item.joinName }}</el-button
+            >
 
-          <el-popconfirm
-            title="确认删除子流程?"
-            :icon="WarningFilled"
-            icon-color="#f56c6c"
-            @confirm="deleteJoinProcess"
-            width="180"
-          >
-            <template #reference>
-              <el-button link
-                ><el-icon><CloseBold /></el-icon
-              ></el-button>
-            </template>
-          </el-popconfirm>
+            <el-popconfirm
+              title="确认删除子流程?"
+              :icon="WarningFilled"
+              icon-color="#f56c6c"
+              @confirm="deleteJoinProcess"
+              width="180"
+            >
+              <template #reference>
+                <el-button link
+                  ><el-icon><CloseBold /></el-icon
+                ></el-button>
+              </template>
+            </el-popconfirm>
+          </div>
         </div>
         <el-button
           v-else
           :disabled="
-            nodeDetails.associated ||
-            Boolean(nodeDetails.joinNodeId) ||
+            hasJoinNode ||
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
             )
@@ -295,59 +269,68 @@
           user.isSYS_MANAGE
         "
       >
-        <div class="associated-sub" v-if="nodeDetails.joinNodeId">
-          <el-button
-            type="primary"
-            link
-            :loading="joinNodeLoading"
-            @click="getFlowByJoinNodeId"
-            >{{ nodeDetails.joinNodeName || '未知的节点名称' }}</el-button
-          >
-
-          <el-popconfirm
-            title="确认解除节点关联?"
-            :icon="WarningFilled"
-            icon-color="#f56c6c"
-            @confirm="deleteJoinNode"
-            width="180"
-          >
-            <template #reference>
-              <el-button link
-                ><el-icon><CloseBold /></el-icon
-              ></el-button>
-            </template>
-          </el-popconfirm>
-        </div>
         <el-button
-          v-else
           type="primary"
           class="associated-subprocess"
           @click="joinNode"
           :disabled="
-            nodeDetails.associated ||
-            Boolean(nodeDetails.joinProcessId) ||
+            hasJoinProcess ||
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
             )
           "
           >关联流程节点</el-button
         >
+        <div class="associated-sub-btns" v-if="hasJoinNode">
+          <div
+            class="associated-sub-item"
+            v-for="(item, index) in joinNodeList"
+            :key="index"
+          >
+            <el-tooltip effect="dark" :content="item.joinName" placement="top">
+              <el-button
+                class="link-node-name"
+                type="primary"
+                link
+                :loading="joinNodeLoading"
+                @click="getFlowByJoinNodeId(item)"
+                >{{
+                  item.joinName.length > 9
+                    ? `${item.joinName.slice(0, 9)}...`
+                    : `${item.joinName || '未知的节点名称'}`
+                }}</el-button
+              >
+            </el-tooltip>
+
+            <el-popconfirm
+              :title="`确认解除 “${item.joinName || '未知的节点名称'}” 的节点关联?`"
+              :icon="WarningFilled"
+              icon-color="#f56c6c"
+              @confirm="deleteJoinNode(item.tarNodeId)"
+              width="180"
+            >
+              <template #reference>
+                <el-button link
+                  ><el-icon><CloseBold /></el-icon
+                ></el-button>
+              </template>
+            </el-popconfirm>
+          </div>
+        </div>
+      </el-form-item>
+      <el-form-item label="被关联的流程节点：" v-if="hasNodeJoin">
+        <div class="flex flex-wrap">
+          <span class="mx-2" v-for="(item, index) in nodeJoinList" :key="index">
+            {{ item.joinName }}</span
+          >
+        </div>
       </el-form-item>
     </el-form>
-    <div
-      style="text-align: right"
-      v-if="
-        nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
-        user.isSYS_MANAGE &&
-        !workFlowStore.isJoinNodeWatchOnly
-      "
-      class="status-btns"
-    >
+    <div style="text-align: right" class="status-btns">
       <el-button
         type="warning"
         @click="handleWarningStatus"
         v-if="getWarningButtonText && getAuth"
-        :disabled="statusLoading"
         >{{ getWarningButtonText }}</el-button
       >
       <el-button
@@ -451,7 +434,7 @@ import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
-import eventbus from '@/utils/eventbus'
+import EventBus from '@/utils/eventbus'
 import {
   Bottom,
   CloseBold,
@@ -463,14 +446,14 @@ import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash-es'
 import { PropType, computed, nextTick, ref, watch } from 'vue'
 
-import { Card, useMaps } from '../hooks'
+import { Card, JoinDetail, useMaps } from '../hooks'
 import { useNode, useNodeUtil } from '../hooks/useNode'
 import {
   AccessStatusEnum,
+  NodeJoinDetailEnum,
   NodeTypeEnum,
   StatusEnum,
   TechGroupTypeEnum,
-  statusKeys,
   statusWarningKeys,
 } from '../types'
 import NodeLogs from './NodeLogs.vue'
@@ -507,7 +490,7 @@ const getNodeTypeLabel = (nodeType: NodeTypeEnum) => {
  */
 const getNodeText = computed(() => {
   let nodeStatus = props.nodeDetails.nodeStatus
-  return statusLabelMaps[nodeStatus as statusKeys]
+  return statusLabelMaps[nodeStatus]
 })
 const getWarningButtonText = computed(() => {
   let nodeStatus = props.nodeDetails.nodeStatus
@@ -515,13 +498,16 @@ const getWarningButtonText = computed(() => {
 })
 
 const getAuth = computed(() => {
-  const { nodeStatus, dutyUserId, approveUserId } = props.nodeDetails
+  const { nodeStatus, dutyUserId, approveUserId, nodeType } = props.nodeDetails
 
   if (
+    workFlowStore.getConfig?.status === StatusEnum.STOP ||
     !user.isSYS_MANAGE ||
-    props.nodeDetails.joinProcessId ||
-    props.nodeDetails.joinNodeId ||
-    !dutyUserId
+    hasJoinProcess.value ||
+    hasJoinNode.value ||
+    !dutyUserId ||
+    workFlowStore.isJoinNodeWatchOnly ||
+    nodeType === NodeTypeEnum.MILEPOST
   ) {
     return false
   }
@@ -547,7 +533,7 @@ const getAuth = computed(() => {
 
 const getButtonText = computed(() => {
   let nodeStatus = props.nodeDetails.nodeStatus
-  return statusButtonMaps[nodeStatus as statusKeys]
+  return statusButtonMaps[nodeStatus]
 })
 
 /**
@@ -728,7 +714,6 @@ const changeAccessStatus = async (val: string | number | boolean) => {
     if (success) {
       ElMessage.success('接入状态更新成功')
       await refreshCard()
-      getNodeLogs(props.nodeDetails)
     }
   } finally {
     accessStatusLoading.value = false
@@ -760,7 +745,6 @@ const changeDutyPerson = async (value: string[]) => {
   if (success) {
     ElMessage.success('责任人更新成功')
     await refreshCard()
-    getNodeLogs(node)
   }
 }
 
@@ -799,7 +783,6 @@ const changeApprover = async (id: string[]) => {
   if (success) {
     ElMessage.success('审核人更新成功')
     await refreshCard()
-    getNodeLogs(props.nodeDetails)
   }
 }
 
@@ -880,16 +863,7 @@ const changeWorkDuration = async (
   type: 'day' | 'hour'
 ) => {
   // 判断是否有修改权限
-  if (
-    !user.isSYS_MANAGE ||
-    props.nodeDetails.accessStatus === AccessStatusEnum.NO_ACCESS ||
-    workFlowStore.isJoinNodeWatchOnly ||
-    props.nodeDetails.joinProcessId ||
-    props.nodeDetails.joinNodeId ||
-    [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
-      props.nodeDetails.nodeStatus
-    )
-  ) {
+  if (changeWorkDurationDisabled.value) {
     return
   }
 
@@ -921,6 +895,78 @@ const changeWorkDuration = async (
     durationLoading.value = false
   }
 }
+
+/**
+ * 是否存在关联的节点
+ */
+const hasJoinNode = computed(() => {
+  const { nodeJoinDetail } = props.nodeDetails
+  return (
+    nodeJoinDetail && nodeJoinDetail[NodeJoinDetailEnum.JOIN_NODE]?.length > 0
+  )
+})
+
+/**
+ * 是否存在关联的流程
+ */
+const hasJoinProcess = computed(() => {
+  const { nodeJoinDetail } = props.nodeDetails
+  return (
+    nodeJoinDetail &&
+    nodeJoinDetail[NodeJoinDetailEnum.JOIN_PROCESS]?.length > 0
+  )
+})
+
+/**
+ * 是否存在被关联
+ */
+const hasNodeJoin = computed(() => {
+  const { nodeJoinDetail } = props.nodeDetails
+  return (
+    nodeJoinDetail && nodeJoinDetail[NodeJoinDetailEnum.NODE_JOIN]?.length > 0
+  )
+})
+
+/**
+ * 被关联列表
+ */
+const nodeJoinList = computed(() => {
+  const { nodeJoinDetail } = props.nodeDetails
+  return (nodeJoinDetail && nodeJoinDetail[NodeJoinDetailEnum.NODE_JOIN]) || []
+})
+
+/**
+ * 获取所有关联的流程数组
+ */
+const joinProcessList = computed(() => {
+  const { nodeJoinDetail } = props.nodeDetails
+  return nodeJoinDetail?.[NodeJoinDetailEnum.JOIN_PROCESS] || []
+})
+
+/**
+ * 获取所有关联的节点数组
+ */
+const joinNodeList = computed(() => {
+  const { nodeJoinDetail } = props.nodeDetails
+  return nodeJoinDetail?.[NodeJoinDetailEnum.JOIN_NODE] || []
+})
+
+/**
+ * 工期是否可修改, true-不可修改，false-可修改
+ */
+const changeWorkDurationDisabled = computed(() => {
+  const { accessStatus, nodeStatus } = props.nodeDetails
+  return Boolean(
+    accessStatus === AccessStatusEnum.NO_ACCESS ||
+      !user.isSYS_MANAGE ||
+      workFlowStore.isJoinNodeWatchOnly ||
+      hasJoinNode.value ||
+      hasJoinProcess.value ||
+      [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+        nodeStatus
+      )
+  )
+})
 
 /**
  * 驳回
@@ -990,7 +1036,8 @@ const delay = async () => {
  */
 const nodeLogs = ref<NodeLogsType[]>([])
 const logLoading = ref(false)
-const getNodeLogs = async (card: Card) => {
+
+const getNodeLogs = debounce(async (card: Card) => {
   nodeLogs.value = []
   if (!card.id || card.nodeType === NodeTypeEnum.MILEPOST) return
   logLoading.value = true
@@ -1002,7 +1049,7 @@ const getNodeLogs = async (card: Card) => {
   } finally {
     logLoading.value = false
   }
-}
+})
 
 /**
  * 滚动到顶部和底部
@@ -1071,16 +1118,16 @@ watch(
  */
 const createSubProcess = () => {
   if (
-    props.nodeDetails.associated ||
-    props.nodeDetails.joinNodeId ||
+    hasNodeJoin.value ||
+    hasJoinNode.value ||
     [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
       props.nodeDetails.nodeStatus
     )
   ) {
     return
   }
-  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
-  eventbus.$emit('createChildFlowDialog', props.nodeDetails)
+  workFlowStore.setCurrentNode(props.nodeDetails)
+  EventBus.$emit('createChildFlowDialog', props.nodeDetails)
 }
 
 /**
@@ -1088,16 +1135,16 @@ const createSubProcess = () => {
  */
 const joinNode = () => {
   if (
-    props.nodeDetails.associated ||
-    props.nodeDetails.joinProcessId ||
+    hasNodeJoin.value ||
+    hasJoinProcess.value ||
     [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
       props.nodeDetails.nodeStatus
     )
   ) {
     return
   }
-  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
-  eventbus.$emit('joinFlowDialog', props.nodeDetails.id!)
+  workFlowStore.setCurrentNode(props.nodeDetails)
+  EventBus.$emit('joinFlowDialog')
 }
 
 /**
@@ -1115,16 +1162,16 @@ const deleteJoinProcess = async () => {
  * 获取子流程
  */
 const joinProcessLoading = ref(false)
-const getJoinProcess = async () => {
-  if (!props.nodeDetails.joinProcessId) return
-  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
+const getJoinProcess = async (tarNodeId) => {
+  if (!tarNodeId) return
+  workFlowStore.setCurrentNode(props.nodeDetails)
   joinProcessLoading.value = true
-  const processId = props.nodeDetails.joinProcessId
+  const processId = tarNodeId
   Promise.all([getProcessById(processId), getNodeListApi(processId)])
     .then((res) => {
       const [process, nodeList] = res
       if (process.success && nodeList.success) {
-        eventbus.$emit('closeDrawer')
+        EventBus.$emit('closeDrawer')
         workFlowStore.setCurrentFlow('flowChildData')
         workFlowStore.setDefaultConfig(process.info)
         workFlowStore.setFlowMainData(nodeList.info)
@@ -1146,24 +1193,25 @@ const getJoinProcess = async () => {
  */
 const joinNodeLoading = ref(false)
 // 根据节点id获取流程
-const getFlowByJoinNodeId = async () => {
-  const joinNodeId = props.nodeDetails.joinNodeId!
+const getFlowByJoinNodeId = async (joinDetail: JoinDetail) => {
+  const { tarNodeId, joinName } = joinDetail
+  const joinNodeId = tarNodeId
   workFlowStore.setCurrentJoinNodeId(joinNodeId)
-  workFlowStore.setCurrentNodeId(props.nodeDetails.id!)
+  workFlowStore.setCurrentNode(props.nodeDetails)
   joinNodeLoading.value = true
   const { success, info } = await getNodeListApi(joinNodeId, true)
   if (success) {
-    eventbus.$emit('closeDrawer')
+    EventBus.$emit('closeDrawer')
     workFlowStore.setCurrentFlow('FlowNodeData')
     workFlowStore.setDefaultConfig(null)
     workFlowStore.setFlowMainData(info)
-    const statusInfo = `${workFlowStore.defaultConfig?.name} / ${props.nodeDetails.joinNodeName}（查看被关联的节点）`
+    const statusInfo = `${workFlowStore.defaultConfig?.name} / ${joinName}（查看被关联的节点）`
     appStore.setStatusInfo(statusInfo)
   }
   joinNodeLoading.value = false
 }
-const deleteJoinNode = async () => {
-  const { success } = await joinNodeApi(props.nodeDetails.id!, null)
+const deleteJoinNode = async (tarNodeId: string) => {
+  const { success } = await joinNodeApi(props.nodeDetails.id!, tarNodeId, false)
   if (success) {
     ElMessage.success('解除关联成功')
     await refreshCard()
@@ -1183,7 +1231,7 @@ async function refreshCard() {
       props.nodeDetails.id!
     )
     if (card) {
-      eventbus.$emit('showDrawer', card)
+      EventBus.$emit('showDrawer', card)
       // 重置表单所有项
       initForm(card)
     }
@@ -1388,12 +1436,20 @@ async function refreshCard() {
     margin: 10px 0;
   }
 
-  .associated-sub {
-    display: flex;
-    align-items: center;
+  .associated-sub-btns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: 10px;
+    margin-top: 8px;
 
-    :deep(.el-button) {
-      // 按钮文字下划线
+    .associated-sub-item {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    :deep(.link-node-name) {
+      margin: 0;
+
       span {
         text-decoration: underline;
       }

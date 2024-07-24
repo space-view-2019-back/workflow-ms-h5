@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import Breadcrumb from '@/components/Breadcrumb/index.vue'
-import RightPanel from '@/components/RightPanel/index.vue'
 import { useAppStore } from '@/store/modules/app'
-import { useSettingsStore } from '@/store/modules/settings'
 import { useWorkingHours } from '@/store/modules/workingHours'
 import { useWindowSize } from '@vueuse/core'
 import { computed, watchEffect } from 'vue'
 
 import StatusBar from './components/StatusBar.vue'
-import { AppMain, Navbar, Settings } from './components/index'
+import { AppMain, Navbar } from './components/index'
 
 const { width } = useWindowSize()
 
@@ -22,12 +20,7 @@ const { width } = useWindowSize()
 const WIDTH = 992
 
 const appStore = useAppStore()
-const settingsStore = useSettingsStore()
 const workingHoursStore = useWorkingHours()
-
-const fixedHeader = computed(() => settingsStore.fixedHeader)
-const showTagsView = computed(() => settingsStore.tagsView)
-const showSettings = computed(() => settingsStore.showSettings)
 
 const classObj = computed(() => ({
   hideSidebar: !appStore.sidebar.opened,
@@ -79,12 +72,9 @@ const showExport = () => {
       @click="handleOutsideClick"
     ></div>
 
-    <!-- <Sidebar class="sidebar-container" /> -->
-
-    <div :class="{ hasTagsView: showTagsView }" class="main-container">
-      <div :class="{ 'fixed-header': fixedHeader }">
+    <div class="main-container">
+      <div>
         <navbar />
-        <!-- <tags-view v-if="showTagsView" /> -->
 
         <!-- 状态栏 -->
         <StatusBar v-if="statusInfo" :status-info="statusInfo" />
@@ -124,11 +114,6 @@ const showExport = () => {
 
       <!--主页面-->
       <app-main />
-
-      <!-- 设置面板 -->
-      <RightPanel v-if="showSettings">
-        <settings />
-      </RightPanel>
     </div>
   </div>
 </template>

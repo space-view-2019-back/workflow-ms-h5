@@ -7,6 +7,7 @@ import { useNodeUtil } from '../hooks/useNode'
 import {
   AccessStatusEnum,
   GroupTypeEnum,
+  NodeJoinDetailEnum,
   NodeTypeEnum,
   StatusEnum,
   TechGroupTypeEnum,
@@ -22,13 +23,14 @@ const processId = computed(() => {
 })
 const { getCardAndBranchByCardId } = useNodeUtil()
 export function useMaps() {
-  const statusLabelMaps = {
+  const statusLabelMaps: Record<StatusEnum, string> = {
     1: '未启动',
     2: '已启动',
     3: '审核中',
     4: '已完成',
     5: '已延迟',
     6: '已驳回',
+    7: '已终止',
   }
   const statusButtonMaps = {
     // 责任人
@@ -207,6 +209,11 @@ export const createEmptyUser = (): User => {
     username: '',
   }
 }
+
+export interface JoinDetail {
+  tarNodeId: string
+  joinName: string
+}
 /**
  * 创建指令
  */
@@ -221,7 +228,6 @@ export interface Card {
   name: string
   dutyUserId: string
   approveUserId: string
-  description: string
   workDuration: number | string
   preNodeId: null | string
   scheduledStartTime: string
@@ -236,13 +242,14 @@ export interface Card {
   id?: string
   updateTime?: string
   children: any[]
-  joinProcessName?: string
-  joinProcessId?: string
-  joinNodeId?: string
-  joinNodeName?: string
+  // joinProcessName?: string
+  // joinProcessId?: string
+  // joinNodeId?: string
+  // joinNodeName?: string
+  nodeJoinDetail?: Record<NodeJoinDetailEnum, Array<JoinDetail>>
   join?: boolean // 当前节点下是否被关联
   processTime: string
-  associated: boolean // 当前节点是否被关联
+  // associated: boolean // 当前节点是否被关联
 }
 export const createCard = (
   nodeType: NodeTypeEnum,
@@ -261,7 +268,6 @@ export const createCard = (
     name: '',
     dutyUserId: '',
     approveUserId: workFlowStore.getConfig?.defApplyUserId,
-    description: '',
     workDuration: 0,
     preNodeId: null,
     scheduledStartTime: isMilepost ? '' : startTime,
@@ -274,7 +280,6 @@ export const createCard = (
     techGroupType: TechGroupTypeEnum.SQUARE,
     techGroup: '',
     processTime: '',
-    associated: false,
     children: [],
   }
 }
@@ -377,6 +382,40 @@ export const createBranch = (startTime: string, endTime: string): Branch => {
 }
 
 /**
+ * card复制功能
+ * card 复制插入的前一个节点
+ * options 需要copy的内容
+ */
+export const createCardByCopy = (card: Card, options: Partial<Card>) => {
+  return {
+    delayDescription: '',
+    groupType: GroupTypeEnum.CARD,
+    nodeType: options.nodeType,
+    processId: processId.value,
+    fakeId: getSnowFlakeId(),
+    parentId: card.parentId,
+    nodeStatus: StatusEnum.UN_START,
+    name: options.name,
+    dutyUserId: options.dutyUserId,
+    approveUserId: options.approveUserId,
+    workDuration: options.workDuration,
+    preNodeId: card.id,
+    scheduledStartTime: '',
+    scheduledEndTime: '',
+    scheduledLastStartTime: '',
+    scheduledLastEndTime: '',
+    actualStartTime: '',
+    actualEndTime: '',
+    accessStatus: options.accessStatus,
+    techGroupType: options.techGroupType,
+    techGroup: '',
+    processTime: '',
+    associated: false,
+    children: [],
+  }
+}
+
+/**
  * 根据已存在card创建分支，card目前只能是接入状态
  */
 export const createBranchByCard = (card: Card) => {
@@ -456,7 +495,6 @@ export const createCardByCard = (card: Card): Card => {
     name: '',
     dutyUserId: '',
     approveUserId: workFlowStore.getConfig?.defApplyUserId,
-    description: '',
     workDuration: 0,
     preNodeId: null,
     scheduledStartTime: card.scheduledStartTime,
@@ -469,7 +507,6 @@ export const createCardByCard = (card: Card): Card => {
     techGroupType: TechGroupTypeEnum.SQUARE,
     techGroup: '',
     processTime: '',
-    associated: false,
     children: [],
   }
 }
