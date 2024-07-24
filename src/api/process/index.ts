@@ -1,4 +1,5 @@
 import http from '@/utils/request'
+import { StatusEnum } from '@/views/flow/types'
 
 import {
   BasicModel,
@@ -86,5 +87,19 @@ export function getProcessTimeApi(
 ): Promise<BasicModel<ProcessInfo>> {
   return http.postForm('/process/getProcessTime', {
     processId,
+  })
+}
+
+/**
+ * 修改流程状态
+ * @param dataId 流程id
+ */
+export function changeStatusApi(
+  dataId: string,
+  status: StatusEnum
+): Promise<BasicModel<any>> {
+  return http.post('/process/changeStatus', {
+    dataId,
+    status,
   })
 }

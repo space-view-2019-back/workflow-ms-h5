@@ -42,7 +42,7 @@
         {{ getNickname(row.defApplyUserId) }}
       </template>
     </vxe-column>
-    <vxe-column title="操作" min-width="120">
+    <vxe-column title="操作" min-width="190">
       <template #default="{ row }">
         <el-button
           v-if="user.isSYS_MANAGE"
@@ -67,6 +67,19 @@
           @click="handleEdit(row)"
           >编辑
         </el-button>
+        <el-popconfirm
+          v-if="[2, 7].includes(row.status)"
+          :title="`是否确认${row.status === 2 ? '终止' : '启动'}流程？`"
+          @confirm="changeProcessStatus(row)"
+        >
+          <template #reference>
+            <el-button
+              link
+              :style="{ color: row.status === 2 ? '#d43030' : '#63ba86' }"
+              >{{ row.status === 2 ? '终止' : '启动' }}</el-button
+            >
+          </template>
+        </el-popconfirm>
       </template>
     </vxe-column>
   </vxe-table>
@@ -74,12 +87,17 @@
 
 <script lang="ts" setup>
 import { getNodeListApi } from '@/api/node'
-import { getListPageApi, getProcessTimeApi } from '@/api/process'
+import {
+  changeStatusApi,
+  getListPageApi,
+  getProcessTimeApi,
+} from '@/api/process'
 import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
 import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { VxeTableInstance } from 'vxe-table'
@@ -178,6 +196,19 @@ async function setProcessInfo(processId: string) {
  */
 const handleEdit = (row: SaveOrUpdateResult) => {
   EvenBus.$emit('openCreateFlowDialog', { row, mode: 'modify' })
+}
+
+/**
+ * 流程暂停和启动
+ */
+const changeProcessStatus = async (row: SaveOrUpdateResult) => {
+  const status =
+    row.status === StatusEnum.START ? StatusEnum.STOP : StatusEnum.START
+  const { success } = await changeStatusApi(row.id!, status)
+  if (success) {
+    ElMessage.success('操作成功')
+    await updateTable(queryParams.value)
+  }
 }
 
 /**
