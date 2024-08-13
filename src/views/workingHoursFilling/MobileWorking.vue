@@ -240,13 +240,13 @@ const getWorkTimeRecordTotal = async () => {
         : `0${currentMonth.value - 1}`
     query.date = `${currentYear.value}-${month}-01`
   }
-  if (!dayDetailMapKey.value.includes(query.date)) {
-    dayDetailMapKey.value.push(query.date)
-    const prevRes = await workTimeRecordTotal(query)
-    prevRes.info.dayDetailList.forEach((item: any) => {
-      dayDetailMap.value[item.workDate] = item
-    })
-  }
+  dayDetailMapKey.value.push(query.date)
+  const prevRes = await workTimeRecordTotal(query)
+  prevRes.info.dayDetailList.forEach((item: any) => {
+    dayDetailMap.value[item.workDate] = item
+  })
+
+  console.log(1)
 
   // 获取下一个月的工时统计
   if (currentMonth.value == 12) {
@@ -259,13 +259,13 @@ const getWorkTimeRecordTotal = async () => {
         : `0${currentMonth.value + 1}`
     query.date = `${currentYear.value}-${month}-01`
   }
-  if (!dayDetailMapKey.value.includes(query.date)) {
-    dayDetailMapKey.value.push(query.date)
-    const nextRes = await workTimeRecordTotal(query)
-    nextRes.info.dayDetailList.forEach((item: any) => {
-      dayDetailMap.value[item.workDate] = item
-    })
-  }
+  dayDetailMapKey.value.push(query.date)
+  const nextRes = await workTimeRecordTotal(query)
+  nextRes.info.dayDetailList.forEach((item: any) => {
+    dayDetailMap.value[item.workDate] = item
+  })
+
+  console.log(2)
 }
 
 const clickDay = (data: any) => {

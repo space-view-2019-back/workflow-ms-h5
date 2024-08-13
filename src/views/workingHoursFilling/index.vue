@@ -408,41 +408,55 @@ const getWorkTimeRecordTotal = async () => {
   }
 
   // 获取上一个月的工时统计
-  if (currentMonth.value == 1) {
-    query.date = `${currentYear.value - 1}-12-01`
-  } else {
-    const month =
-      currentMonth.value > 10
-        ? currentMonth.value - 1
-        : `0${currentMonth.value - 1}`
-    query.date = `${currentYear.value}-${month}-01`
-  }
-  if (!dayDetailMapKey.value.includes(query.date)) {
+  prevTotal(query)
+
+  // 获取下一个月的工时统计
+  nextTotal(query)
+}
+
+/**
+ * 获取上一个月的工时统计
+ */
+const prevTotal = (query: any) => {
+  setTimeout(async () => {
+    if (currentMonth.value == 1) {
+      query.date = `${currentYear.value - 1}-12-01`
+    } else {
+      const month =
+        currentMonth.value > 10
+          ? currentMonth.value - 1
+          : `0${currentMonth.value - 1}`
+      query.date = `${currentYear.value}-${month}-01`
+    }
     dayDetailMapKey.value.push(query.date)
     const prevRes = await workTimeRecordTotal(query)
     prevRes.info.dayDetailList.forEach((item: any) => {
       dayDetailMap.value[item.workDate] = item
     })
-  }
+  }, 1)
+}
 
-  // 获取下一个月的工时统计
-  if (currentMonth.value == 12) {
-    if (currentYear.value + 1 > systemYear) return
-    query.date = `${currentYear.value + 1}-01-01`
-  } else {
-    const month =
-      currentMonth.value > 8
-        ? currentMonth.value + 1
-        : `0${currentMonth.value + 1}`
-    query.date = `${currentYear.value}-${month}-01`
-  }
-  if (!dayDetailMapKey.value.includes(query.date)) {
+/**
+ * 获取下一个月的工时统计
+ */
+const nextTotal = (query: any) => {
+  setTimeout(async () => {
+    if (currentMonth.value == 12) {
+      if (currentYear.value + 1 > systemYear) return
+      query.date = `${currentYear.value + 1}-01-01`
+    } else {
+      const month =
+        currentMonth.value > 8
+          ? currentMonth.value + 1
+          : `0${currentMonth.value + 1}`
+      query.date = `${currentYear.value}-${month}-01`
+    }
     dayDetailMapKey.value.push(query.date)
     const nextRes = await workTimeRecordTotal(query)
     nextRes.info.dayDetailList.forEach((item: any) => {
       dayDetailMap.value[item.workDate] = item
     })
-  }
+  }, 1)
 }
 
 watch([() => currentMonth.value, () => currentYear.value], () => {

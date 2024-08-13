@@ -26,7 +26,7 @@ service.interceptors.request.use(
       )
     }
     if (user.token) {
-      ;(config.headers as any).Authorization = getToken()
+      ;(config.headers as any).WfmsAuthorization = getToken()
     }
     return config
   },
