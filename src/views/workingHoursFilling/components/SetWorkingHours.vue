@@ -166,7 +166,9 @@
                 <div class="text">时</div>
               </div>
 
-              <span v-else class="hours"> {{ children.workTime }} 时 </span>
+              <span v-else class="hours">
+                {{ children.workTime || '--' }} 时
+              </span>
             </div>
           </div>
         </div>
@@ -468,6 +470,9 @@ onMounted(() => {
  * 更新数据
  */
 const setWorkTimeUpdateRecord = async (data: any) => {
+  if (!data.workTime || !data.workTime.trim()) {
+    data.workTime = 0
+  }
   const reg = /^[0-9]\d*$/
   if (!reg.test(data.workTime)) {
     ElMessage.warning('输入有误')

@@ -196,8 +196,32 @@ const getList = async () => {
   tableLoading.value = false
 }
 
+function transformWorkTimeTotal(
+  data: WbsReportTotalRES[]
+): WbsReportTotalRES[] {
+  const transformItem = (item) => {
+    // Transform workTimeTotal
+    const transformed = {
+      ...item,
+      workTimeTotal: item.workTimeTotal == '0' ? '--' : item.workTimeTotal,
+    }
+
+    // Recursively transform children if they exist
+    if (transformed.children && transformed.children.length > 0) {
+      transformed.children = transformed.children.map((child) =>
+        transformItem(child)
+      )
+    }
+
+    return transformed
+  }
+
+  return data.map((item) => transformItem(item))
+}
+
 // WBS 表格
-const setWBSTable = (info: WbsReportTotalRES[]) => {
+const setWBSTable = (data: WbsReportTotalRES[]) => {
+  const info = transformWorkTimeTotal(data)
   const title = info[0]
   gridOptions.data = []
   gridOptions.border = 'none'
@@ -247,6 +271,7 @@ const setWBSTable = (info: WbsReportTotalRES[]) => {
 
       item.detailDataList.forEach((n, _i) => {
         data[`field${_i}`] = n
+        console.log('🚀 ~ item.detailDataList.forEach ~ n:', n)
       })
       if (item.children && item.children.length) {
         deep(item.children)
@@ -346,7 +371,11 @@ const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
   for (let i = 0; i < res.length; i++) {
     if (i > 2) {
       const item = res[i]
+      if (item.workTimeTotal == '0') {
+        item.workTimeTotal = '--'
+      }
       const data = { ...item }
+
       item.detailDataList.forEach((value, index) => {
         data[`field${index}`] = value
       })
@@ -355,8 +384,31 @@ const setWorkTimeReportTotal = (res: WorkTimeReportTotalRES[]) => {
   }
 }
 
+function transformWorkTime(
+  data: WorkTimeReportTotalRES[]
+): WorkTimeReportTotalRES[] {
+  const transformItem = (item) => {
+    const transformed = {
+      ...item,
+      workTime: item.workTime == 0 ? '--' : item.workTime,
+      workTimeOffset: item.workTimeOffset == 0 ? '--' : item.workTimeOffset,
+    }
+
+    if (transformed.children && transformed.children.length > 0) {
+      transformed.children = transformed.children.map((child) =>
+        transformItem(child)
+      )
+    }
+
+    return transformed
+  }
+
+  return data.map((item) => transformItem(item))
+}
+
 // WBS 工期及进展统计表
-const setWBSDurationStatistics = (res: WorkTimeReportTotalRES[]) => {
+const setWBSDurationStatistics = (data: WorkTimeReportTotalRES[]) => {
+  const res = transformWorkTime(data)
   gridOptions.columns = [
     {
       type: 'seq',

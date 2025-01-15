@@ -184,7 +184,6 @@ const backCurrentDay = () => {
 
 const setWeek = () => {
   const weekList = document.querySelectorAll('.el-calendar-table th')
-  console.log(weekList, 'weekList')
 
   if (!weekList.length) {
     return setTimeout(() => {
@@ -264,8 +263,6 @@ const getWorkTimeRecordTotal = async () => {
   nextRes.info.dayDetailList.forEach((item: any) => {
     dayDetailMap.value[item.workDate] = item
   })
-
-  console.log(2)
 }
 
 const clickDay = (data: any) => {
