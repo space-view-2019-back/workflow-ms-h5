@@ -1171,7 +1171,7 @@ const getJoinProcess = async (tarNodeId) => {
     .then((res) => {
       const [process, nodeList] = res
       if (process.success && nodeList.success) {
-        EventBus.$emit('closeDrawer')
+        EventBus.$emit('closeDrawer', true)
         workFlowStore.setCurrentFlow('flowChildData')
         workFlowStore.setDefaultConfig(process.info)
         workFlowStore.setFlowMainData(nodeList.info)

@@ -37,7 +37,7 @@
       >
         <div class="btn-content">
           <svg-icon icon-class="branch" />
-          <span>分支</span>
+          <span>并行分支</span>
         </div>
       </el-button>
     </div>

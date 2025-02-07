@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EvenBus from '@/utils/eventbus'
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import Flowchart from './Flowchart.vue'
@@ -89,10 +90,15 @@ const handleWheelZoom = (event: WheelEvent) => {
 const preventRightClickMenu = (event: MouseEvent) => {
   event.preventDefault() // 阻止右键菜单弹出
 }
+
+const closeFlowDrawer = () => {
+  EvenBus.$emit('closeDrawer')
+}
 </script>
 
 <template>
   <div
+    @click="closeFlowDrawer"
     @mousedown="startDrag"
     @wheel="handleWheelZoom"
     @contextmenu="preventRightClickMenu"

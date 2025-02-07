@@ -5,7 +5,7 @@
 
     <!-- 流程图页：分支结构 -->
     <div class="flow-main" v-if="!isFlowHome">
-      <Flowchart />
+      <FlowDrawer />
       <ScalableFlowchart />
     </div>
 
@@ -25,14 +25,14 @@ import { modeListApi } from '@/api/work'
 import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EventBus from '@/utils/eventbus'
-import ScalableFlowchart from '@/views/flow/drawer/index.vue'
+import FlowDrawer from '@/views/flow/drawer/index.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 
 import JoinFlowNodeDialog from './drawer/JoinFlowNodeDialog.vue'
 import CreateFlowDialog from './flowHome/CreateFlowDialog.vue'
 import FlowHome from './flowHome/index.vue'
 import FlowTools from './flowMain/FlowTools.vue'
-import Flowchart from './flowMain/index.vue'
+import ScalableFlowchart from './flowMain/index.vue'
 import { useOptions } from './hooks/useOptionsList'
 
 const workFlowStore = useWorkFlowStore()
