@@ -3,6 +3,7 @@
     v-model="drawerVisible"
     direction="rtl"
     :show-close="false"
+    :modal="false"
     modal-class="flow-main-el-drawer"
     @open="openDrawer"
     @close="closeDrawer"
@@ -28,15 +29,26 @@ import HeaderSteps from './HeaderSteps.vue'
 const workFlowStore = useWorkFlowStore()
 
 const drawerVisible = ref(false)
+const drawerToggleStatus = ref(false)
 
 const nodeDetails = ref<Card | any>({})
 
 const openDrawer = () => {
   workFlowStore.setDrawerOpen(true)
 }
-const closeDrawer = () => {
-  drawerVisible.value = false
-  workFlowStore.setDrawerOpen(false)
+
+const closeDrawer = (forceClose: boolean = false) => {
+  if (!drawerVisible.value) {
+    return
+  }
+
+  if (!forceClose && drawerToggleStatus.value) {
+    // 抽屉内容切换，无需关闭抽屉，标记状态为完成切换
+    drawerToggleStatus.value = false
+  } else {
+    drawerVisible.value = false
+    workFlowStore.setDrawerOpen(false)
+  }
 }
 
 onMounted(() => {
@@ -44,9 +56,12 @@ onMounted(() => {
     if (!data) return
     nodeDetails.value = data
     drawerVisible.value = true
+    // 如果在打开抽屉的时候，发现抽屉已经是打开的，说明当前操作是切换抽屉内容
+    drawerToggleStatus.value = true
     const flowMain = document.getElementsByClassName('flow-main')[0]
     ;(flowMain as HTMLElement).style['cursor'] = 'default'
   })
+
   EvenBus.$on('closeDrawer', closeDrawer)
 })
 
@@ -55,8 +70,14 @@ onUnmounted(() => {
   EvenBus.$off('closeDrawer')
 })
 </script>
+
 <style lang="scss">
 .flow-main-el-drawer {
+  inset: unset !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: 600px !important;
+
   .el-drawer {
     top: 10vh;
     width: 600px !important;
