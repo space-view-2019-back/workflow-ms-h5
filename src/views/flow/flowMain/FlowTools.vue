@@ -51,7 +51,7 @@
       placement="left-end"
     >
       <template #reference>
-        <el-button type="info" :icon="Warning" @click="scrollToTop"></el-button>
+        <el-button :icon="Warning" @click="scrollToTop"></el-button>
       </template>
       <div class="flow-tools-icon-desc">
         <div class="title">说明</div>
@@ -72,18 +72,18 @@
       </div>
     </el-popover>
     <el-tooltip class="box-item" effect="light" content="返回" placement="left">
-      <el-button type="info" @click="handleBack" :loading="loading">
+      <el-button @click="handleBack" :loading="loading">
         <svg-icon icon-class="back" />
       </el-button>
     </el-tooltip>
-    <el-tooltip
+    <!-- <el-tooltip
       class="box-item"
       effect="light"
       content="滚动到顶部"
       placement="left"
     >
       <el-button type="info" :icon="Top" @click="scrollToTop"></el-button>
-    </el-tooltip>
+    </el-tooltip> -->
     <el-tooltip
       class="box-item"
       effect="light"
@@ -91,7 +91,6 @@
       placement="left"
     >
       <el-button
-        type="info"
         :icon="Refresh"
         @click="refreshProcess"
         :loading="refreshLoading"
