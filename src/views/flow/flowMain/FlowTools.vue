@@ -23,21 +23,21 @@
       <div>
         <span>自然日</span>
         <span class="description-underline">{{
-          workFlowStore.flowMainData?.dayCount || '/'
+          workFlowStore.getFlowData?.dayCount ?? '/'
         }}</span>
         <span>天</span>
       </div>
       <div>
         <span>工作日</span>
         <span class="description-underline">{{
-          workFlowStore.flowMainData?.workCount || '/'
+          workFlowStore.getFlowData?.workCount ?? '/'
         }}</span>
         <span>天</span>
       </div>
       <div>
         <span>休息日</span>
         <span class="description-underline">{{
-          workFlowStore.flowMainData?.holidayCount || '/'
+          workFlowStore.getFlowData?.holidayCount ?? '/'
         }}</span>
         <span>天</span>
       </div>
@@ -229,12 +229,10 @@ const refreshProcess = async () => {
 
     .el-checkbox-group {
       margin-top: 8px;
-      text-align: center;
     }
 
     .flow-tools-top-left-description-list {
       & > div {
-        margin-left: 48px;
         display: flex;
         align-items: center;
         margin-top: 4px;
