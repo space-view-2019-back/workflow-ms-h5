@@ -415,7 +415,7 @@ const joinNode = async () => {
       workFlowStore.setFlowMainData(promise.info)
       const { getCardAndBranchByCardId } = useNodeUtil()
       const { card } = getCardAndBranchByCardId(
-        workFlowStore.getFlowData,
+        workFlowStore.getFlowData.nodeList,
         nodeId
       )
       if (card) {

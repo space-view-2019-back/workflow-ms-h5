@@ -96,7 +96,7 @@ watch(
       <div class="userinfo">
         <div class="userinfo-name">{{ userStore.nickname }}</div>
         <div class="userinfo-techGroup">
-          {{ userStore.deptInfo }} - {{ getTechGroup(userStore.techGroup) }}
+          {{ userStore.deptInfo }}-{{ getTechGroup(userStore.techGroup) }}
         </div>
       </div>
       <el-dropdown trigger="click">

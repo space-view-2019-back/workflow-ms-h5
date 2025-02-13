@@ -188,13 +188,39 @@
           </div>
           <!-- 是否关联流程、节点和被关联 -->
           <div class="join-process-node">
-            <svg-icon
-              icon-class="joinProcess"
-              color="#0c419a"
+            <el-tooltip
+              effect="dark"
+              content="被当前父节点关联"
+              placement="bottom"
+              v-if="isFromParentJoinNode"
+            >
+              <svg-icon icon-class="currentJoinNode" color="#0c419a" />
+            </el-tooltip>
+            <el-tooltip
+              effect="dark"
+              content="被其它父节点关联"
+              placement="bottom"
+              v-if="!isFromParentJoinNode && hasNodeJoin"
+            >
+              <svg-icon icon-class="associated" />
+            </el-tooltip>
+
+            <el-tooltip
+              effect="dark"
+              content="存在关联的流程"
+              placement="bottom"
               v-if="joinProcess?.tarNodeId"
-            />
-            <svg-icon icon-class="joinNode" v-if="hasJoinNode" />
-            <svg-icon icon-class="associated" v-if="hasNodeJoin" />
+            >
+              <svg-icon class="mx-2" icon-class="joinProcess" color="#0c419a" />
+            </el-tooltip>
+            <el-tooltip
+              effect="dark"
+              content="存在关联的节点"
+              placement="bottom"
+              v-if="hasJoinNode"
+            >
+              <svg-icon icon-class="joinNode" />
+            </el-tooltip>
           </div>
         </div>
       </template>
@@ -266,6 +292,15 @@ const appStore = useAppStore()
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 const props = defineProps({
   data: { required: true, type: Object as PropType<Card> },
+})
+
+// 查看被关联节点时，已经被关联的节点都返回true
+const isFromParentJoinNode = computed(() => {
+  if (workFlowStore.currentFlow !== 'FlowNodeData') {
+    return false
+  }
+  const currentJoinNodeIds = workFlowStore.currentJoinNodeIds
+  return currentJoinNodeIds.includes(props.data.id!)
 })
 
 /**
@@ -444,7 +479,7 @@ const joinNode = async () => {
       workFlowStore.setFlowMainData(promise.info)
       const { getCardAndBranchByCardId } = useNodeUtil()
       const { card } = getCardAndBranchByCardId(
-        workFlowStore.getFlowData,
+        workFlowStore.getFlowData.nodeList,
         nodeId
       )
       if (card) {
@@ -559,6 +594,9 @@ function cardToBranch() {
     top: 8px;
     left: 4px;
     display: flex;
+    .svg-icon {
+      margin: 0 2px;
+    }
   }
 
   .card-hover-btns {

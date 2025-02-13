@@ -20,7 +20,7 @@
             </div>
           </div>
           <flow-editor-node
-            v-for="item in flowMainData"
+            v-for="item in flowMainData.nodeList"
             :data="item"
             :key="item.stepId"
           ></flow-editor-node>
@@ -130,7 +130,7 @@ async function addBranch(preNode: Card | Branch) {
   if (!processUpdateTime) return
 
   const { startTime, endTime } = computedAccessTime(
-    workFlowStore.getFlowData,
+    workFlowStore.getFlowData.nodeList,
     preNode.id!
   )
   let newBranch = createBranch(startTime, endTime)
@@ -172,7 +172,7 @@ async function addSiblingBranch(branch: any) {
   let endTime = ''
   if (branch.accessStatus === AccessStatusEnum.NO_ACCESS) {
     // 如果分支是不接入
-    const flow = workFlowStore.getFlowData
+    const flow = workFlowStore.getFlowData.nodeList
     const findIndex = flow.findIndex((e: Card | Branch) => e.id === branch.id)
     const preTargetId = findIndex > 0 ? flow[findIndex - 1].id : null
     const times = computedAccessTime(flow, preTargetId)
@@ -216,8 +216,8 @@ async function delBranch(group: Group) {
   const newProcessTime = await validProcessIsLatest()
   if (!newProcessTime) return
 
-  for (let i = 0; i < flowMainData.value.length; i++) {
-    let element = flowMainData.value[i]
+  for (let i = 0; i < flowMainData.value.nodeList.length; i++) {
+    let element = flowMainData.value.nodeList[i]
     if (element.id && element.id === group.parentId) {
       if (element.children.length < 3) {
         /* 如果当前分支只有2个group,则将剩下的一个转成card */
@@ -277,7 +277,7 @@ async function addCard(card: { propsData: Card; nodeType: NodeTypeEnum }) {
   if (!processUpdateTime) return
 
   const { startTime, endTime } = computedAccessTime(
-    workFlowStore.getFlowData,
+    workFlowStore.getFlowData.nodeList,
     card.propsData.id!
   )
   console.log(startTime, endTime)
@@ -379,7 +379,7 @@ const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
   if (!processUpdateTime) return
 
   const { startTime, endTime } = computedAccessTime(
-    workFlowStore.getFlowData,
+    workFlowStore.getFlowData.nodeList,
     null
   )
   let node: Branch | Card
@@ -439,8 +439,8 @@ async function cardToBranch(card: Card) {
     newBranch = createBranchByCard(card)
     // 如果节点状态是非接入状态，不允许修改
     // const preTargetId =
-    //   findIndex > 0 ? flowMainData.value[findIndex - 1].id : null
-    //   const times = computedAccessTime(flowMainData.value, preTargetId)
+    //   findIndex > 0 ? flowMainData.value.nodeList[findIndex - 1].id : null
+    //   const times = computedAccessTime(flowMainData.value.nodeList, preTargetId)
     // newBranch = createBranchByCard(card,times)
   }
 
@@ -449,14 +449,14 @@ async function cardToBranch(card: Card) {
   if (!processUpdateTime) return
 
   const processId = workFlowStore.getConfig.id!
-  let findIndex = flowMainData.value.findIndex(
+  let findIndex = flowMainData.value.nodeList.findIndex(
     (node: Card) => node.id === card.id
   )
   const { success: success1, info: info1 } = await removeNodeById(card.id!)
   if (!success1) return
   const promise = await setProcessInfo(processId)
   if (findIndex > 0) {
-    const preNode = flowMainData.value[findIndex - 1]
+    const preNode = flowMainData.value.nodeList[findIndex - 1]
     newBranch.preNodeId = preNode.id
   }
   newBranch.processTime = promise?.processUpdateTime || info1.processUpdateTime
@@ -505,10 +505,10 @@ const initSortableItem = (element: Element) => {
       if (!id) return
       const { getCardAndBranchByCardId, getBranchByBranchId } = useNodeUtil()
       const { card, group } = getCardAndBranchByCardId(
-        workFlowStore.getFlowData,
+        workFlowStore.getFlowData.nodeList,
         id
       )
-      const branch = getBranchByBranchId(workFlowStore.getFlowData, id)
+      const branch = getBranchByBranchId(workFlowStore.getFlowData.nodeList, id)
       // 3.拖动的元素存在id，既不是card也不是branch,直接返回
       if (!card && !branch) return
       const parentId = e.item.parentNode?.id

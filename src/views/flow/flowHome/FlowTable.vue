@@ -53,14 +53,12 @@
         </el-button>
         <el-button
           link
-          type="primary"
           style="color: #0c419a"
           @click="handleFlow(row)"
           :loading="row.handleLoading"
           >查看
         </el-button>
         <el-button
-          type="primary"
           v-if="user.isSYS_MANAGE"
           link
           style="color: #0c419a"

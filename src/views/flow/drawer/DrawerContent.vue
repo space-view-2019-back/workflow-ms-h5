@@ -66,7 +66,9 @@
                   :clearable="false"
                   :disabled="
                     Boolean(
-                      !user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly
+                      !user.isSYS_MANAGE ||
+                        workFlowStore.isJoinNodeWatchOnly ||
+                        form.accessStatus === AccessStatusEnum.NO_ACCESS
                     )
                   "
                 />
@@ -81,7 +83,9 @@
                   :clearable="false"
                   :disabled="
                     Boolean(
-                      !user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly
+                      !user.isSYS_MANAGE ||
+                        workFlowStore.isJoinNodeWatchOnly ||
+                        form.accessStatus === AccessStatusEnum.NO_ACCESS
                     )
                   "
                 />
@@ -202,7 +206,8 @@
           v-loading="accessStatusLoading"
           :disabled="
             Boolean(
-              !user.isSYS_MANAGE ||
+              hasNodeJoin ||
+                !user.isSYS_MANAGE ||
                 workFlowStore.isJoinNodeWatchOnly ||
                 accessStatusLoading ||
                 [
@@ -219,7 +224,8 @@
         v-if="
           nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
           workFlowStore.currentFlow === 'flowMainData' &&
-          user.isSYS_MANAGE
+          user.isSYS_MANAGE &&
+          form.accessStatus === AccessStatusEnum.ACCESS
         "
       >
         <div class="associated-sub" v-if="hasJoinProcess">
@@ -231,7 +237,6 @@
               @click="getJoinProcess(item.tarNodeId)"
               >{{ item.joinName }}</el-button
             >
-
             <el-popconfirm
               title="确认删除子流程?"
               :icon="WarningFilled"
@@ -266,7 +271,8 @@
         v-if="
           nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
           workFlowStore.currentFlow === 'flowMainData' &&
-          user.isSYS_MANAGE
+          user.isSYS_MANAGE &&
+          form.accessStatus === AccessStatusEnum.ACCESS
         "
       >
         <el-button
@@ -507,6 +513,7 @@ const getAuth = computed(() => {
     hasJoinNode.value ||
     !dutyUserId ||
     workFlowStore.isJoinNodeWatchOnly ||
+    form.value.accessStatus === AccessStatusEnum.NO_ACCESS ||
     nodeType === NodeTypeEnum.MILEPOST
   ) {
     return false
@@ -543,6 +550,14 @@ const getButtonText = computed(() => {
 const statusLoading = ref(false)
 const handleNodeStatus = async () => {
   statusLoading.value = true
+  if (
+    props.nodeDetails.nodeStatus === StatusEnum.UN_START &&
+    Number(props.nodeDetails.workDuration) === 0
+  ) {
+    ElMessage.error('请先设置预计工期')
+    statusLoading.value = false
+    return
+  }
   try {
     // 如果不是最新数据，需要刷新
     const promise = await isNodeLatest(props.nodeDetails)
@@ -577,7 +592,7 @@ const handleNodeStatus = async () => {
     })
     if (success) {
       let { card: cardRef } = getCardAndBranchByCardId(
-        workFlowStore.getFlowData,
+        workFlowStore.getFlowData.nodeList,
         props.nodeDetails.id!
       )
       if (!cardRef) return
@@ -676,7 +691,7 @@ const changeProcessName = async (name: string) => {
   const { success, info } = await updateNodeApi(params)
   if (success) {
     const { card } = getCardAndBranchByCardId(
-      workFlowStore.getFlowData,
+      workFlowStore.getFlowData.nodeList,
       node.id!
     )
     card!.name = name
@@ -691,6 +706,7 @@ const changeProcessName = async (name: string) => {
 const accessStatusLoading = ref(false)
 const changeAccessStatus = async (val: string | number | boolean) => {
   if (
+    hasNodeJoin.value ||
     !user.isSYS_MANAGE ||
     workFlowStore.isJoinNodeWatchOnly ||
     [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
@@ -962,6 +978,7 @@ const changeWorkDurationDisabled = computed(() => {
       workFlowStore.isJoinNodeWatchOnly ||
       hasJoinNode.value ||
       hasJoinProcess.value ||
+      form.value.accessStatus === AccessStatusEnum.NO_ACCESS ||
       [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
         nodeStatus
       )
@@ -981,7 +998,7 @@ const refuse = async () => {
     refuseText.value
   )
   const { card } = getCardAndBranchByCardId(
-    workFlowStore.getFlowData,
+    workFlowStore.getFlowData.nodeList,
     props.nodeDetails.id!
   )
   card!.nodeStatus = info.nodeStatus
@@ -1014,7 +1031,7 @@ const delay = async () => {
   })
   if (success) {
     const { card } = getCardAndBranchByCardId(
-      workFlowStore.getFlowData,
+      workFlowStore.getFlowData.nodeList,
       props.nodeDetails.id!
     )
     card!.actualStartTime = info.actualStartTime
@@ -1126,6 +1143,7 @@ const createSubProcess = () => {
   ) {
     return
   }
+  console.log(props.nodeDetails)
   workFlowStore.setCurrentNode(props.nodeDetails)
   EventBus.$emit('createChildFlowDialog', props.nodeDetails)
 }
@@ -1143,6 +1161,9 @@ const joinNode = () => {
   ) {
     return
   }
+  const joinNodeIds = joinNodeList.value.map((item) => item.tarNodeId)
+  workFlowStore.setCurrentJoinNodeId('')
+  workFlowStore.setCurrentJoinNodeIds(joinNodeIds)
   workFlowStore.setCurrentNode(props.nodeDetails)
   EventBus.$emit('joinFlowDialog')
 }
@@ -1194,9 +1215,13 @@ const getJoinProcess = async (tarNodeId) => {
 const joinNodeLoading = ref(false)
 // 根据节点id获取流程
 const getFlowByJoinNodeId = async (joinDetail: JoinDetail) => {
-  const { tarNodeId, joinName } = joinDetail
+  const joinNodeIds = joinNodeList.value.map((item) => item.tarNodeId)
+  console.log(joinNodeList.value)
+  console.log(joinDetail.tarNodeId)
+  const { tarNodeId } = joinDetail
   const joinNodeId = tarNodeId
   workFlowStore.setCurrentJoinNodeId(joinNodeId)
+  workFlowStore.setCurrentJoinNodeIds(joinNodeIds)
   workFlowStore.setCurrentNode(props.nodeDetails)
   joinNodeLoading.value = true
   const { success, info } = await getNodeListApi(joinNodeId, true)
@@ -1205,7 +1230,7 @@ const getFlowByJoinNodeId = async (joinDetail: JoinDetail) => {
     workFlowStore.setCurrentFlow('FlowNodeData')
     workFlowStore.setDefaultConfig(null)
     workFlowStore.setFlowMainData(info)
-    const statusInfo = `${workFlowStore.defaultConfig?.name} / ${joinName}（查看被关联的节点）`
+    const statusInfo = `${workFlowStore.defaultConfig?.name} / 查看被关联的节点`
     appStore.setStatusInfo(statusInfo)
   }
   joinNodeLoading.value = false
@@ -1227,7 +1252,7 @@ async function refreshCard() {
   if (promise.success) {
     workFlowStore.setFlowMainData(promise.info)
     const { card } = getCardAndBranchByCardId(
-      workFlowStore.getFlowData,
+      workFlowStore.getFlowData.nodeList,
       props.nodeDetails.id!
     )
     if (card) {
