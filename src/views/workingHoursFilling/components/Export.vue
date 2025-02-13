@@ -8,6 +8,7 @@
           :options="typeOptions"
           :show-all-levels="false"
           class="search-type"
+          @change="restGridOptions"
         />
         <CascaderWithFloatingLabel
           v-if="isShowModel"
@@ -17,6 +18,23 @@
           :show-all-levels="false"
           class="search-model"
         />
+
+        <el-cascader
+          v-if="query.type == '4'"
+          v-model="query.userList"
+          style="width: 160px; margin-right: 32px"
+          :show-all-levels="false"
+          :options="props.deptList"
+          :props="{
+            multiple: true,
+          }"
+          placeholder="请选择用户"
+          collapse-tags
+          collapse-tags-tooltip
+          :max-collapse-tags="1"
+          clearable
+        />
+
         <div class="search-time">
           <DatePickerWithFloatingLabel v-model="query.time" type="daterange" />
         </div>
@@ -30,18 +48,46 @@
       </div>
     </div>
 
-    <div class="table-content">
+    <div class="table-content" v-if="query.type != '4'">
       <vxe-toolbar ref="xToolbar" class="xToolbar"> </vxe-toolbar>
       <vxe-grid
         v-bind="gridOptions"
         ref="TableRef"
         :height="tableHeight"
         :loading="tableLoading"
-      >
-      </vxe-grid>
+      />
     </div>
 
-    <!-- 删除节点 -->
+    <!-- 单人工时统计 -->
+    <div class="table-content" v-if="query.type == '4'">
+      <el-tabs
+        tab-position="left"
+        style="height: 100%"
+        class="demo-tabs"
+        v-model="activeName"
+        @tab-click="tabHandleClick"
+      >
+        <el-tab-pane
+          :label="item?.username"
+          :name="item?.username"
+          :disabled="tableLoading"
+          v-for="(item, index) in singleData"
+          :key="item?.username + index"
+        >
+        </el-tab-pane>
+        <vxe-toolbar ref="xToolbar" class="xToolbar"> </vxe-toolbar>
+        <vxe-grid
+          v-bind="gridOptions"
+          ref="TableRef"
+          :height="tableHeight"
+          :loading="tableLoading"
+        >
+        </vxe-grid>
+      </el-tabs>
+      <!--  -->
+    </div>
+
+    <!-- 导出Excel -->
     <el-dialog v-model="exportVisible" width="480" class="del-dialog">
       导出Excel
 
@@ -64,33 +110,45 @@
 
 <script setup lang="ts">
 import {
+  userWorkTimeReport,
   wbsProgressReport,
   wbsReportTotal,
   workTimeReportTotal,
   workTypeModelList,
 } from '@/api/workingHoursFilling/index'
 import {
+  UserWorkTimeReportRES,
   WbsReportTotalRES,
   WorkTimeReportTotalRES,
   WorkTypeModelList,
 } from '@/api/workingHoursFilling/types'
 import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
 import DatePickerWithFloatingLabel from '@/components/Form/DatePickerWithFloatingLabel.vue'
+import { useElementSize } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
+import { cloneDeep } from 'lodash-es'
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
+
+const props = withDefaults(defineProps<{ deptList: [] }>(), {
+  deptList: () => [],
+})
 
 const query = ref({
   type: '',
   time: '',
   model: '',
+  userList: [],
 })
 
 const typeOptions = [
   { label: 'WBS工时统计', value: 1 },
   { label: 'WBS工期及进展统计表', value: 3 },
   { label: '分类公时', value: 2 },
+  { label: '单人工时统计', value: 4 },
 ]
+
+const activeName = ref('User')
 
 const isShowModel = ref<boolean>(false)
 watch([() => query.value.type], () => {
@@ -152,9 +210,10 @@ const getList = async () => {
   }
 
   params = {
-    endTime: query.value.time[1],
+    endDate: query.value.time[1],
     startDate: query.value.time[0],
     styleId: params.styleId,
+    userList: query.value.userList.map((i: string[]) => i[i.length - 1]),
   }
 
   let res: any = null
@@ -169,7 +228,7 @@ const getList = async () => {
 
   // 设置分类公式表格
   if (query.value.type[0] == '2') {
-    res = await workTimeReportTotal(params.endTime, params.startDate)
+    res = await workTimeReportTotal(params.endDate, params.startDate)
     if (res.info.length) {
       setWorkTimeReportTotal(res.info)
     }
@@ -180,6 +239,19 @@ const getList = async () => {
     res = await wbsProgressReport(params)
     if (res.info.length) {
       setWBSDurationStatistics(res.info)
+    }
+  }
+
+  // 单人工时统计
+  if (query.value.type[0] == '4') {
+    res = await userWorkTimeReport(
+      params.userList,
+      params.endDate,
+      params.startDate
+    )
+    if (res.info.length) {
+      singleData.value = res.info
+      setSingleTable(res.info)
     }
   }
 
@@ -194,6 +266,157 @@ const getList = async () => {
     ]
   }
   tableLoading.value = false
+}
+
+const restGridOptions = () => {
+  singleDataMap.value = {}
+  singleData.value = []
+  query.value.userList = []
+  gridOptions.border = 'none'
+  gridOptions.data = []
+  gridOptions.columns = [
+    { type: 'seq', title: '序号', width: '100' },
+    { field: '-', title: '任务名称' },
+    { field: '-', title: '专业组' },
+  ]
+}
+
+// 单人工时统计
+const singleData = ref<UserWorkTimeReportRES[]>()
+// 单人工时统计Map 数据
+const singleDataMap = ref<{ [key: string]: any }>({})
+const setSingleTable = (res: UserWorkTimeReportRES[]) => {
+  const generateMergedHeaders = (headers: any[], username: string) => {
+    const row1 = headers[0]
+    const row2 = headers[1]
+    const row3 = headers[2]
+    // 合并行
+    const setMergeCell = (data) => {
+      const mergeArr: number[] = []
+      let mask = ''
+      data.detailDataList.forEach((item: string) => {
+        if (!mask) {
+          mask = item
+          mergeArr.push(1)
+          return
+        }
+        if (mask == item) {
+          mergeArr.push(mergeArr[mergeArr.length - 1])
+          return
+        }
+        if (mask != item) {
+          mask = item
+          mergeArr.push(mergeArr[mergeArr.length - 1] + 1)
+        }
+      })
+
+      return mergeArr
+    }
+    const mergeConfig1 = setMergeCell(row1)
+    const mergeConfig2 = setMergeCell(row2)
+
+    const columns = [
+      { width: 100, title: row1.seqNo, field: 'seqNo' },
+      { width: 100, title: row1.workTime, field: 'workTime' },
+      { width: 150, title: row1.factWorkTimeTotal, field: 'factWorkTimeTotal' },
+      { width: 100, title: row1.workTimeTotal, field: 'workTimeTotal' },
+
+      ...row1.detailDataList
+        .map((item, index) => {
+          const row1Mack = mergeConfig1[index]
+          if (row1Mack != mergeConfig1[index + 1]) {
+            return {
+              title: item,
+              minWidth: '150',
+              children: row2.detailDataList
+                .map((i, _index) => {
+                  const row2Mack = mergeConfig2[_index]
+                  if (
+                    mergeConfig1[_index] == row1Mack &&
+                    row2Mack != mergeConfig2[_index + 1]
+                  ) {
+                    return {
+                      title: i,
+                      minWidth: '150',
+                      children: row3.detailDataList
+                        .map((n, _nIndex) => {
+                          if (row2Mack == mergeConfig2[_nIndex]) {
+                            return {
+                              title: n,
+                              minWidth: '150',
+                              field: [`field${_nIndex}`],
+                            }
+                          }
+                        })
+                        .filter((i) => i),
+                    }
+                  }
+                })
+                .filter((i) => i),
+            }
+          }
+        })
+        .filter((i) => i),
+    ]
+
+    const tableData: any[] = []
+    for (let i = 0; i < headers.length; i++) {
+      if (i > 2) {
+        const item = headers[i]
+        if (item.workTimeTotal == '0') {
+          item.workTimeTotal = '--'
+        }
+        const data = { ...item, username }
+
+        item.detailDataList.forEach((value, index) => {
+          data[`field${index}`] = value
+        })
+        tableData?.push(data)
+      }
+    }
+
+    return {
+      columns,
+      data: tableData,
+    }
+  }
+
+  singleDataMap.value = {}
+  res.forEach((item) => {
+    const data = generateMergedHeaders(item.reportVos, item.username)
+    singleDataMap.value[item.username] = data
+  })
+
+  gridOptions.border = true
+
+  if (res[0] && res[0].username) {
+    // 设置默认选中
+    activeName.value = res[0].username
+    gridOptions.data = singleDataMap.value[res[0].username].data
+    gridOptions.columns = singleDataMap.value[res[0].username].columns
+
+    console.log(gridOptions, 'gridOptions')
+  }
+
+  console.log(singleDataMap.value, 'singleDataMap.value')
+}
+
+const tabHandleClick = (tab: { paneName: string }, type?: string) => {
+  console.log('🚀 ~ tabHandleClick ~ type:', type)
+  tableLoading.value = true
+
+  setTimeout(() => {
+    const userName = tab.paneName
+    if (singleDataMap.value[userName]) {
+      gridOptions.data = singleDataMap.value[userName].data
+      gridOptions.columns = singleDataMap.value[userName].columns
+    }
+  }, 10)
+  if (type != 'auto') {
+    setTimeout(() => {
+      tableLoading.value = false
+    }, 500)
+  }
 }
 
 function transformWorkTimeTotal(
@@ -473,6 +696,15 @@ const exportEvent = () => {
   if (!TableRef.value) {
     return
   }
+
+  // 判断是否是单人工时统计
+  if (query.value.type[0] == '4') {
+    if (!query.value.userList || !Array.isArray(query.value.userList)) {
+      return ElMessage.warning('请选择人员')
+    }
+
+    return userWorkTimeReportExport()
+  }
   TableRef.value.setAllTreeExpand(true)
   setTimeout(() => {
     let label = ''
@@ -505,13 +737,73 @@ const exportEvent = () => {
     })
 
     exportVisible.value = false
-  }, 10)
+  }, 1)
+}
+
+// 单人工时统计导出
+const userWorkTimeReportExport = () => {
+  Object.keys(singleDataMap.value).forEach((key, index) => {
+    tableLoading.value = true
+    setTimeout(() => {
+      let label = ''
+      const getModelName = (list, value) => {
+        list.forEach((i) => {
+          if (i.value == value) {
+            label = i.label
+          }
+          if (i.children && i.children.length) {
+            getModelName(i.children, value)
+          }
+        })
+      }
+      getModelName(
+        modelOptions.value,
+        query.value.model[query.value.model.length - 1]
+      )
+      const fileName =
+        `${key} ` +
+        typeOptions.find((i) => i.value == Number(query.value.type))?.label +
+        label +
+        query.value.time[0] +
+        '-' +
+        query.value.time[1]
+
+      tabHandleClick(
+        {
+          paneName: key,
+        },
+        'auto'
+      )
+
+      setTimeout(() => {
+        TableRef.value?.exportData({
+          filename: fileName,
+          sheetName: 'Sheet1',
+          type: 'xlsx',
+        })
+        if (index == Object.keys(singleDataMap.value).length - 1) {
+          setTimeout(() => {
+            tabHandleClick(
+              {
+                paneName: activeName.value,
+              },
+              'auto'
+            )
+            tableLoading.value = false
+          }, 3000)
+        }
+      }, 10)
+    }, 3000 * index)
+  })
+
+  exportVisible.value = false
 }
 </script>
 
 <style scoped lang="scss">
 .export {
   width: 100%;
+  height: calc(100% + 10px);
 }
 
 :deep(.xToolbar) {
@@ -580,6 +872,7 @@ const exportEvent = () => {
 :deep(.table-content) {
   position: relative;
   width: 100%;
+  height: calc(100% - 60px);
   border-top: 1px solid #e8e8e8;
 
   /* 默认显示所有vxe-table的滚动条 */
@@ -616,6 +909,11 @@ const exportEvent = () => {
 
   .vxe-body--row.row--stripe {
     background-color: #f9fbff !important;
+  }
+
+  .el-tabs__header {
+    margin-right: 0;
+    border-top: 1px solid #e8e8e8;
   }
 }
 

@@ -158,7 +158,7 @@
 
     <!-- 导出 -->
     <div v-else class="setting">
-      <Export />
+      <Export :dept-list="deptList" />
     </div>
   </div>
 </template>

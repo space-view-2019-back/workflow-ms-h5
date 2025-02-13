@@ -286,3 +286,16 @@ interface WbsProgressReportRESChild {
   workTime: number
   workTimeOffset: number
 }
+
+export interface UserWorkTimeReportRES {
+  username: string
+  reportVos: ReportVo[]
+}
+
+interface ReportVo {
+  seqNo: string
+  workTime: string
+  factWorkTimeTotal: string
+  workTimeTotal: string
+  detailDataList: string[]
+}

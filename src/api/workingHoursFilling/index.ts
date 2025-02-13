@@ -9,6 +9,7 @@ import {
   ProcessSelectList,
   ShowConfig,
   UserInfo,
+  UserWorkTimeReportRES,
   WbsProgressReportData,
   WbsProgressReportRES,
   WbsReportTotal,
@@ -165,7 +166,25 @@ export function workTimeReportTotal(
   endTime: string,
   startDate: string
 ): Promise<BaseRES<WorkTimeReportTotalRES[]>> {
-  return http.post('/workTime/workTimeReportTotal', { endTime, startDate })
+  return http.post('/workTime/workTimeReportTotal', {
+    endDate: endTime,
+    startDate,
+  })
+}
+
+/**
+ * 单人工时报表
+ */
+export function userWorkTimeReport(
+  userIds: string[],
+  endDate: string,
+  startDate: string
+): Promise<BaseRES<UserWorkTimeReportRES[]>> {
+  return http.post('/workTime/userWorkTimeReport', {
+    endDate,
+    startDate,
+    userIds,
+  })
 }
 
 /**
