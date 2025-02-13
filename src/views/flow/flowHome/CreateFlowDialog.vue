@@ -72,6 +72,27 @@
           </el-icon>
         </div>
       </el-form-item>
+      <el-form-item
+        label="结束时间："
+        prop="endTime"
+        v-if="mode !== 'createChildFlow'"
+      >
+        <div class="startTime">
+          <el-date-picker
+            :disabled="Boolean(form.nodeId)"
+            v-model="form.endTime"
+            type="datetime"
+            placeholder="请选择结束时间"
+            format="YYYY/MM/DD HH:mm"
+            value-format="YYYY-MM-DD HH:00:00"
+            popper-class="startTime-popper"
+            :min-date="form.startTime"
+          />
+          <el-icon class="datetime-suffix-icon">
+            <WarningFilled />
+          </el-icon>
+        </div>
+      </el-form-item>
       <el-form-item label="★ 说明：" prop="starDesc">
         <el-input
           v-model="form.starDesc"
@@ -181,11 +202,13 @@ const workFlowStore = useWorkFlowStore()
 const appStore = useAppStore()
 const user = useUserStore()
 
-const mode = ref<'create' | 'modify' | 'copy'>('create')
+const mode = ref<'create' | 'createChildFlow' | 'modify' | 'copy'>('create')
 
 const getMode = computed(() => {
   if (mode.value === 'create') {
     return '流程创建'
+  } else if (mode.value === 'createChildFlow') {
+    return '创建子流程'
   } else if (mode.value === 'modify') {
     return '编辑流程'
   } else {
@@ -240,6 +263,24 @@ const rules = reactive<FormRules>({
       trigger: 'change',
     },
   ],
+  endTime: [
+    {
+      type: 'date',
+      required: true,
+      message: '请选择结束时间',
+      trigger: 'change',
+    },
+    {
+      validator: (_: any, value: any, callback: any) => {
+        if (form.value.startTime && value && value < form.value.startTime) {
+          callback(new Error('结束时间不能早于开始时间'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'change',
+    },
+  ],
   starDesc: [
     { required: true, message: '请输入说明', trigger: 'blur' },
     { min: 1, max: 999, message: '1-999字之内', trigger: 'blur' },
@@ -274,6 +315,7 @@ const baseForm = {
   name: '',
   holidayCfg: [],
   startTime: '',
+  endTime: '',
   starDesc:
     '表示由本专业组设计师负责的工作项目，项目办产保助理参与并给予标准规范上的指导，对输出结果进行审查，形成产保审查记录。',
   squareDesc: '表示由项目办产保助理直接负责的产保工作项目。',
@@ -334,7 +376,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
     if (valid) {
       loading.value = true
       try {
-        if (mode.value === 'create') {
+        if (mode.value === 'create' || mode.value === 'createChildFlow') {
           let promise: BasicModel<any>
           let formData = formatFormData(form.value)
           if (form.value.nodeId) {
@@ -352,7 +394,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
             // 赋值joinProcessName和joinProcessId
             const { getCardAndBranchByCardId } = useNodeUtil()
             const { card } = getCardAndBranchByCardId(
-              workFlowStore.flowMainData,
+              workFlowStore.flowMainData.nodeList,
               form.value.nodeId!
             )
             if (!card!.nodeJoinDetail) {
@@ -435,7 +477,7 @@ function resetSecond(timeString: string) {
 
 interface Process {
   row?: SaveOrUpdateResult
-  mode: 'create' | 'modify' | 'copy'
+  mode: 'create' | 'createChildFlow' | 'modify' | 'copy'
 }
 
 onMounted(() => {
@@ -471,7 +513,7 @@ onMounted(() => {
 
   // 创建子流程, 子流程的开始时间等于主流程的预计最早开始时间
   EvenBus.$on('createChildFlowDialog', (card: Card) => {
-    mode.value = 'create'
+    mode.value = 'createChildFlow'
     form.value = cloneDeep(baseForm)
     form.value.nodeId = card.id!
     const { styleId, techGroup, systemGroup, holidayCfg, defApplyUserId } =
@@ -499,6 +541,7 @@ onUnmounted(() => {
 </script>
 <style lang="scss">
 .create-flow-dialog {
+  margin-top: 8vh;
   .el-dialog__title {
     font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
     font-size: 14px;
@@ -536,13 +579,13 @@ onUnmounted(() => {
 
         .el-input__wrapper {
           .el-input__suffix {
-            .el-icon.clear-icon {
+            .el-input__icon {
               display: none;
             }
           }
 
           &:hover .el-input__suffix {
-            .el-icon.clear-icon {
+            .el-input__icon {
               display: flex;
             }
           }
@@ -573,13 +616,13 @@ onUnmounted(() => {
 
           .el-input__wrapper {
             .el-input__suffix {
-              .el-icon.clear-icon {
+              .el-input__icon {
                 display: none;
               }
             }
 
             &:hover .el-input__suffix {
-              .el-icon.clear-icon {
+              .el-input__icon {
                 display: flex;
                 margin-right: 18px;
               }

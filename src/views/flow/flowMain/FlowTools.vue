@@ -1,6 +1,6 @@
 <template>
   <!-- 透视功能切换 -->
-  <div class="flow-tools-switch">
+  <div class="flow-tools-top-left">
     <div style="position: relative">
       <span class="select-label">模式选择</span>
       <el-select :model-value="perspectiveMode" @change="changeMode">
@@ -8,9 +8,48 @@
         <el-option :key="2" label="透视模式" :value="true" />
       </el-select>
     </div>
+    <!-- 只有在主流程和关联流程时显示，关联节点时不显示 -->
+    <el-checkbox-group
+      v-if="
+        ['flowMainData', 'flowChildData'].includes(workFlowStore.currentFlow)
+      "
+      disabled
+      :model-value="workFlowStore.defaultConfig?.holidayCfg || []"
+    >
+      <el-checkbox :value="HolidayEnum.Holiday">节假日</el-checkbox>
+      <el-checkbox :value="HolidayEnum.Weekend">周末</el-checkbox>
+    </el-checkbox-group>
+    <div class="flow-tools-top-left-description-list">
+      <div>
+        <span>自然日</span>
+        <span class="description-underline">{{
+          workFlowStore.flowMainData?.dayCount || '/'
+        }}</span>
+        <span>天</span>
+      </div>
+      <div>
+        <span>工作日</span>
+        <span class="description-underline">{{
+          workFlowStore.flowMainData?.workCount || '/'
+        }}</span>
+        <span>天</span>
+      </div>
+      <div>
+        <span>休息日</span>
+        <span class="description-underline">{{
+          workFlowStore.flowMainData?.holidayCount || '/'
+        }}</span>
+        <span>天</span>
+      </div>
+    </div>
   </div>
   <div class="flow-tools-corner-buttons">
-    <el-popover :width="456" :show-arrow="false" placement="left-end">
+    <el-popover
+      v-if="Boolean(defaultConfig)"
+      :width="456"
+      :show-arrow="false"
+      placement="left-end"
+    >
       <template #reference>
         <el-button type="info" :icon="Warning" @click="scrollToTop"></el-button>
       </template>
@@ -32,23 +71,40 @@
         </div>
       </div>
     </el-popover>
-    <el-button type="info" @click="handleBack" :loading="loading">
-      <svg-icon icon-class="back" />
-    </el-button>
-    <el-button type="info" :icon="Top" @click="scrollToTop"></el-button>
-    <el-button
-      type="info"
-      :icon="Refresh"
-      @click="refreshProcess"
-      :loading="refreshLoading"
-      v-debounce
-    ></el-button>
+    <el-tooltip class="box-item" effect="light" content="返回" placement="left">
+      <el-button type="info" @click="handleBack" :loading="loading">
+        <svg-icon icon-class="back" />
+      </el-button>
+    </el-tooltip>
+    <el-tooltip
+      class="box-item"
+      effect="light"
+      content="滚动到顶部"
+      placement="left"
+    >
+      <el-button type="info" :icon="Top" @click="scrollToTop"></el-button>
+    </el-tooltip>
+    <el-tooltip
+      class="box-item"
+      effect="light"
+      content="刷新流程"
+      placement="left"
+    >
+      <el-button
+        type="info"
+        :icon="Refresh"
+        @click="refreshProcess"
+        :loading="refreshLoading"
+        v-debounce
+      ></el-button>
+    </el-tooltip>
   </div>
 </template>
 
 <script setup lang="ts">
 import { getNodeListApi } from '@/api/node'
 import { getProcessTimeApi } from '@/api/process'
+import { HolidayEnum } from '@/api/process/types'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
@@ -89,7 +145,7 @@ const handleBack = async () => {
         const { getCardAndBranchByCardId } = useNodeUtil()
         if (workFlowStore.currentNode!.id) {
           const { card } = getCardAndBranchByCardId(
-            workFlowStore.flowMainData,
+            workFlowStore.flowMainData.nodeList,
             workFlowStore.currentNode!.id
           )
           EventBus.$emit('showDrawer', card)
@@ -126,15 +182,35 @@ const refreshProcess = async () => {
   refreshLoading.value = true
   try {
     let processId = ''
+    let node: boolean | undefined = void 0
+    let canSort = true
     if (workFlowStore.currentFlow === 'FlowNodeData') {
-      processId = workFlowStore.currentJoinNodeId
+      canSort = false
+      if (workFlowStore.currentJoinNodeId) {
+        // 值存在时，是点击节点过去的
+        processId = workFlowStore.currentJoinNodeId
+        node = true
+      } else {
+        // 值不存在时，是点击‘关联流程节点’过去的，流程id从workFlowStore.defaultChildConfig.id获取
+        processId = workFlowStore.defaultChildConfig!.id!
+      }
     } else {
+      canSort = true
       processId = workFlowStore.getConfig.id!
     }
-    const { success, info } = await getNodeListApi(processId)
+    const { success, info } = await getNodeListApi(processId, node)
     if (success) {
-      workFlowStore.setFlowMainData(info)
-      await setProcessInfo(processId)
+      // node为true时，不初始化排序,
+      workFlowStore.setFlowMainData(info, canSort)
+      if (node) {
+        // 此时processId为节点id
+        if (info && info.length > 0) {
+          const tempProcessId = info[0].processId
+          await setProcessInfo(tempProcessId)
+        }
+      } else {
+        await setProcessInfo(processId)
+      }
       ElMessage.success('流程刷新成功')
     }
   } finally {
@@ -144,12 +220,35 @@ const refreshProcess = async () => {
 </script>
 <style lang="scss">
 .flow-tools {
-  &-switch {
+  &-top-left {
     position: absolute;
     top: 20px;
     left: 20px;
     z-index: 9;
     width: 240px;
+
+    .el-checkbox-group {
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .flow-tools-top-left-description-list {
+      & > div {
+        margin-left: 48px;
+        display: flex;
+        align-items: center;
+        margin-top: 4px;
+        font-size: 14px;
+        color: #626264;
+        .description-underline {
+          color: #0c419a;
+          margin: 0 4px;
+          min-width: 32px;
+          text-align: center;
+          border-bottom: 1px solid #626264;
+        }
+      }
+    }
 
     .select-label {
       position: absolute;
@@ -232,8 +331,9 @@ const refreshProcess = async () => {
     align-items: center;
 
     .el-button {
-      height: 20px;
-      padding: 3px;
+      height: 28px;
+      width: 28px;
+      padding: 0px;
       margin: 0;
 
       // 排除第一个button

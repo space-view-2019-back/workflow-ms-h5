@@ -6,7 +6,7 @@ import { BasicModel, NodeLogsType, Operation, UpdateNode } from './types'
 
 /**
  * 获取流程节点列表
- * node为false时，id为节点id(joinNodeId)，否则为流程id(processId)
+ * node为true时，id为节点id(joinNodeId)，不传或否则为流程id(processId)
  */
 export function getNodeListApi(
   id: string,

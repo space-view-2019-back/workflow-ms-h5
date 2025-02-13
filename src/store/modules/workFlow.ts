@@ -27,7 +27,8 @@ interface State {
   defaultChildConfig: SaveOrUpdateResult | null // 只有在FlowNodeData模式的查看模式情况下，设置为null
   currentFlow: 'flowMainData' | 'flowChildData' | 'FlowNodeData' // 主流程 | 节点关联流程 | 节点关联节点
   currentNode: Card | null // 用于记录主分支在关联流程或节点展示时的节点
-  currentJoinNodeId: string // FlowNodeData 模式下，存储关联节点的joinNodeId
+  currentJoinNodeId: string // FlowNodeData 模式下，存储关联节点的joinNodeId, 点击的节点
+  currentJoinNodeIds: Array<string> // 查看节点关联节点信息时，把当前所有关联的节点id都带过去
   flowMainData: any
   flowChildData: any
   endTime: string
@@ -55,6 +56,7 @@ export const useWorkFlowStore = defineStore({
     currentFlow: 'flowMainData',
     currentNode: null,
     currentJoinNodeId: '',
+    currentJoinNodeIds: [],
     flowMainData: [],
     flowChildData: [],
     endTime: '',
@@ -87,7 +89,7 @@ export const useWorkFlowStore = defineStore({
       if (this.currentFlow === 'flowMainData') {
         return this.defaultConfig?.name || ''
       } else {
-        return `${this.defaultConfig?.name || ''} / ${this.defaultChildConfig!.name}`
+        return `${this.defaultConfig?.name || ''} / ${this.defaultChildConfig?.name}`
       }
     },
     getConfig(): SaveOrUpdateResult {
@@ -142,7 +144,10 @@ export const useWorkFlowStore = defineStore({
     setCurrentJoinNodeId(value: string) {
       this.currentJoinNodeId = value
     },
-    setFlowMainData(value: any) {
+    setCurrentJoinNodeIds(value: string[]) {
+      this.currentJoinNodeIds = value
+    },
+    setFlowMainData(value: any, isInitSort: boolean = true) {
       this.setRandomKey()
       if (this.currentFlow === 'flowMainData') {
         this.flowMainData = value
@@ -150,7 +155,7 @@ export const useWorkFlowStore = defineStore({
         this.flowChildData = value
       }
       // 重新初始化拖拽事件
-      EventBus.$emit('initSortable')
+      isInitSort && EventBus.$emit('initSortable')
     },
     setProcessInfo(value: ProcessInfo) {
       if (this.currentFlow === 'flowMainData') {
