@@ -93,7 +93,7 @@ const showExport = () => {
               @click="showExport"
             >
               <img src="@/assets/icons/preview.svg" alt="" />
-              预览
+              工时报表
             </el-button>
 
             <el-button

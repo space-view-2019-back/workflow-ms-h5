@@ -66,6 +66,36 @@ export function listConstantRoutes() {
         ],
       },
       {
+        path: '/processExamine',
+        component: 'Layout',
+        redirect: '/processExamine/index',
+        meta: {
+          icon: 'system',
+          hidden: false,
+          alwaysShow: false,
+          isFirstLevelMenu: false,
+          roles: ['sys_manage', 'common_user'],
+          keepAlive: true,
+        },
+        children: [
+          {
+            path: '/processExamine',
+            component: 'processExamine/index',
+            name: 'processExamine',
+            meta: {
+              isFirstLevelMenu: true,
+              jumpLink: '/processExamine',
+              title: '流程审批',
+              icon: 'system',
+              hidden: false,
+              alwaysShow: false,
+              roles: ['sys_manage', 'common_user'],
+              keepAlive: true,
+            },
+          },
+        ],
+      },
+      {
         path: '/user',
         component: 'Layout',
         meta: {

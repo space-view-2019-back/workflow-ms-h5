@@ -14,7 +14,7 @@
       @blur="handleFocus(false)"
       v-bind="$attrs"
       placeholder=" "
-      value-format="YYYY-MM-DD"
+      :value-format="props.valueFormat"
       type="daterange"
       :teleported="false"
       :range-separator="props.rangeSeparator"
@@ -42,6 +42,7 @@ type PropsType = {
   startPlaceholder?: string
   endPlaceholder?: string
   rangeSeparator?: string
+  valueFormat?: string
 }
 const props = withDefaults(defineProps<PropsType>(), {
   options: () => [],
@@ -49,6 +50,7 @@ const props = withDefaults(defineProps<PropsType>(), {
   startPlaceholder: ' ',
   endPlaceholder: ' ',
   rangeSeparator: '-',
+  valueFormat: 'YYYY-MM-DD',
 })
 
 const emits = defineEmits(['update:modelValue', 'change'])
