@@ -9,6 +9,21 @@ body,
   height: 100%;
 }
 
+body {
+  &::after {
+    content: '本系统为非涉密信息系统，不得涉及国家秘密、工作秘密和敏感信息。';
+    position: fixed;
+    bottom: 10px;
+    right: 0;
+    width: 100%;
+    text-align: center;
+    color: #ff0400;
+    font-size: 12px;
+    z-index: 9999;
+    pointer-events: none;
+  }
+}
+
 * {
   /* 设置字体微软雅黑 */
   font-family: 'Microsoft Yahei', sans-serif;
