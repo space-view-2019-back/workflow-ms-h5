@@ -64,7 +64,7 @@
             type="datetime"
             placeholder="请选择开始时间"
             format="YYYY/MM/DD HH:mm"
-            value-format="YYYY-MM-DD HH:00:00"
+            value-format="YYYY-MM-DD HH:mm:00"
             popper-class="startTime-popper"
           />
           <el-icon class="datetime-suffix-icon">
@@ -84,7 +84,7 @@
             type="datetime"
             placeholder="请选择结束时间"
             format="YYYY/MM/DD HH:mm"
-            value-format="YYYY-MM-DD HH:00:00"
+            value-format="YYYY-MM-DD HH:mm:00"
             popper-class="startTime-popper"
             :min-date="form.startTime"
           />
@@ -542,6 +542,7 @@ onUnmounted(() => {
 <style lang="scss">
 .create-flow-dialog {
   margin-top: 8vh;
+
   .el-dialog__title {
     font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
     font-size: 14px;
@@ -650,15 +651,15 @@ onUnmounted(() => {
 }
 
 .startTime-popper {
-  .el-time-spinner {
-    .el-time-spinner__wrapper:nth-child(1) {
-      width: 100% !important;
-    }
+  // .el-time-spinner {
+  //   .el-time-spinner__wrapper:nth-child(1) {
+  //     width: 100% !important;
+  //   }
 
-    .el-time-spinner__wrapper:nth-child(2) {
-      display: none !important;
-    }
-  }
+  //   .el-time-spinner__wrapper:nth-child(2) {
+  //     display: none !important;
+  //   }
+  // }
 }
 </style>
 <style lang="scss" scoped>
