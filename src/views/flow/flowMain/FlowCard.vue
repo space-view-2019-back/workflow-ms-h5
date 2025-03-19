@@ -413,8 +413,10 @@ const formatTime = (time: string) => {
 }
 
 const formatDuration = (workDuration: number | string) => {
-  let days = Math.floor(Number(workDuration) / 24)
-  let hours = Number(workDuration) % 24
+  // 将分钟转换为天和小时
+  const totalMinutes = Number(workDuration)
+  let days = Math.floor(totalMinutes / (24 * 60))
+  let hours = Math.floor((totalMinutes % (24 * 60)) / 60)
   return `${days}天${hours}小时`
 }
 
@@ -594,6 +596,7 @@ function cardToBranch() {
     top: 8px;
     left: 4px;
     display: flex;
+
     .svg-icon {
       margin: 0 2px;
     }
@@ -744,20 +747,6 @@ function cardToBranch() {
         font-size: 16px;
       }
     }
-  }
-
-  &::after {
-    position: absolute;
-    top: 18px;
-    left: -3px;
-    z-index: -1;
-    width: 10px;
-    height: 10px;
-    content: '';
-    background-color: #fff;
-    border-top: solid 4px #fff;
-    border-right: solid 4px #fff;
-    transform: rotate(-135deg);
   }
 }
 

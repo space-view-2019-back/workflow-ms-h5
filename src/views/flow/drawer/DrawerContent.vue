@@ -655,8 +655,8 @@ const initForm = (newValue: Card) => {
 
   // 回显工期
   let workDuration = Number(newValue.workDuration || 0)
-  estimatedDuration.value.days = Math.floor(workDuration / 24)
-  estimatedDuration.value.hours = workDuration % 24
+  estimatedDuration.value.days = Math.floor(workDuration / (24 * 60))
+  estimatedDuration.value.hours = Math.floor((workDuration % (24 * 60)) / 60)
 
   // 表单回显
   form.value.techGroup = newValue.techGroup as TechGroupTypeEnum
@@ -850,9 +850,9 @@ const actualDuration = computed(() => {
   let actualStartTime = props.nodeDetails.actualStartTime
   let actualEndTime = props.nodeDetails.actualEndTime
   if (!actualStartTime || !actualEndTime) return
-  let duration = dateUtil.duration(actualStartTime, actualEndTime, 'hours')
-  const days = Math.floor(duration / 24) || 0
-  const hours = duration % 24 || 0
+  let duration = dateUtil.duration(actualStartTime, actualEndTime, 'minutes')
+  const days = Math.floor(duration / (24 * 60)) || 0
+  const hours = Math.floor((duration % (24 * 60)) / 60) || 0
   return `${days}天${hours}小时`
 })
 
@@ -892,9 +892,9 @@ const changeWorkDuration = async (
 
   let workDuration = 0
   if (type === 'day') {
-    workDuration = (value || 0) * 24 + estimatedDuration.value.hours
+    workDuration = (value || 0) * 24 * 60 + estimatedDuration.value.hours * 60
   } else {
-    workDuration = estimatedDuration.value.days * 24 + (value || 0)
+    workDuration = estimatedDuration.value.days * 24 * 60 + (value || 0) * 60
   }
   durationLoading.value = true
   try {

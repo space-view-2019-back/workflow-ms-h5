@@ -362,8 +362,10 @@ const formatTime = (time: string) => {
 }
 
 const formatDuration = (workDuration: number | string) => {
-  let days = Math.floor(Number(workDuration) / 24)
-  let hours = Number(workDuration) % 24
+  // 将分钟转换为天和小时
+  const totalMinutes = Number(workDuration)
+  let days = Math.floor(totalMinutes / (24 * 60))
+  let hours = Math.floor((totalMinutes % (24 * 60)) / 60)
   return `${days}天${hours}小时`
 }
 
