@@ -451,7 +451,12 @@ const getDDWorkingHours = async () => {
     query['userId'] = props.userId[props.userId.length - 1]
   }
   const res = await getDingWorkTime(query)
-  ddWorkTime.value = res.info || 0
+  if (res.code == -100) {
+    // @ts-ignore
+    ddWorkTime.value = res.msg
+  } else {
+    ddWorkTime.value = res.info || 0
+  }
 }
 
 watch([() => props.userTargetTime, () => props.userId], () => {
@@ -473,7 +478,7 @@ const setWorkTimeUpdateRecord = async (data: any) => {
   if (!data.workTime || !data.workTime.trim()) {
     data.workTime = 0
   }
-  const reg = /^[0-9]\d*$/
+  const reg = /^\d+(\.\d+)?$/
   if (!reg.test(data.workTime)) {
     ElMessage.warning('输入有误')
     return
