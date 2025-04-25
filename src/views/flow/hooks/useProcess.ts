@@ -132,7 +132,7 @@ function computedBranchInnerNodeTime(branch: Branch, card: Card) {
       )
     })
   if (preAccessNode) {
-    startTime = preAccessNode.scheduledEndTime
+    startTime = preAccessNode.scheduledLastEndTime
   } else {
     startTime = branch.scheduledStartTime
   }
@@ -148,7 +148,7 @@ function computedBranchInnerNodeTime(branch: Branch, card: Card) {
   if (postAccessNode) {
     endTime = postAccessNode.scheduledLastStartTime
   } else {
-    endTime = branch.scheduledEndTime
+    endTime = branch.scheduledLastEndTime
   }
   return {
     startTime,
