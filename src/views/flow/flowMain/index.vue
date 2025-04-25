@@ -106,7 +106,7 @@ const closeFlowDrawer = () => {
     :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'"
   >
     <div
-      class="select-none overflow-hidden"
+      class="select-none"
       :style="{
         transform: `translate(${dragOptions.posX}px, ${dragOptions.posY}px) scale(${dragOptions.scale})`,
       }"
