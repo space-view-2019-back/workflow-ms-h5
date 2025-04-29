@@ -42,6 +42,12 @@
         <div class="node-attribute-content">
           <div class="square-inner flex">
             <div class="item">
+              <div
+                class="absolute left-8 top-8 scale-90 text-red-500"
+                v-if="isOverFlow(nodeDetails.scheduledStartTime)"
+              >
+                已超过流程结束时间！
+              </div>
               <div>预计最早开始时间</div>
               <div
                 class="time"
@@ -92,6 +98,12 @@
               </div>
             </div>
             <div class="item">
+              <div
+                class="absolute left-8 top-8 scale-90 text-red-500"
+                v-if="isOverFlow(nodeDetails.scheduledEndTime)"
+              >
+                已超过流程结束时间！
+              </div>
               <div>预计最早结束时间</div>
               <div
                 class="time"
@@ -106,6 +118,12 @@
               </div>
             </div>
             <div class="item">
+              <div
+                class="absolute left-8 top-8 scale-90 text-red-500"
+                v-if="isOverFlow(nodeDetails.scheduledLastStartTime)"
+              >
+                已超过流程结束时间！
+              </div>
               <div>预计最晚开始时间</div>
               <div
                 class="time"
@@ -145,6 +163,12 @@
               </div>
             </div>
             <div class="item">
+              <div
+                class="absolute left-8 top-8 scale-90 text-red-500"
+                v-if="isOverFlow(nodeDetails.scheduledLastEndTime)"
+              >
+                已超过流程结束时间！
+              </div>
               <div>预计最晚结束时间</div>
               <div
                 class="time"
@@ -448,6 +472,7 @@ import {
   Top,
   WarningFilled,
 } from '@element-plus/icons-vue'
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash-es'
 import { PropType, computed, nextTick, ref, watch } from 'vue'
@@ -491,6 +516,15 @@ const getNodeTypeLabel = (nodeType: NodeTypeEnum) => {
       return ''
   }
 }
+
+/**
+ * 判断当前时间是否在流程结束时间之后
+ */
+const isOverFlow = (time: string) => {
+  const flowEndTime = dayjs(workFlowStore.getProcessInfo?.processEndTime)
+  return dayjs(time).isAfter(flowEndTime)
+}
+
 /**
  * 节点按钮
  */
@@ -1335,6 +1369,7 @@ async function refreshCard() {
           padding: 6px;
 
           .item {
+            position: relative;
             width: calc(98% / 3);
             height: calc(98% / 3);
             margin-right: 1%;
