@@ -53,7 +53,7 @@ export interface SaveOrUpdateResult extends saveOrUpdate {
  * 获取流程列表
  */
 export interface QueryParams {
-  style: string | null
+  styleId: string | null
   techGroup: string | null
   name: string | null
   status: string | null

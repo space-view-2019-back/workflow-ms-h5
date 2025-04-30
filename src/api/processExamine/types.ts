@@ -40,4 +40,6 @@ export interface Record {
   applyUser: string
   delayDescription: string
   description: string
+  processId: string
+  reqId: string
 }

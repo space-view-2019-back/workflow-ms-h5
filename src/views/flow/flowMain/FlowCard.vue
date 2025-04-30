@@ -158,6 +158,7 @@
               effect="dark"
               content="删除节点"
               placement="bottom"
+              v-if="!appStore.gotoFlowInfo?.processId"
             >
               <el-button
                 :disabled="getDelDisabled"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onBeforeMount, ref } from 'vue'
+import { useAppStore } from '@/store/modules/app'
+import EventBus from '@/utils/eventbus'
+import { onBeforeMount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 interface MenuType {
@@ -15,15 +17,34 @@ const props = defineProps({
   },
 })
 
+const appStore = useAppStore()
+
 const route = useRoute()
 const router = useRouter()
 
+// EventBus.$on('goFlowHome',
 const currentTitle = ref<string>('')
 const handleMenu = (item: MenuType) => {
+  if (currentTitle.value === item.title && item.jumpLink === '/system/flow') {
+    EventBus.$emit('goFlowHome')
+  }
+
   currentTitle.value = item.title
   router.push({ path: item.jumpLink })
 }
+
+watch([() => appStore.gotoFlowInfo], () => {
+  if (appStore.gotoFlowInfo?.reqId) {
+    const item = props.menuListRef.find((i) => i.jumpLink == '/system/flow')
+    if (item) {
+      handleMenu(item)
+    }
+  }
+})
+
 onBeforeMount(() => {
+  console.log(props.menuListRef, '--props.menuListRef--')
+
   const path = route.path
   const findMenu = props.menuListRef.find((v) => v.jumpLink === path)
   if (findMenu) {

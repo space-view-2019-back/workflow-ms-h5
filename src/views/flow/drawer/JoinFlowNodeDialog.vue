@@ -127,7 +127,7 @@ EvenBus.$on('joinFlowDialog', async () => {
 const updateTable = async () => {
   tableLoading.value = true
   const { success, info } = await getListPageApi({
-    style: formatStyle(queryParams.style),
+    styleId: formatStyle(queryParams.style),
     techGroup: queryParams.techGroup || null,
     name: queryParams.name || null,
     status: queryParams.status || null,

@@ -110,7 +110,7 @@ import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EventBus from '@/utils/eventbus'
 import { Refresh, StarFilled, Top, Warning } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useNodeUtil } from '../hooks/useNode'
 
@@ -125,6 +125,17 @@ const changeMode = (mode: any) => {
 const defaultConfig = computed(() => workFlowStore.getConfig)
 
 const emit = defineEmits(['goFlowHome'])
+
+onMounted(() => {
+  EventBus.$on('goFlowHome', () => {
+    emit('goFlowHome')
+    workFlowStore.setInitState()
+    appStore.setStatusInfo('流程总览')
+  })
+})
+onBeforeUnmount(() => {
+  EventBus.$off('goFlowHome')
+})
 
 const loading = ref(false)
 const handleBack = async () => {

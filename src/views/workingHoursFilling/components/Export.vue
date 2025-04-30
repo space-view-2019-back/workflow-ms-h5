@@ -899,7 +899,8 @@ const userWorkTimeReportExport = () => {
 
   .vxe-header--column {
     background-color: #fff !important;
-    background-image: linear-gradient(#ebeef5, #ebeef5),
+    background-image:
+      linear-gradient(#ebeef5, #ebeef5),
       linear-gradient(var(#ebeef5), var(#ebeef5));
   }
 
@@ -933,5 +934,10 @@ const userWorkTimeReportExport = () => {
       color: #0c419a;
     }
   }
+}
+
+:deep(.vxe-table--scroll-x-virtual),
+:deep(.vxe-table--scroll-y-virtual) {
+  display: none;
 }
 </style>

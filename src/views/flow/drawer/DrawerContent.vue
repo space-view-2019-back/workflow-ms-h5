@@ -10,7 +10,11 @@
           v-model="form.name"
           @change="changeProcessName"
           :disabled="
-            Boolean(!user.isSYS_MANAGE || workFlowStore.isJoinNodeWatchOnly)
+            Boolean(
+              !user.isSYS_MANAGE ||
+                workFlowStore.isJoinNodeWatchOnly ||
+                getDisableEdit
+            )
           "
         >
           <template
@@ -68,7 +72,8 @@
                     Boolean(
                       !user.isSYS_MANAGE ||
                         workFlowStore.isJoinNodeWatchOnly ||
-                        form.accessStatus === AccessStatusEnum.NO_ACCESS
+                        form.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                        getDisableEdit
                     )
                   "
                 />
@@ -85,7 +90,8 @@
                     Boolean(
                       !user.isSYS_MANAGE ||
                         workFlowStore.isJoinNodeWatchOnly ||
-                        form.accessStatus === AccessStatusEnum.NO_ACCESS
+                        form.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                        getDisableEdit
                     )
                   "
                 />
@@ -128,7 +134,7 @@
                   :max="999"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'day')"
-                  :disabled="changeWorkDurationDisabled"
+                  :disabled="changeWorkDurationDisabled || getDisableEdit"
                 />
                 <span>天</span>
               </div>
@@ -139,7 +145,7 @@
                   :max="23"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'hour')"
-                  :disabled="changeWorkDurationDisabled"
+                  :disabled="changeWorkDurationDisabled || getDisableEdit"
                 />
                 <span>时</span>
               </div>
@@ -214,7 +220,8 @@
                   StatusEnum.START,
                   StatusEnum.APPLY,
                   StatusEnum.COMPLETE,
-                ].includes(nodeDetails.nodeStatus)
+                ].includes(nodeDetails.nodeStatus) ||
+                getDisableEdit
             )
           "
         ></el-switch>
@@ -243,6 +250,7 @@
               icon-color="#f56c6c"
               @confirm="deleteJoinProcess"
               width="180"
+              v-if="!getDisableEdit"
             >
               <template #reference>
                 <el-button link
@@ -258,7 +266,7 @@
             hasJoinNode ||
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
-            )
+            ) || getDisableEdit
           "
           type="primary"
           class="associated-subprocess"
@@ -283,7 +291,8 @@
             hasJoinProcess ||
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
-            )
+            ) ||
+            getDisableEdit
           "
           >关联流程节点</el-button
         >
@@ -332,7 +341,7 @@
         </div>
       </el-form-item>
     </el-form>
-    <div style="text-align: right" class="status-btns">
+    <div style="text-align: right" class="status-btns" v-if="!getDisableEdit">
       <el-button
         type="warning"
         @click="handleWarningStatus"
@@ -342,10 +351,17 @@
       <el-button
         color="#0c419a"
         type="primary"
-        @click="handleNodeStatus"
+        @click="handleNodeStatus(false)"
         :loading="statusLoading"
         v-if="getAuth"
         >{{ getButtonText }}</el-button
+      >
+      <!-- 重置节点 -->
+      <el-button
+        type="danger"
+        v-if="isResetNode"
+        @click="handleNodeStatus(true)"
+        >重置节点</el-button
       >
     </div>
     <NodeLogs
@@ -498,9 +514,25 @@ const getNodeText = computed(() => {
   let nodeStatus = props.nodeDetails.nodeStatus
   return statusLabelMaps[nodeStatus]
 })
+
+/**
+ * 禁止编辑状态
+ */
+const getDisableEdit = computed(() => {
+  return appStore.gotoFlowInfo?.processId
+})
+
 const getWarningButtonText = computed(() => {
   let nodeStatus = props.nodeDetails.nodeStatus
   return statusWarningButtonMaps[nodeStatus as statusWarningKeys]
+})
+
+const isResetNode = computed(() => {
+  return (
+    // 节点状态不是未启动和完成
+    props.nodeDetails.nodeStatus != StatusEnum.UN_START &&
+    props.nodeDetails.nodeStatus != StatusEnum.COMPLETE
+  )
 })
 
 const getAuth = computed(() => {
@@ -548,7 +580,7 @@ const getButtonText = computed(() => {
  * 只影响分支状态
  */
 const statusLoading = ref(false)
-const handleNodeStatus = async () => {
+const handleNodeStatus = async (reset?: boolean) => {
   statusLoading.value = true
   if (
     props.nodeDetails.nodeStatus === StatusEnum.UN_START &&
@@ -588,7 +620,7 @@ const handleNodeStatus = async () => {
 
     const { success, info } = await operationApi({
       nodeId: props.nodeDetails.id!,
-      nodeStatus: nodeStatus,
+      nodeStatus: reset ? StatusEnum.UN_START : nodeStatus,
     })
     if (success) {
       let { card: cardRef } = getCardAndBranchByCardId(

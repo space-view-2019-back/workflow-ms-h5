@@ -14,11 +14,15 @@
         <el-menu-item index="examine">
           <template #title> 我的审批 </template>
         </el-menu-item>
+        <el-menu-item index="approved">
+          <template #title> 已审批 </template>
+        </el-menu-item>
       </el-menu>
 
       <div class="process-examine-content">
         <NodeTable v-if="currentMenu == 'node'" />
         <ExamineTable v-if="currentMenu == 'examine'" />
+        <ApprovedTable v-if="currentMenu == 'approved'" />
       </div>
     </div>
   </div>
@@ -31,6 +35,7 @@ import { onBeforeUnmount, ref } from 'vue'
 import ExamineTable from './components/ExamineTable.vue'
 import NodeTable from './components/NodeTable.vue'
 import Search from './components/Search.vue'
+import ApprovedTable from './components/ApprovedTable.vue'
 
 const isCollapse = ref(false)
 
@@ -45,7 +50,7 @@ onBeforeUnmount(() => {
 </script>
 <style lang="scss" scoped>
 .el-menu-vertical-demo:not(.el-menu--collapse) {
-  width: 200px;
+  width: 150px;
   min-height: 400px;
 
   // margin-right: 10px;
@@ -80,8 +85,8 @@ onBeforeUnmount(() => {
   }
 
   .process-examine-content {
-    flex: 1;
     height: 100%;
+    width: calc(100% - 150px);
   }
 }
 </style>

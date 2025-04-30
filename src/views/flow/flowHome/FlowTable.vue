@@ -16,7 +16,13 @@
     <vxe-column type="seq" width="70" fixed="left" title="序号"></vxe-column>
     <vxe-column field="styleName" title="型号" width="130"></vxe-column>
     <vxe-column field="techGroup" title="专业组" width="130"></vxe-column>
-    <vxe-column field="name" title="流程名称" min-width="200"></vxe-column>
+    <vxe-column field="name" title="流程名称" min-width="200">
+      <template #default="{ row }">
+        <div @click="handleFlow(row)">
+          <el-button link type="primary"> {{ row.name }}</el-button>
+        </div>
+      </template>
+    </vxe-column>
     <vxe-column
       field="startTime"
       title="计划开始时间"
@@ -88,6 +94,7 @@ import { getNodeListApi } from '@/api/node'
 import {
   changeStatusApi,
   getListPageApi,
+  getProcessById,
   getProcessTimeApi,
 } from '@/api/process'
 import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
@@ -97,7 +104,7 @@ import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { VxeTableInstance } from 'vxe-table'
 
 import { useMaps } from '../hooks/index'
@@ -148,11 +155,34 @@ const updateTable = async (params: QueryParams | null) => {
   tableLoading.value = true
   params && (queryParams.value = { ...params })
   const { success, info } = await getListPageApi(params || queryParams.value)
+  if (success && appStore.gotoFlowInfo?.processId) {
+    const target = info.records.find(
+      (item) => item.id === appStore.gotoFlowInfo?.processId
+    )
+
+    if (target) {
+      handleFlow(target)
+      tableLoading.value = false
+      return
+    } else if (appStore.gotoFlowInfo?.processId) {
+      // 这是一个子流程
+      const { success, info } = await getProcessById(
+        appStore.gotoFlowInfo?.processId
+      )
+      if (success) {
+        handleFlow(info)
+      }
+      return
+    }
+  }
+
   if (success && xTable.value) {
     xTable.value.reloadData(info.records)
   }
+
   tableLoading.value = false
 }
+
 /**
  * 复制流程
  */

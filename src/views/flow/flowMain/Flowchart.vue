@@ -23,6 +23,7 @@
             v-for="item in flowMainData.nodeList"
             :data="item"
             :key="item.stepId"
+            :class="'list-group-item-' + item.id"
           ></flow-editor-node>
           <div class="larkflow-path-endnode">
             <span>结束</span>
@@ -53,6 +54,7 @@
 <script setup lang="ts">
 import { getNodeListApi, moveNodeApi } from '@/api/node'
 import { getProcessTimeApi, removeBranch } from '@/api/process'
+import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import EvenBus from '@/utils/eventbus'
@@ -60,6 +62,8 @@ import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
 import Sortable from 'sortablejs'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { onBeforeMount } from 'vue'
+import { onBeforeUnmount } from 'vue'
 
 import {
   Branch,
@@ -82,7 +86,12 @@ import AddNode from './AddNode.vue'
 import FlowEditorNode from './FlowEditorNode.vue'
 
 const workFlowStore = useWorkFlowStore()
+const appStore = useAppStore()
 const user = useUserStore()
+
+onBeforeMount(() => {
+  console.log('onBeforeMount', flowMainData.value)
+})
 
 const flowMainData = computed(() => {
   if (workFlowStore.currentFlow === 'flowMainData') {
@@ -604,6 +613,11 @@ const initSortableItem = (element: Element) => {
 }
 
 const initSortable = () => {
+  // 查看节点无需拖拽
+  if (appStore.gotoFlowInfo?.processId) {
+    return
+  }
+
   // 权限1，必须是管理员才可以拖拽
   if (!user.isSYS_MANAGE) {
     sortableRef.value?.destroy()
@@ -630,8 +644,20 @@ const resetSortable = () => {
   workFlowStore.setFlowMainData(cloneDeep(flowMainData.value))
 }
 
+// 跳转到对应流程节点
+const gotoNode = () => {
+  if (!appStore.gotoFlowInfo?.processId) return
+  const targetElement = document.querySelector(
+    `.list-group .list-group-item-${String(appStore.gotoFlowInfo?.reqId)}`
+  )
+  if (targetElement) {
+    targetElement.scrollIntoView({ behavior: 'smooth' })
+  }
+}
+
 onMounted(() => {
   initSortable()
+  gotoNode()
 
   EvenBus.$on('initSortable', initSortable)
 
@@ -662,6 +688,11 @@ onUnmounted(() => {
   EvenBus.$off('addCard')
   EvenBus.$off('delCard')
   EvenBus.$off('cardToBranch')
+})
+
+onBeforeUnmount(() => {
+  // @ts-ignore
+  appStore.setGotoFlowInfo({})
 })
 </script>
 

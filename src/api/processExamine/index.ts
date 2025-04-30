@@ -19,3 +19,10 @@ export function getProcessAssignList(
 ): Promise<BasicModel<ProcessAssignListRES>> {
   return http.post('/processNode/assign', data)
 }
+
+/**
+ * 我的节点
+ */
+export function geCompleteNode(): Promise<BasicModel<ProcessAssignListRES>> {
+  return http.post('/processNode/complete')
+}

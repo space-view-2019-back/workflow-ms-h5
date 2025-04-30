@@ -9,22 +9,28 @@
       show-overflow
       show-header-overflow
       :scroll-y="{ enabled: true, gt: 0 }"
+      :row-config="{
+        height: 68,
+      }"
       :loading="loading"
     >
       <vxe-column type="seq" width="70" title="序号"></vxe-column>
-      <vxe-column field="processName" title="流程"></vxe-column>
-      <vxe-column field="name" title="节点"></vxe-column>
-      <vxe-column field="handleUser" title="责任人"></vxe-column>
-      <vxe-column field="applyUser" title="审核人"></vxe-column>
+      <vxe-column field="processName" title="流程" min-width="140"></vxe-column>
+      <vxe-column field="name" title="节点" width="140"></vxe-column>
+      <vxe-column field="handleUser" title="责任人" width="80"></vxe-column>
+      <vxe-column field="applyUser" title="审核人" width="80"></vxe-column>
       <vxe-column field="scheduledStartTime" title="最早时间" width="180">
         <template #default="{ row }">
           <div>
             <div v-if="row.scheduledStartTime">
-              {{ row.scheduledStartTime }} (起)
+              {{ row.scheduledStartTime }} (开始)
             </div>
-            工时: <span style="color: blue">{{ row.workDuration }}</span>
+            工时:
+            <span style="color: blue"
+              >{{ convertHoursToDaysHours(row.workDuration) }}
+            </span>
             <div v-if="row.scheduledEndTime">
-              {{ row.scheduledEndTime }} (始)
+              {{ row.scheduledEndTime }} (结束)
             </div>
           </div>
         </template>
@@ -44,16 +50,20 @@
       <vxe-column field="actualStartTime" title="开始时间" width="180">
         <template #default="{ row }">
           <div>
-            <div v-if="row.actualStartTime">{{ row.actualStartTime }} (起)</div>
+            <div v-if="row.actualStartTime">
+              {{ row.actualStartTime }} (开始)
+            </div>
             <div v-if="row.actualWorkDuration">
               工时:
-              <span style="color: blue">{{ row.actualWorkDuration }}</span>
+              <span style="color: blue">
+                {{ convertHoursToDaysHours(row.actualWorkDuration) }}
+              </span>
             </div>
-            <div v-if="row.actualEndTime">{{ row.actualEndTime }} (始)</div>
+            <div v-if="row.actualEndTime">{{ row.actualEndTime }} (结束)</div>
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="description" title="状态">
+      <vxe-column field="description" title="状态" width="80">
         <template #default="{ row }">
           <span class="node-status" :class="getClass(row.nodeStatus)">{{
             statusLabelMaps[row.nodeStatus]
@@ -78,7 +88,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="operate" title="操作">
+      <vxe-column field="operate" title="操作" width="160" fixed="right">
         <template #default="{ row }">
           <el-button
             link
@@ -101,6 +111,7 @@
             v-if="showDelayedNode(row)"
             >延时</el-button
           >
+          <el-button link type="primary" @click="goto(row)">跳转</el-button>
         </template>
       </vxe-column>
     </vxe-table>
@@ -140,6 +151,7 @@
 import { operationApi } from '@/api/node'
 import { getProcessAssignList } from '@/api/processExamine/index'
 import { Record } from '@/api/processExamine/types'
+import { useAppStore } from '@/store/modules/app'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import Bus from '@/utils/eventbus'
 import { useOptions } from '@/views/flow/hooks/useOptionsList'
@@ -148,6 +160,10 @@ import { useElementSize } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
 import { debounce } from 'lodash-es'
 import { computed, onBeforeMount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const appStore = useAppStore()
+const router = useRouter()
 
 const { getOptions } = useOptions()
 const workFlowStore = useWorkFlowStore()
@@ -235,6 +251,30 @@ onMounted(() => {
   getList()
 })
 
+/**
+ * 将工时转换为天和小时的组合（每天按8小时计算）
+ * @param hours 总工时（支持小数，如7.5）
+ * @returns 格式化的字符串，例如 "1天1小时" 或 "7.5小时"
+ */
+const convertHoursToDaysHours = (hours: number): string => {
+  // 计算完整的天数和剩余小时
+  const days: number = Math.floor(hours / 24)
+  const remainingHours: number = hours % 24
+
+  // 截断到一位小数（直接丢弃第二位及之后的小数）
+  const formattedHours = Math.floor(remainingHours * 10) / 10
+
+  // 构建结果字符串
+  let result: string[] = []
+  if (days > 0) result.push(`${days}天`)
+  if (formattedHours > 0) result.push(`${formattedHours}小时`)
+
+  // 处理边界情况（如0小时）
+  return result.join('') || '0小时'
+}
+
+// 输出：1天1.4小时
+
 const handleSizeChange = (val: number) => {
   queryParams.value.size = val
   getList()
@@ -316,13 +356,15 @@ const submit = async (row: Record) => {
     return
   }
   try {
-    const { success } = await operationApi({
+    const { success, msg } = await operationApi({
       nodeId: row.id,
       nodeStatus: StatusEnum.APPLY,
     })
     if (success) {
       getList()
       ElMessage.success('节点更新成功')
+    } else {
+      ElMessage.error(msg)
     }
   } catch (error) {
     console.log(error)
@@ -354,6 +396,19 @@ const start = async (row: Record) => {
     console.log(error)
   }
 }
+
+/**
+ * 跳转
+ */
+const goto = (row: Record) => {
+  console.log(row, 'row')
+
+  appStore.setGotoFlowInfo({
+    ...row,
+    reqId: row.id,
+  })
+  router.push('/system/flow')
+}
 </script>
 
 <style lang="scss" scoped>
@@ -384,6 +439,18 @@ const start = async (row: Record) => {
 :deep(.vxe-body--row) {
   .vxe-cell {
     max-height: none !important;
+  }
+}
+
+:deep(.vxe-table--scroll-x-handle) {
+  &::-webkit-scrollbar {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c1c3c7 !important;
+    border-radius: 10px;
   }
 }
 

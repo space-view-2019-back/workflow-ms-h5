@@ -2,6 +2,7 @@ import { setSidebarStatus, setSize } from '@/utils/localStorage'
 import { useStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
+import { Record } from '@/api/processExamine/types'
 
 // Element Plus 语言包
 
@@ -63,6 +64,12 @@ export const useAppStore = defineStore('app', () => {
     statusInfo.value = info
   }
 
+  // 跳转流程信息
+  const gotoFlowInfo = ref<Record>()
+  function setGotoFlowInfo(info: Record) {
+    gotoFlowInfo.value = info
+  }
+
   return {
     device,
     sidebar,
@@ -74,5 +81,7 @@ export const useAppStore = defineStore('app', () => {
     closeSideBar,
     openSideBar,
     setStatusInfo,
+    gotoFlowInfo,
+    setGotoFlowInfo,
   }
 })

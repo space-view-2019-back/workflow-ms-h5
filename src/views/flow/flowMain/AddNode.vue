@@ -45,9 +45,12 @@
 </template>
 
 <script lang="ts" setup>
+import { useAppStore } from '@/store/modules/app'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { Plus } from '@element-plus/icons-vue'
 import { computed } from 'vue'
+
+const appStore = useAppStore()
 
 import { NodeOperateTypeEnum } from '../types'
 
@@ -66,7 +69,8 @@ const props = withDefaults(
 const showAddNode = computed(() => {
   return (
     props.user.isSYS_MANAGE &&
-    props.workFlowStore.currentFlow !== 'FlowNodeData'
+    props.workFlowStore.currentFlow !== 'FlowNodeData' &&
+    !appStore.gotoFlowInfo?.processId
   )
 })
 </script>

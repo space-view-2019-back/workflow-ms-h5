@@ -104,7 +104,9 @@
                   <span>{{ childrenNode.mainName }}</span>
                   <span v-if="childrenNode.subName">
                     >>
-                    {{ childrenNode.subName }}
+                    <el-button link type="primary" @click="goto(childrenNode)">
+                      {{ childrenNode.subName }}
+                    </el-button>
                   </span>
                 </span>
                 <span
@@ -261,6 +263,7 @@ import {
   WorkTimeRecordDetail,
   WorkTypeModelList,
 } from '@/api/workingHoursFilling/types'
+import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import { useWorkingHours } from '@/store/modules/workingHours'
 import DateUtils from '@/utils/dateUtil'
@@ -276,6 +279,7 @@ import {
   watch,
   withDefaults,
 } from 'vue'
+import { useRouter } from 'vue-router'
 
 import { WorkInputType } from '../enum/index'
 
@@ -295,6 +299,8 @@ const props = withDefaults(defineProps<PropsType>(), {
 const workingHoursStore = useWorkingHours()
 const User = useUserStore()
 const Emits = defineEmits(['change'])
+const appStore = useAppStore()
+const router = useRouter()
 
 /**
  * 是否展示选择框
@@ -534,6 +540,11 @@ const delProcess = async () => {
   } catch (error) {
     delLoading.value = false
   }
+}
+
+const goto = (row: any) => {
+  appStore.setGotoFlowInfo(row)
+  router.push('/system/flow')
 }
 </script>
 

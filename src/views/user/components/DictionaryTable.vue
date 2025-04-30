@@ -174,6 +174,7 @@ watch([() => addDialogVisible.value], () => {
 
 :deep(.vxe-cell) {
   padding: 0;
+  height: auto !important;
 }
 
 :deep(.clear) {

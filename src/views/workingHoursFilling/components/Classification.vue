@@ -14,6 +14,10 @@
       </div>
 
       <div class="right">
+        <el-button class="add" @click="expandAll">
+          <img src="@/assets/icons/展开_收起.svg" alt="" />
+          {{ isExpand ? '一键收起' : '一键展开' }}
+        </el-button>
         <el-button
           v-if="checkoutFilling"
           class="add"
@@ -206,6 +210,7 @@ const getList = async () => {
 const checkoutHide = async () => {
   checkoutFilling.value = !checkoutFilling.value
   await getList()
+  isExpand.value = false
 }
 
 /**
@@ -305,112 +310,93 @@ const rowDrop = () => {
     }, 10)
   }
   let timer: any = 0
-  _sortable.value = Sortable.create(
-    xTable.$el.querySelector('.body--wrapper>.vxe-table--body tbody'),
-    {
-      handle: '.vxe-body--row',
-      fallbackOnBody: false,
-      animation: 200,
-      onEnd: (sortableEvent: any) => {
-        clearTimeout(timer)
-        setTimeout(async () => {
-          const newArray = JSON.stringify(list.value)
-          const targetTrElem = sortableEvent.item
-          const oldIndex = sortableEvent.oldIndex as number
-          const options = { children: 'children' }
-          const wrapperElem = targetTrElem.parentNode as HTMLElement
-          const prevTrElem = targetTrElem.previousElementSibling as HTMLElement
-          const tableTreeData = list.value as any[]
-          const targetRowNode = xTable.getRowNode(targetTrElem)
-          if (!targetRowNode) {
+
+  const dom = xTable.$el.querySelector('.body--wrapper .vxe-table--body tbody')
+  if (!dom) {
+    return setTimeout(() => {
+      rowDrop()
+    }, 10)
+  }
+  _sortable.value = Sortable.create(dom, {
+    handle: '.vxe-body--row',
+    fallbackOnBody: false,
+    animation: 200,
+    onEnd: (sortableEvent: any) => {
+      clearTimeout(timer)
+      setTimeout(async () => {
+        const newArray = JSON.stringify(list.value)
+        const targetTrElem = sortableEvent.item
+        const oldIndex = sortableEvent.oldIndex as number
+        const options = { children: 'children' }
+        const wrapperElem = targetTrElem.parentNode as HTMLElement
+        const prevTrElem = targetTrElem.previousElementSibling as HTMLElement
+        const tableTreeData = list.value as any[]
+        const targetRowNode = xTable.getRowNode(targetTrElem)
+        if (!targetRowNode) {
+          return
+        }
+        const selfRow = targetRowNode.item
+        const selfNode = XEUtils.findTree(
+          tableTreeData,
+          (row) => row === selfRow,
+          options
+        )
+
+        // 子节点不可移动到顶层
+        if (selfRow.level > 1 && !prevTrElem) {
+          resetTree(newArray)
+          ElMessage.warning('移动不可改变层级')
+          return
+        }
+        if (prevTrElem) {
+          // 移动到节点
+          const prevRowNode = xTable.getRowNode(prevTrElem)
+          if (!prevRowNode) {
             return
           }
-          const selfRow = targetRowNode.item
-          const selfNode = XEUtils.findTree(
+          const prevRow = prevRowNode.item
+          const prevNode = XEUtils.findTree(
             tableTreeData,
-            (row) => row === selfRow,
+            (row) => row === prevRow,
             options
           )
-
-          // 子节点不可移动到顶层
-          if (selfRow.level > 1 && !prevTrElem) {
-            resetTree(newArray)
-            ElMessage.warning('移动不可改变层级')
-            return
-          }
-          if (prevTrElem) {
-            // 移动到节点
-            const prevRowNode = xTable.getRowNode(prevTrElem)
-            if (!prevRowNode) {
-              return
-            }
-            const prevRow = prevRowNode.item
-            const prevNode = XEUtils.findTree(
-              tableTreeData,
-              (row) => row === prevRow,
+          if (
+            XEUtils.findTree(
+              selfRow[options.children],
+              (row) => prevRow === row,
               options
             )
-            if (
-              XEUtils.findTree(
-                selfRow[options.children],
-                (row) => prevRow === row,
-                options
-              )
-            ) {
-              // 错误的移动
-              const oldTrElem = wrapperElem.children[oldIndex]
-              wrapperElem.insertBefore(targetTrElem, oldTrElem)
-              resetTree(newArray)
-              ElMessage.warning('移动不可改变层级')
-              return VXETable.modal.message({
-                content: '不允许自己给自己拖动！',
-                status: 'error',
-              })
-            }
-            const currRow = selfNode.items.splice(selfNode.index, 1)[0]
-            if (xTable.isTreeExpandByRow(prevRow)) {
-              // 当前节点展开且数据为空同级别
-              if (!prevRow.children.length && prevRow.level == selfRow.level) {
-                // 移动到节点下方
-                prevNode.items.splice(
-                  prevNode.index + (selfNode.index < prevNode.index ? 0 : 1),
-                  0,
-                  currRow
-                )
-              } else if (selfRow.level != prevRow.level + 1) {
-                resetTree(newArray)
-                ElMessage.warning('移动不可改变层级')
-                return
-              } else {
-                // 移动到当前的子节点
-                prevRow[options.children].splice(0, 0, currRow)
-                if (currRow.parentId != prevRow.id) {
-                  currRow.parentId = prevRow.id
-                  saveAddData({ ...currRow, parentId: prevRow.id }, '更新')
-                } else {
-                  const res = await setWorkTypeSwap(currRow, prevRowNode)
-                  if (res) {
-                    resetTree(newArray)
-                    return
-                  }
-                }
-              }
-            } else {
-              if (selfRow.level != prevRow.level) {
-                resetTree(newArray)
-                ElMessage.warning('移动不可改变层级')
-                return
-              }
-              // 移动到相邻节点
+          ) {
+            // 错误的移动
+            const oldTrElem = wrapperElem.children[oldIndex]
+            wrapperElem.insertBefore(targetTrElem, oldTrElem)
+            resetTree(newArray)
+            ElMessage.warning('移动不可改变层级')
+            return VXETable.modal.message({
+              content: '不允许自己给自己拖动！',
+              status: 'error',
+            })
+          }
+          const currRow = selfNode.items.splice(selfNode.index, 1)[0]
+          if (xTable.isTreeExpandByRow(prevRow)) {
+            // 当前节点展开且数据为空同级别
+            if (!prevRow.children.length && prevRow.level == selfRow.level) {
+              // 移动到节点下方
               prevNode.items.splice(
                 prevNode.index + (selfNode.index < prevNode.index ? 0 : 1),
                 0,
                 currRow
               )
-
-              if (currRow.parentId != prevRow.parentId) {
-                currRow.parentId = prevRow.parentId
-                saveAddData({ ...currRow, parentId: prevRow.parentId }, '更新')
+            } else if (selfRow.level != prevRow.level + 1) {
+              resetTree(newArray)
+              ElMessage.warning('移动不可改变层级')
+              return
+            } else {
+              // 移动到当前的子节点
+              prevRow[options.children].splice(0, 0, currRow)
+              if (currRow.parentId != prevRow.id) {
+                currRow.parentId = prevRow.id
+                saveAddData({ ...currRow, parentId: prevRow.id }, '更新')
               } else {
                 const res = await setWorkTypeSwap(currRow, prevRowNode)
                 if (res) {
@@ -419,27 +405,50 @@ const rowDrop = () => {
                 }
               }
             }
-
-            xTableRef.value?.setTreeExpand(currRow, false)
           } else {
-            // 移动到第一行
-            const currRow = selfNode.items.splice(selfNode.index, 1)[0]
-            tableTreeData.unshift(currRow)
-            xTableRef.value?.setTreeExpand(currRow, false)
-            //
-            const res = await setWorkTypeSwap(currRow, { item: { id: null } })
-            if (res) {
+            if (selfRow.level != prevRow.level) {
               resetTree(newArray)
+              ElMessage.warning('移动不可改变层级')
               return
+            }
+            // 移动到相邻节点
+            prevNode.items.splice(
+              prevNode.index + (selfNode.index < prevNode.index ? 0 : 1),
+              0,
+              currRow
+            )
+
+            if (currRow.parentId != prevRow.parentId) {
+              currRow.parentId = prevRow.parentId
+              saveAddData({ ...currRow, parentId: prevRow.parentId }, '更新')
+            } else {
+              const res = await setWorkTypeSwap(currRow, prevRowNode)
+              if (res) {
+                resetTree(newArray)
+                return
+              }
             }
           }
 
-          // 如果变动了树层级，需要刷新数据
-          list.value = [...tableTreeData]
-        }, 10)
-      },
-    }
-  )
+          xTableRef.value?.setTreeExpand(currRow, false)
+        } else {
+          // 移动到第一行
+          const currRow = selfNode.items.splice(selfNode.index, 1)[0]
+          tableTreeData.unshift(currRow)
+          xTableRef.value?.setTreeExpand(currRow, false)
+          //
+          const res = await setWorkTypeSwap(currRow, { item: { id: null } })
+          if (res) {
+            resetTree(newArray)
+            return
+          }
+        }
+
+        // 如果变动了树层级，需要刷新数据
+        list.value = [...tableTreeData]
+      }, 10)
+    },
+  })
 }
 
 /**
@@ -681,6 +690,15 @@ const setShowConfig = async (row: any) => {
     ElMessage.success('更新成功')
   }
   getList()
+}
+
+const isExpand = ref(false)
+const expandAll = () => {
+  const $table = xTableRef.value
+  if ($table) {
+    $table.setAllTreeExpand(!isExpand.value)
+    isExpand.value = !isExpand.value
+  }
 }
 </script>
 
