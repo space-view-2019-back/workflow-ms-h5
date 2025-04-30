@@ -48,6 +48,18 @@
               <div class="larkflow-card-content-row1">
                 <span>{{ formatTime(data.scheduledStartTime) }}</span>
                 <span>{{ formatTime(data.scheduledEndTime) }}</span>
+                <div
+                  class="absolute -left-4 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledStartTime)"
+                >
+                  超过流程结束时间
+                </div>
+                <div
+                  class="absolute -right-4 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledEndTime)"
+                >
+                  超过流程结束时间
+                </div>
               </div>
               <div class="larkflow-card-content-row2">
                 <span>{{ formatDuration(data.workDuration) }}</span>
@@ -55,6 +67,18 @@
               <div class="larkflow-card-content-row3">
                 <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
                 <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
+                <div
+                  class="absolute -left-4 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledLastStartTime)"
+                >
+                  超过流程结束时间
+                </div>
+                <div
+                  class="absolute -right-4 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledLastEndTime)"
+                >
+                  超过流程结束时间
+                </div>
               </div>
             </div>
             <div class="larkflow-card-content" v-else>
@@ -107,6 +131,18 @@
               <div class="larkflow-card-content-row1">
                 <span>{{ formatTime(data.scheduledStartTime) }}</span>
                 <span>{{ formatTime(data.scheduledEndTime) }}</span>
+                <div
+                  class="absolute -left-4 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledStartTime)"
+                >
+                  超过流程结束时间
+                </div>
+                <div
+                  class="absolute -right-8 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledEndTime)"
+                >
+                  超过流程结束时间
+                </div>
               </div>
               <div class="larkflow-card-content-row2">
                 <span>{{ formatDuration(data.workDuration) }}</span>
@@ -114,6 +150,18 @@
               <div class="larkflow-card-content-row3">
                 <span>{{ formatTime(data.scheduledLastStartTime) }}</span>
                 <span>{{ formatTime(data.scheduledLastEndTime) }}</span>
+                <div
+                  class="absolute -left-4 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledLastStartTime)"
+                >
+                  超过流程结束时间
+                </div>
+                <div
+                  class="absolute -right-8 -top-4 scale-75 text-red-500"
+                  v-if="isOverFlow(data.scheduledLastEndTime)"
+                >
+                  超过流程结束时间
+                </div>
               </div>
             </div>
             <div class="larkflow-card-content" v-else>
@@ -273,6 +321,7 @@ import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
 import { ArrowDownBold, StarFilled } from '@element-plus/icons-vue'
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { PropType, computed, ref } from 'vue'
 
@@ -294,6 +343,14 @@ const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 const props = defineProps({
   data: { required: true, type: Object as PropType<Card> },
 })
+
+/**
+ * 判断当前时间是否在流程结束时间之后
+ */
+const isOverFlow = (time: string) => {
+  const flowEndTime = dayjs(workFlowStore.getProcessInfo?.processEndTime)
+  return dayjs(time).isAfter(flowEndTime)
+}
 
 // 查看被关联节点时，已经被关联的节点都返回true
 const isFromParentJoinNode = computed(() => {
@@ -644,6 +701,7 @@ function cardToBranch() {
   border-radius: 5px;
 
   &-row1 {
+    position: relative;
     display: flex;
     justify-content: space-between;
 
@@ -663,6 +721,7 @@ function cardToBranch() {
   }
 
   &-row3 {
+    position: relative;
     display: flex;
     justify-content: space-between;
 
@@ -714,8 +773,23 @@ function cardToBranch() {
 }
 
 .larkflow-steps-ellipse-card {
+  .title {
+    position: relative;
+    top: -10px;
+  }
+
   .larkflow-card-content {
     padding: 0 25px;
+  }
+
+  .larkflow-card-content-row1 {
+    position: relative;
+    top: -4px;
+  }
+
+  .larkflow-card-content-row2 {
+    position: relative;
+    top: -8px;
   }
 }
 

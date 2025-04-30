@@ -108,7 +108,7 @@ const getScheduledStartTime = computed(() => {
   return workFlowStore.getConfig?.startTime.slice(0, -3)
 })
 const getScheduledEndTime = computed(() => {
-  return workFlowStore.getProcessInfo?.processEndTime
+  return workFlowStore.getProcessInfo?.processEndTime.slice(0, -3)
 })
 
 /**

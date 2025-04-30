@@ -92,7 +92,7 @@
 
 <script lang="ts" setup>
 import { getNodeListApi } from '@/api/node'
-import { getListPageApi } from '@/api/process'
+import { getListPageApi, getProcessTimeApi } from '@/api/process'
 import { SaveOrUpdateResult } from '@/api/process/types'
 import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLabel.vue'
 import SelectWithFloatingLabel from '@/components/Form/SelectWithFloatingLabel.vue'
@@ -198,6 +198,7 @@ const handleFlow = async (row: SaveOrUpdateResult) => {
       const statusInfo = `${workFlowStore.defaultConfig?.name} / ${workFlowStore.defaultChildConfig?.name} （请在流程中选择关联节点）`
       const appStore = useAppStore()
       appStore.setStatusInfo(statusInfo)
+      setProcessInfo(row.id!)
       // workFlowStore.setInitState()
       // workFlowStore.setFlowMainData(info)
       // EvenBus.$emit('goWorkFlow', row)
@@ -205,6 +206,16 @@ const handleFlow = async (row: SaveOrUpdateResult) => {
     }
   } finally {
     row.handleLoading = false
+  }
+}
+
+/**
+ * 获取和设置流程的更新时间
+ */
+async function setProcessInfo(processId: string) {
+  const { success, info } = await getProcessTimeApi(processId)
+  if (success) {
+    workFlowStore.setProcessInfo(info)
   }
 }
 
