@@ -39,10 +39,10 @@
         <template #default="{ row }">
           <div>
             <div v-if="row.scheduledLastStartTime">
-              {{ row.scheduledLastStartTime }} (起)
+              {{ row.scheduledLastStartTime }}  (开始)
             </div>
             <div v-if="row.scheduledLastEndTime">
-              {{ row.scheduledLastEndTime }} (始)
+              {{ row.scheduledLastEndTime }} (结束)
             </div>
           </div>
         </template>
