@@ -292,7 +292,12 @@
     />
 
     <!-- 节点关联节点dialog -->
-    <el-dialog v-model="dialogVisible" width="405" @close="closeDialog">
+    <el-dialog
+      v-model="dialogVisible"
+      :modal="false"
+      width="405"
+      @close="closeDialog"
+    >
       <span>是否关联到该节点流程</span>
       <template #footer>
         <div class="dialog-footer">
@@ -474,7 +479,7 @@ const formatDuration = (workDuration: number | string) => {
   // 将分钟转换为天和小时
   const totalMinutes = Number(workDuration)
   let days = Math.floor(totalMinutes / (24 * 60))
-  let hours = Math.floor((totalMinutes % (24 * 60)) / 60)
+  let hours = Number(((totalMinutes % (24 * 60)) / 60).toFixed(1))
   return `${days}天${hours}小时`
 }
 
@@ -789,7 +794,7 @@ function cardToBranch() {
 
   .larkflow-card-content-row2 {
     position: relative;
-    top: -8px;
+    top: -6px;
   }
 }
 
@@ -869,7 +874,7 @@ function cardToBranch() {
 
 .delay {
   color: #333;
-  background-color: #f0b323 !important;
+  background-color: #b33f2e !important;
 }
 
 .reject {

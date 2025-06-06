@@ -152,7 +152,9 @@
                   :max="999"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'day')"
-                  :disabled="changeWorkDurationDisabled || getDisableEdit"
+                  :disabled="
+                    Boolean(changeWorkDurationDisabled || getDisableEdit)
+                  "
                 />
                 <span>天</span>
               </div>
@@ -160,10 +162,14 @@
                 <el-input-number
                   :model-value="estimatedDuration.hours"
                   :min="0"
-                  :max="23"
+                  :max="23.9"
+                  :precision="1"
+                  :step="0.1"
                   controls-position="right"
                   @change="changeWorkDuration($event, 'hour')"
-                  :disabled="changeWorkDurationDisabled || getDisableEdit"
+                  :disabled="
+                    Boolean(changeWorkDurationDisabled || getDisableEdit)
+                  "
                 />
                 <span>时</span>
               </div>
@@ -290,7 +296,8 @@
             hasJoinNode ||
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
-            ) || getDisableEdit
+            ) ||
+            Boolean(getDisableEdit)
           "
           type="primary"
           class="associated-subprocess"
@@ -316,7 +323,7 @@
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
             ) ||
-            getDisableEdit
+            Boolean(getDisableEdit)
           "
           >关联流程节点</el-button
         >
@@ -722,7 +729,10 @@ const initForm = (newValue: Card) => {
   // 回显工期
   let workDuration = Number(newValue.workDuration || 0)
   estimatedDuration.value.days = Math.floor(workDuration / (24 * 60))
-  estimatedDuration.value.hours = Math.floor((workDuration % (24 * 60)) / 60)
+  // 保留一位小数
+  estimatedDuration.value.hours = Number(
+    ((workDuration % (24 * 60)) / 60).toFixed(1)
+  )
 
   // 表单回显
   form.value.techGroup = newValue.techGroup as TechGroupTypeEnum
