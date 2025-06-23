@@ -42,6 +42,53 @@
         <span>天</span>
       </div>
     </div>
+    <!-- 图标说明 -->
+    <div class="flow-tools-top-left-description-list">
+      <div class="!mt-8 font-bold !text-[#0c419a]">图标说明:</div>
+      <div class="flex items-center gap-4">
+        <svg-icon icon-class="link2" size="16" />
+        <span>快速查看节点子流程图标</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <svg-icon icon-class="currentJoinNode" size="16" color="#0c419a" />
+        <span>查看关联流程节点时，被当前父流程关联的节点</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <svg-icon icon-class="associated" size="16" />
+        <span>当前节点被其它父节点关联</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <svg-icon icon-class="joinProcess" size="16" color="#0c419a" />
+        <span>当前节点存在关联的流程</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <svg-icon icon-class="joinNode" size="16" />
+        <span>当前节点存在关联的节点</span>
+      </div>
+    </div>
+    <div class="flow-tools-top-left-description-list">
+      <div class="!mt-8 font-bold !text-[#0c419a]">节点背景说明:</div>
+      <div class="flex items-center gap-4">
+        <div class="h-4 w-4 border border-[#ced9eb] bg-[#ffffff]"></div>
+        <span>未开始</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="h-4 w-4 border border-[#ced9eb] bg-[#ced9eb]"></div>
+        <span>已启动</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="h-4 w-4 border border-[#ced9eb] bg-[#b0e2be]"></div>
+        <span>审核中</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="h-4 w-4 border border-[#ced9eb] bg-[#006755]"></div>
+        <span>已完成</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="h-4 w-4 border border-[#ced9eb] bg-[#b33f2e]"></div>
+        <span>已延迟/已驳回</span>
+      </div>
+    </div>
   </div>
   <div class="flow-tools-corner-buttons">
     <el-popover

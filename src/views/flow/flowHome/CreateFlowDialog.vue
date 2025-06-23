@@ -4,6 +4,7 @@
     width="550"
     :title="getMode"
     class="create-flow-dialog"
+    :close-on-click-modal="false"
   >
     <el-form
       :model="form"
@@ -31,8 +32,6 @@
         v-model="form.systemGroup"
         label="分系统工作名称："
         prop-name="systemGroup"
-        allow-create
-        default-first-option
         :options="systemGroupOptions"
         placeholder="请选择分系统工作名称"
       />
@@ -314,7 +313,7 @@ const baseForm = {
   systemGroup: '',
   name: '',
   holidayCfg: [],
-  startTime: '',
+  startTime: formatDefaultTime(), // 默认当天的08:30
   endTime: '',
   starDesc:
     '表示由本专业组设计师负责的工作项目，项目办产保助理参与并给予标准规范上的指导，对输出结果进行审查，形成产保审查记录。',
@@ -324,6 +323,20 @@ const baseForm = {
   defApplyUserId: [],
 }
 const form = ref<any>(cloneDeep(baseForm))
+
+/**
+ * 获取当天08:30的时间格式化字符串
+ */
+function formatDefaultTime() {
+  const now = new Date()
+  now.setHours(8, 30, 0)
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  const hours = String(now.getHours()).padStart(2, '0')
+  const minutes = String(now.getMinutes()).padStart(2, '0')
+  return `${year}-${month}-${day} ${hours}:${minutes}:00`
+}
 
 /**
  * 专业组
@@ -483,10 +496,7 @@ interface Process {
 onMounted(() => {
   EvenBus.$on('openCreateFlowDialog', (process: Process) => {
     if (process.mode === 'create') {
-      if (mode.value !== 'create' || form.value.nodeId) {
-        // 如果上一次打开过复制或修改，则清空表单
-        form.value = cloneDeep(baseForm)
-      }
+      form.value = cloneDeep(baseForm)
       mode.value = 'create'
     } else if (process.mode === 'modify') {
       mode.value = 'modify'

@@ -243,7 +243,13 @@
     />
 
     <!-- 节点关联节点dialog -->
-    <el-dialog v-model="dialogVisible" width="405" @close="closeDialog">
+
+    <el-dialog
+      v-model="dialogVisible"
+      :modal="false"
+      width="405"
+      @close="closeDialog"
+    >
       <span>是否关联到该节点流程</span>
       <template #footer>
         <div class="dialog-footer">
@@ -271,7 +277,7 @@ import { useUserStore } from '@/store/modules/user'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
 import dateUtil from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
-import { ArrowDownBold, Plus, StarFilled } from '@element-plus/icons-vue'
+import { ArrowDownBold, StarFilled } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { PropType, computed, ref } from 'vue'
@@ -422,7 +428,7 @@ const formatDuration = (workDuration: number | string) => {
   // 将分钟转换为天和小时
   const totalMinutes = Number(workDuration)
   let days = Math.floor(totalMinutes / (24 * 60))
-  let hours = Math.floor((totalMinutes % (24 * 60)) / 60)
+  let hours = Number(((totalMinutes % (24 * 60)) / 60).toFixed(1))
   return `${days}天${hours}小时`
 }
 
@@ -638,7 +644,6 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
   width: 100%;
   height: 100%;
   padding: 0 4px;
-  overflow: auto;
   font-size: 13px;
   border-radius: 5px;
 
@@ -731,7 +736,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 
   .larkflow-card-content-row2 {
     position: relative;
-    top: -8px;
+    top: -6px;
   }
 }
 
@@ -825,7 +830,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 
 .delay {
   color: #333;
-  background-color: #f0b323 !important;
+  background-color: #b33f2e !important;
 }
 
 .reject {
