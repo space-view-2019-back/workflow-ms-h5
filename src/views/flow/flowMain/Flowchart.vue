@@ -652,6 +652,22 @@ const gotoNode = () => {
   )
   if (targetElement) {
     targetElement.scrollIntoView({ behavior: 'smooth' })
+
+    const targetNode = targetElement.querySelector(
+      '.flow-editor-node-container'
+    ) as HTMLElement
+
+    targetNode?.click()
+
+    // 创建透明容器
+    const container = document.createElement('div')
+    container.className = 'blinking-container'
+    container.id = 'blinkingContainer'
+    targetNode.appendChild(container)
+    // 3秒后自动移除
+    setTimeout(() => {
+      targetNode.removeChild(container)
+    }, 6000)
   }
 }
 
@@ -1193,6 +1209,43 @@ onBeforeUnmount(() => {
           }
         }
       }
+    }
+  }
+
+  /* 闪烁动画 */
+  .blinking-container {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: transparent;
+    border: 3px solid #ff6b6b;
+    border-radius: 15px;
+    animation: blink-smooth-v1 2.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes blink-smooth-v1 {
+    0%,
+    100% {
+      opacity: 0.3;
+      border-color: #ff6b6b;
+      transform: scale(1);
+    }
+    25% {
+      opacity: 0.7;
+      border-color: #ffa500;
+      transform: scale(1.02);
+    }
+    50% {
+      opacity: 1;
+      border-color: #4ecdc4;
+      transform: scale(1.05);
+    }
+    75% {
+      opacity: 0.7;
+      border-color: #45b7d1;
+      transform: scale(1.02);
     }
   }
 }

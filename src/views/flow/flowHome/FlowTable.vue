@@ -154,7 +154,12 @@ const queryParams = ref<QueryParams>({
 const updateTable = async (params: QueryParams | null) => {
   tableLoading.value = true
   params && (queryParams.value = { ...params })
-  const { success, info } = await getListPageApi(params || queryParams.value)
+  const query = params || queryParams.value
+  const { success, info } = await getListPageApi({
+    ...query,
+    // @ts-ignore
+    styleId: query.styleId || query.style,
+  })
   if (success && appStore.gotoFlowInfo?.processId) {
     const target = info.records.find(
       (item) => item.id === appStore.gotoFlowInfo?.processId

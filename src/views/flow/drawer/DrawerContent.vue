@@ -290,7 +290,8 @@
             hasJoinNode ||
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
-            ) || getDisableEdit
+            ) ||
+            getDisableEdit
           "
           type="primary"
           class="associated-subprocess"
@@ -463,6 +464,7 @@
 import {
   getNodeListApi,
   getNodeLogsApi,
+  getProcessInfoApi,
   joinNodeApi,
   joinProcessApi,
   operationApi,
@@ -1296,7 +1298,16 @@ const getFlowByJoinNodeId = async (joinDetail: JoinDetail) => {
     workFlowStore.setCurrentFlow('FlowNodeData')
     workFlowStore.setDefaultConfig(null)
     workFlowStore.setFlowMainData(info)
-    const statusInfo = `${workFlowStore.defaultConfig?.name} / 查看被关联的节点`
+
+    let childProcessName = ''
+    try {
+      const res = await getProcessInfoApi(joinNodeId)
+      childProcessName = `（${res.info.name}）`
+    } catch (error) {
+      console.log(error)
+    }
+
+    const statusInfo = `${workFlowStore.defaultConfig?.name} / 查看被关联的节点${childProcessName}`
     appStore.setStatusInfo(statusInfo)
   }
   joinNodeLoading.value = false

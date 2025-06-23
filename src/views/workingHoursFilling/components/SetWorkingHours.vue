@@ -104,9 +104,16 @@
                   <span>{{ childrenNode.mainName }}</span>
                   <span v-if="childrenNode.subName">
                     >>
-                    <el-button link type="primary" @click="goto(childrenNode)">
+                    <el-button
+                      link
+                      type="primary"
+                      @click="goto(childrenNode)"
+                      v-if="childrenNode.processId"
+                    >
                       {{ childrenNode.subName }}
                     </el-button>
+
+                    <span v-else>{{ childrenNode.subName }}</span>
                   </span>
                 </span>
                 <span

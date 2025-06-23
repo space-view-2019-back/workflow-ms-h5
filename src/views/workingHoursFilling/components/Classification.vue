@@ -260,6 +260,7 @@ onMounted(() => {
   getHeight()
   getList()
   rowDrop()
+  console.log(VXETable, '---VXETable----')
 })
 
 const xTableRef = ref<VxeTableInstance>()

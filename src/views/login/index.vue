@@ -129,6 +129,7 @@ import { Iphone, Lock } from '@element-plus/icons-vue'
 import { ElForm, ElInput, ElMessage } from 'element-plus'
 import { onMounted, reactive, ref, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { VXETable } from 'vxe-table'
 
 const logo = ref<string>(
   new URL(`@/assets/qxsj_white.png`, import.meta.url).href
@@ -256,6 +257,7 @@ function getOtherQuery(query: any) {
  * 钉钉登录
  */
 onMounted(() => {
+  console.log(VXETable, '---VXETable----')
   const { query } = route
   if (query.auth) {
     const auth = query.auth as string

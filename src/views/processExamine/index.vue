@@ -30,19 +30,26 @@
 
 <script setup lang="ts">
 import Bus from '@/utils/eventbus'
-import { onBeforeUnmount, ref } from 'vue'
+import { useOptions } from '@/views/flow/hooks/useOptionsList'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
+import ApprovedTable from './components/ApprovedTable.vue'
 import ExamineTable from './components/ExamineTable.vue'
 import NodeTable from './components/NodeTable.vue'
 import Search from './components/Search.vue'
-import ApprovedTable from './components/ApprovedTable.vue'
 
 const isCollapse = ref(false)
+
+const { getAllUser } = useOptions()
 
 const currentMenu = ref('node')
 const handleSelect = (key: string) => {
   currentMenu.value = key
 }
+
+onMounted(() => {
+  getAllUser()
+})
 
 onBeforeUnmount(() => {
   Bus.$off('changeParams')
