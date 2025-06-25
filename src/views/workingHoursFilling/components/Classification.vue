@@ -82,7 +82,7 @@
             ref="autoFocusRef"
             v-model="row.name"
             autofocus
-            @keyup.enter="cloneEdit"
+            @keyup.enter="cloneEdit(row)"
             @blur="saveAddData(row)"
           />
           <div v-else>{{ row.name }}</div>
@@ -260,7 +260,6 @@ onMounted(() => {
   getHeight()
   getList()
   rowDrop()
-  console.log(VXETable, '---VXETable----')
 })
 
 const xTableRef = ref<VxeTableInstance>()
@@ -339,7 +338,7 @@ const rowDrop = () => {
         const selfRow = targetRowNode.item
         const selfNode = XEUtils.findTree(
           tableTreeData,
-          (row) => row === selfRow,
+          (row) => row.id === selfRow.id,
           options
         )
 
@@ -358,7 +357,7 @@ const rowDrop = () => {
           const prevRow = prevRowNode.item
           const prevNode = XEUtils.findTree(
             tableTreeData,
-            (row) => row === prevRow,
+            (row) => row.id === prevRow.id,
             options
           )
           if (
@@ -480,6 +479,8 @@ const saveAddData = async (row: any, title?: string) => {
 
     if (title && res.success) {
       ElMessage.success(title + '成功')
+    } else if (res.success) {
+      ElMessage.success('保存成功')
     }
   } catch (error) {
     console.log(error)
@@ -491,7 +492,8 @@ const saveAddData = async (row: any, title?: string) => {
 /**
  * 关闭编辑状态
  */
-const cloneEdit = () => {
+const cloneEdit = (row: any) => {
+  saveAddData(row)
   xTableRef.value?.clearEdit()
 }
 
