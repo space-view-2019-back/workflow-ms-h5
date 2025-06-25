@@ -229,6 +229,7 @@ export interface Card {
   dutyUserId: string
   approveUserId: string
   workDuration: number | string
+  actualWorkDuration: number | string
   preNodeId: null | string
   scheduledStartTime: string
   scheduledEndTime: string

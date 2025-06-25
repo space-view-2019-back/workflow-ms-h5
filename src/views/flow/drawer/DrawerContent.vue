@@ -924,12 +924,9 @@ function getTechGroupType(techGroup: string) {
  * 实际工期
  */
 const actualDuration = computed(() => {
-  let actualStartTime = props.nodeDetails.actualStartTime
-  let actualEndTime = props.nodeDetails.actualEndTime
-  if (!actualStartTime || !actualEndTime) return
-  let duration = dateUtil.duration(actualStartTime, actualEndTime, 'minutes')
-  const days = Math.floor(duration / (24 * 60)) || 0
-  const hours = Math.floor((duration % (24 * 60)) / 60) || 0
+  let actualWorkDuration = Number(props.nodeDetails.actualWorkDuration || 0)
+  const days = Math.floor(actualWorkDuration / (24 * 60))
+  const hours = Number(((actualWorkDuration % (24 * 60)) / 60).toFixed(1))
   return `${days}天${hours}小时`
 })
 
