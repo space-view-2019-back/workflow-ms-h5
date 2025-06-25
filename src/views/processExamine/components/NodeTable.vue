@@ -47,7 +47,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="actualStartTime" title="开始时间" width="180">
+      <vxe-column field="actualStartTime" title="实际时间" width="180">
         <template #default="{ row }">
           <div>
             <div v-if="row.actualStartTime">

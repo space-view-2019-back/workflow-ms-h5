@@ -33,7 +33,7 @@ export default ({ mode }: ConfigEnv): UserConfig => {
           // 线上API地址
           // target: 'http://vapi.youlai.tech',
           // 本地API地址
-          target: 'http://10.67.206.54:8731/',
+          target: 'http://10.67.206.150:8731/',
           // target: 'https://wfs.qxsjcloud.com/',
           changeOrigin: true,
           rewrite: (path) =>

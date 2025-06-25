@@ -160,7 +160,6 @@
     <div v-else class="setting">
       <Export :dept-list="deptList" />
     </div>
-
   </div>
 </template>
 
@@ -174,6 +173,7 @@ import CascaderWithFloatingLabel from '@/components/Form/CascaderWithFloatingLab
 import { useWorkingHours } from '@/store/modules/workingHours'
 import DateUtils from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
+import { useOptions } from '@/views/flow/hooks/useOptionsList'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import Classification from './components/Classification.vue'
@@ -181,6 +181,8 @@ import Export from './components/Export.vue'
 import SetWorkingHours from './components/SetWorkingHours.vue'
 import UseSelect from './components/UseSelect.vue'
 import { WorkInputType, week } from './enum/index'
+
+const { getAllUser } = useOptions()
 
 const workingHoursStore = useWorkingHours()
 workingHoursStore.setIsShowWorkingHours(true)
@@ -211,6 +213,7 @@ const setWeek = () => {
 
 onMounted(() => {
   setWeek()
+  getAllUser()
   setDayHeight()
   backCurrentDay()
   window.addEventListener('resize', () => {

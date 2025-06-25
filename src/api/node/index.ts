@@ -122,3 +122,13 @@ export function moveNodeApi(
     groupNodeId,
   })
 }
+
+/**
+ * 根据节点Id获取流程信息
+ *  @dataId 节点id
+ */
+export function getProcessInfoApi(dataId: string): Promise<BasicModel<any>> {
+  return http.post(`/processNode/getByNodeProcessInfo`, {
+    dataId,
+  })
+}
